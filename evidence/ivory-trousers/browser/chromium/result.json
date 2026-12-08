@@ -1,0 +1,3073 @@
+{
+  "schema": "hewrs.ivory-trousers.browser.v1",
+  "status": "PASS",
+  "browser": "chromium",
+  "url": "http://127.0.0.1:41195/",
+  "checks": [
+    "Original 24 physical IDs preserved; PW003 appended exactly once",
+    "Distinct physical history and P08 profile",
+    "Unverified physical properties remain unknown",
+    "Approved avatar preserved",
+    "Closet detail displays bound trouser thumbnail",
+    "Closet displays observed garment DNA",
+    "Reading closet DNA does not write saved state",
+    "Use exact item sets PW003 bottoms preference",
+    "Exact trouser preference persists after reload",
+    "AUTO/work generates valid exact-PW003 outfits",
+    "AUTO/dinner generates valid exact-PW003 outfits",
+    "AUTO/weekend generates valid exact-PW003 outfits",
+    "CLASSIC/work generates valid exact-PW003 outfits",
+    "CLASSIC/dinner generates valid exact-PW003 outfits",
+    "CLASSIC/weekend generates valid exact-PW003 outfits",
+    "HYBRID/work generates valid exact-PW003 outfits",
+    "HYBRID/dinner generates valid exact-PW003 outfits",
+    "HYBRID/weekend generates valid exact-PW003 outfits",
+    "MODERN/work generates valid exact-PW003 outfits",
+    "MODERN/dinner generates valid exact-PW003 outfits",
+    "MODERN/weekend generates valid exact-PW003 outfits",
+    "Generation leaves saved history, Favorites and rejections unchanged",
+    "Existing B01 work/trouser restriction is preserved",
+    "Actual primary app renders new trousers",
+    "Actual outfit card uses exact PW003 image and ID",
+    "Phone layout stays within viewport",
+    "Preview render preserves saved records",
+    "Reviewed catalogue exposes PW003 without inventing a review",
+    "All prior reviews retain their existing status",
+    "Explore renders PW003 as an unreviewed possibility",
+    "Manual image-review preparation uses exact new trouser source",
+    "Exploration and manual preparation preserve saved wearer data",
+    "New Favorites/wear identity uses pants-PW003",
+    "Rejecting PW003 combination does not reject old trouser variant",
+    "New Favorites, wear and rejection survive reload",
+    "Persistent rejected combination stays out of regenerated outfits",
+    "No application JavaScript errors"
+  ],
+  "generation_contexts": [
+    {
+      "style": "AUTO",
+      "occasion": "work",
+      "topwear": null,
+      "status": "candidate_recommendation",
+      "returned": 20,
+      "options": [
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS035",
+            "state": "T032",
+            "shoeId": "shoe-4",
+            "watchId": null
+          },
+          "score": 9.5,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS011",
+            "state": "T044",
+            "shoeId": "shoe-4",
+            "watchId": null
+          },
+          "score": 8.5,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B10",
+            "pantId": "PW003",
+            "shirtId": "DS040",
+            "state": "NO_TIE",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 9,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS009",
+            "state": "T045",
+            "shoeId": "shoe-46",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B13",
+            "pantId": "PW003",
+            "shirtId": "DS024",
+            "state": "T028",
+            "shoeId": "shoe-46",
+            "watchId": null
+          },
+          "score": 9.5,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS004",
+            "state": "T018",
+            "shoeId": "shoe-49",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B12",
+            "pantId": "PW003",
+            "shirtId": "DS005",
+            "state": "T010",
+            "shoeId": "shoe-49",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B13",
+            "pantId": "PW003",
+            "shirtId": "DS029",
+            "state": "T024",
+            "shoeId": "shoe-5",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B15",
+            "pantId": "PW003",
+            "shirtId": "DS019",
+            "state": "NO_TIE",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 8.7,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS002",
+            "state": "T013",
+            "shoeId": "shoe-5",
+            "watchId": null
+          },
+          "score": 8.8,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS025",
+            "state": "T007",
+            "shoeId": "shoe-6",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS044",
+            "state": "T031",
+            "shoeId": "shoe-6",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B12",
+            "pantId": "PW003",
+            "shirtId": "DS028",
+            "state": "T039",
+            "shoeId": "shoe-11",
+            "watchId": null
+          },
+          "score": 9.5,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS013",
+            "state": "T023",
+            "shoeId": "shoe-11",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B05",
+            "pantId": "PW003",
+            "shirtId": "DS035",
+            "state": "T005",
+            "shoeId": "shoe-14",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS005",
+            "state": "T001",
+            "shoeId": "shoe-14",
+            "watchId": null
+          },
+          "score": 9.2,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B05",
+            "pantId": "PW003",
+            "shirtId": "DS006",
+            "state": "T008",
+            "shoeId": "shoe-9",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS017",
+            "state": "T017",
+            "shoeId": "shoe-9",
+            "watchId": null
+          },
+          "score": 9.2,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS022",
+            "state": "T036",
+            "shoeId": "shoe-16",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS008",
+            "state": "T040",
+            "shoeId": "shoe-16",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        }
+      ]
+    },
+    {
+      "style": "AUTO",
+      "occasion": "dinner",
+      "topwear": null,
+      "status": "candidate_recommendation",
+      "returned": 20,
+      "options": [
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS035",
+            "state": "T032",
+            "shoeId": "shoe-4",
+            "watchId": null
+          },
+          "score": 9.5,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B10",
+            "pantId": "PW003",
+            "shirtId": "DS040",
+            "state": "NO_TIE",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 9,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS011",
+            "state": "T044",
+            "shoeId": "shoe-4",
+            "watchId": null
+          },
+          "score": 8.5,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS009",
+            "state": "T045",
+            "shoeId": "shoe-46",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B13",
+            "pantId": "PW003",
+            "shirtId": "DS024",
+            "state": "T028",
+            "shoeId": "shoe-46",
+            "watchId": null
+          },
+          "score": 9.5,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS004",
+            "state": "T018",
+            "shoeId": "shoe-49",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B12",
+            "pantId": "PW003",
+            "shirtId": "DS005",
+            "state": "T010",
+            "shoeId": "shoe-49",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B15",
+            "pantId": "PW003",
+            "shirtId": "DS019",
+            "state": "NO_TIE",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 8.7,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B13",
+            "pantId": "PW003",
+            "shirtId": "DS029",
+            "state": "T024",
+            "shoeId": "shoe-5",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS002",
+            "state": "T013",
+            "shoeId": "shoe-5",
+            "watchId": null
+          },
+          "score": 8.8,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS044",
+            "state": "T031",
+            "shoeId": "shoe-6",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS025",
+            "state": "T007",
+            "shoeId": "shoe-6",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B12",
+            "pantId": "PW003",
+            "shirtId": "DS028",
+            "state": "T039",
+            "shoeId": "shoe-11",
+            "watchId": null
+          },
+          "score": 9.5,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS013",
+            "state": "T023",
+            "shoeId": "shoe-11",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B05",
+            "pantId": "PW003",
+            "shirtId": "DS035",
+            "state": "T005",
+            "shoeId": "shoe-14",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS005",
+            "state": "T001",
+            "shoeId": "shoe-14",
+            "watchId": null
+          },
+          "score": 9.2,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B05",
+            "pantId": "PW003",
+            "shirtId": "DS006",
+            "state": "T008",
+            "shoeId": "shoe-9",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS017",
+            "state": "T017",
+            "shoeId": "shoe-9",
+            "watchId": null
+          },
+          "score": 9.2,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS022",
+            "state": "T036",
+            "shoeId": "shoe-16",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS008",
+            "state": "T040",
+            "shoeId": "shoe-16",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        }
+      ]
+    },
+    {
+      "style": "AUTO",
+      "occasion": "weekend",
+      "topwear": null,
+      "status": "candidate_recommendation",
+      "returned": 20,
+      "options": [
+        {
+          "selection": {
+            "blazerId": "B10",
+            "pantId": "PW003",
+            "shirtId": "DS019",
+            "state": "NO_TIE",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 8.7,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS011",
+            "state": "T028",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 9.2,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS036",
+            "state": "NO_TIE",
+            "shoeId": "shoe-11",
+            "watchId": null
+          },
+          "score": 8.7,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS035",
+            "state": "T045",
+            "shoeId": "shoe-11",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS029",
+            "state": "T024",
+            "shoeId": "shoe-14",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B13",
+            "pantId": "PW003",
+            "shirtId": "DS025",
+            "state": "T007",
+            "shoeId": "shoe-14",
+            "watchId": null
+          },
+          "score": 8.9,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS017",
+            "state": "T002",
+            "shoeId": "shoe-9",
+            "watchId": null
+          },
+          "score": 8.8,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS027",
+            "state": "T010",
+            "shoeId": "shoe-9",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B13",
+            "pantId": "PW003",
+            "shirtId": "DS007",
+            "state": "T031",
+            "shoeId": "shoe-43",
+            "watchId": null
+          },
+          "score": 9.2,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS013",
+            "state": "T023",
+            "shoeId": "shoe-43",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B12",
+            "pantId": "PW003",
+            "shirtId": "DS011",
+            "state": "T044",
+            "shoeId": "shoe-37",
+            "watchId": null
+          },
+          "score": 9.2,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B05",
+            "pantId": "PW003",
+            "shirtId": "DS006",
+            "state": "T008",
+            "shoeId": "shoe-37",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS002",
+            "state": "T013",
+            "shoeId": "shoe-16",
+            "watchId": null
+          },
+          "score": 8.8,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B12",
+            "pantId": "PW003",
+            "shirtId": "DS035",
+            "state": "T015",
+            "shoeId": "shoe-16",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS025",
+            "state": "T039",
+            "shoeId": "shoe-10",
+            "watchId": null
+          },
+          "score": 9.5,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS008",
+            "state": "T040",
+            "shoeId": "shoe-10",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS005",
+            "state": "T003",
+            "shoeId": "shoe-18",
+            "watchId": null
+          },
+          "score": 9,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B05",
+            "pantId": "PW003",
+            "shirtId": "DS017",
+            "state": "T043",
+            "shoeId": "shoe-18",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS002",
+            "state": "T018",
+            "shoeId": "shoe-23",
+            "watchId": null
+          },
+          "score": 9.2,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B15",
+            "pantId": "PW003",
+            "shirtId": "DS044",
+            "state": "T021",
+            "shoeId": "shoe-23",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        }
+      ]
+    },
+    {
+      "style": "CLASSIC",
+      "occasion": "work",
+      "topwear": null,
+      "status": "candidate_recommendation",
+      "returned": 20,
+      "options": [
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS035",
+            "state": "T032",
+            "shoeId": "shoe-4",
+            "watchId": null
+          },
+          "score": 9.5,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS011",
+            "state": "T044",
+            "shoeId": "shoe-4",
+            "watchId": null
+          },
+          "score": 8.5,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS009",
+            "state": "T045",
+            "shoeId": "shoe-46",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B13",
+            "pantId": "PW003",
+            "shirtId": "DS024",
+            "state": "T028",
+            "shoeId": "shoe-46",
+            "watchId": null
+          },
+          "score": 9.5,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS044",
+            "state": "T024",
+            "shoeId": "shoe-49",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B12",
+            "pantId": "PW003",
+            "shirtId": "DS005",
+            "state": "T010",
+            "shoeId": "shoe-49",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B12",
+            "pantId": "PW003",
+            "shirtId": "DS028",
+            "state": "T039",
+            "shoeId": "shoe-5",
+            "watchId": null
+          },
+          "score": 9.5,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS002",
+            "state": "T013",
+            "shoeId": "shoe-5",
+            "watchId": null
+          },
+          "score": 8.8,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS025",
+            "state": "T007",
+            "shoeId": "shoe-6",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS017",
+            "state": "T017",
+            "shoeId": "shoe-6",
+            "watchId": null
+          },
+          "score": 9.2,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B13",
+            "pantId": "PW003",
+            "shirtId": "DS035",
+            "state": "T012",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 9,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS011",
+            "state": "T015",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 9,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B05",
+            "pantId": "PW003",
+            "shirtId": "DS006",
+            "state": "T008",
+            "shoeId": "shoe-11",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS013",
+            "state": "T023",
+            "shoeId": "shoe-11",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS005",
+            "state": "T001",
+            "shoeId": "shoe-14",
+            "watchId": null
+          },
+          "score": 9.2,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B05",
+            "pantId": "PW003",
+            "shirtId": "DS025",
+            "state": "T003",
+            "shoeId": "shoe-14",
+            "watchId": null
+          },
+          "score": 9,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS022",
+            "state": "T036",
+            "shoeId": "shoe-9",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B15",
+            "pantId": "PW003",
+            "shirtId": "DS029",
+            "state": "T002",
+            "shoeId": "shoe-9",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS008",
+            "state": "T040",
+            "shoeId": "shoe-16",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B15",
+            "pantId": "PW003",
+            "shirtId": "DS017",
+            "state": "T033",
+            "shoeId": "shoe-16",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        }
+      ]
+    },
+    {
+      "style": "CLASSIC",
+      "occasion": "dinner",
+      "topwear": null,
+      "status": "candidate_recommendation",
+      "returned": 20,
+      "options": [
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS035",
+            "state": "T032",
+            "shoeId": "shoe-4",
+            "watchId": null
+          },
+          "score": 9.5,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS011",
+            "state": "T044",
+            "shoeId": "shoe-4",
+            "watchId": null
+          },
+          "score": 8.5,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B13",
+            "pantId": "PW003",
+            "shirtId": "DS029",
+            "state": "T029",
+            "shoeId": "shoe-46",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS020",
+            "state": "T045",
+            "shoeId": "shoe-46",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS028",
+            "state": "T024",
+            "shoeId": "shoe-49",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS025",
+            "state": "T007",
+            "shoeId": "shoe-49",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B12",
+            "pantId": "PW003",
+            "shirtId": "DS005",
+            "state": "T010",
+            "shoeId": "shoe-5",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS002",
+            "state": "T013",
+            "shoeId": "shoe-5",
+            "watchId": null
+          },
+          "score": 8.8,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS044",
+            "state": "T031",
+            "shoeId": "shoe-6",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS017",
+            "state": "T025",
+            "shoeId": "shoe-6",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B12",
+            "pantId": "PW003",
+            "shirtId": "DS035",
+            "state": "T046",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS013",
+            "state": "T023",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B05",
+            "pantId": "PW003",
+            "shirtId": "DS006",
+            "state": "T008",
+            "shoeId": "shoe-11",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B13",
+            "pantId": "PW003",
+            "shirtId": "DS013",
+            "state": "T028",
+            "shoeId": "shoe-11",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B05",
+            "pantId": "PW003",
+            "shirtId": "DS025",
+            "state": "T003",
+            "shoeId": "shoe-14",
+            "watchId": null
+          },
+          "score": 9,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS014",
+            "state": "T043",
+            "shoeId": "shoe-14",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS022",
+            "state": "T036",
+            "shoeId": "shoe-9",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B15",
+            "pantId": "PW003",
+            "shirtId": "DS005",
+            "state": "T015",
+            "shoeId": "shoe-9",
+            "watchId": null
+          },
+          "score": 9.2,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS008",
+            "state": "T040",
+            "shoeId": "shoe-16",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B15",
+            "pantId": "PW003",
+            "shirtId": "DS029",
+            "state": "T002",
+            "shoeId": "shoe-16",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        }
+      ]
+    },
+    {
+      "style": "CLASSIC",
+      "occasion": "weekend",
+      "topwear": null,
+      "status": "candidate_recommendation",
+      "returned": 20,
+      "options": [
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS035",
+            "state": "T032",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 9.5,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS011",
+            "state": "T044",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 8.5,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B13",
+            "pantId": "PW003",
+            "shirtId": "DS029",
+            "state": "T029",
+            "shoeId": "shoe-11",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS020",
+            "state": "T045",
+            "shoeId": "shoe-11",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS028",
+            "state": "T024",
+            "shoeId": "shoe-14",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS025",
+            "state": "T007",
+            "shoeId": "shoe-14",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B12",
+            "pantId": "PW003",
+            "shirtId": "DS005",
+            "state": "T010",
+            "shoeId": "shoe-9",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS002",
+            "state": "T013",
+            "shoeId": "shoe-9",
+            "watchId": null
+          },
+          "score": 8.8,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS044",
+            "state": "T031",
+            "shoeId": "shoe-16",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS017",
+            "state": "T025",
+            "shoeId": "shoe-16",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B12",
+            "pantId": "PW003",
+            "shirtId": "DS035",
+            "state": "T046",
+            "shoeId": "shoe-10",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS013",
+            "state": "T023",
+            "shoeId": "shoe-10",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B05",
+            "pantId": "PW003",
+            "shirtId": "DS006",
+            "state": "T008",
+            "shoeId": "shoe-18",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B13",
+            "pantId": "PW003",
+            "shirtId": "DS013",
+            "state": "T028",
+            "shoeId": "shoe-18",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B05",
+            "pantId": "PW003",
+            "shirtId": "DS025",
+            "state": "T003",
+            "shoeId": "shoe-23",
+            "watchId": null
+          },
+          "score": 9,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS014",
+            "state": "T043",
+            "shoeId": "shoe-23",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS022",
+            "state": "T036",
+            "shoeId": "shoe-12",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B15",
+            "pantId": "PW003",
+            "shirtId": "DS005",
+            "state": "T015",
+            "shoeId": "shoe-12",
+            "watchId": null
+          },
+          "score": 9.2,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS008",
+            "state": "T040",
+            "shoeId": "shoe-24",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B15",
+            "pantId": "PW003",
+            "shirtId": "DS029",
+            "state": "T002",
+            "shoeId": "shoe-13",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        }
+      ]
+    },
+    {
+      "style": "HYBRID",
+      "occasion": "work",
+      "topwear": null,
+      "status": "candidate_recommendation",
+      "returned": 20,
+      "options": [
+        {
+          "selection": {
+            "blazerId": "B15",
+            "pantId": "PW003",
+            "shirtId": "DS019",
+            "state": "NO_TIE",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 8.7,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS011",
+            "state": "T028",
+            "shoeId": "shoe-37",
+            "watchId": null
+          },
+          "score": 9.2,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS036",
+            "state": "NO_TIE",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 8.7,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS035",
+            "state": "T045",
+            "shoeId": "shoe-37",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS029",
+            "state": "T024",
+            "shoeId": "shoe-43",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B13",
+            "pantId": "PW003",
+            "shirtId": "DS025",
+            "state": "T007",
+            "shoeId": "shoe-43",
+            "watchId": null
+          },
+          "score": 8.9,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS008",
+            "state": "T044",
+            "shoeId": "shoe-47",
+            "watchId": null
+          },
+          "score": 9.2,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B12",
+            "pantId": "PW003",
+            "shirtId": "DS005",
+            "state": "T010",
+            "shoeId": "shoe-47",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B13",
+            "pantId": "PW003",
+            "shirtId": "DS050",
+            "state": "T047",
+            "shoeId": "shoe-4",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS013",
+            "state": "T023",
+            "shoeId": "shoe-50",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS002",
+            "state": "T013",
+            "shoeId": "shoe-50",
+            "watchId": null
+          },
+          "score": 8.8,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B05",
+            "pantId": "PW003",
+            "shirtId": "DS006",
+            "state": "T008",
+            "shoeId": "shoe-27",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS044",
+            "state": "T031",
+            "shoeId": "shoe-27",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B12",
+            "pantId": "PW003",
+            "shirtId": "DS050",
+            "state": "T017",
+            "shoeId": "shoe-4",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS025",
+            "state": "T039",
+            "shoeId": "shoe-28",
+            "watchId": null
+          },
+          "score": 9.5,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS017",
+            "state": "T025",
+            "shoeId": "shoe-28",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS035",
+            "state": "T002",
+            "shoeId": "shoe-30",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS022",
+            "state": "T036",
+            "shoeId": "shoe-30",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B15",
+            "pantId": "PW003",
+            "shirtId": "DS005",
+            "state": "T015",
+            "shoeId": "shoe-31",
+            "watchId": null
+          },
+          "score": 9.2,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B05",
+            "pantId": "PW003",
+            "shirtId": "DS013",
+            "state": "T037",
+            "shoeId": "shoe-31",
+            "watchId": null
+          },
+          "score": 9,
+          "foundation": "new_foundation_estimate"
+        }
+      ]
+    },
+    {
+      "style": "HYBRID",
+      "occasion": "dinner",
+      "topwear": null,
+      "status": "candidate_recommendation",
+      "returned": 20,
+      "options": [
+        {
+          "selection": {
+            "blazerId": "B15",
+            "pantId": "PW003",
+            "shirtId": "DS019",
+            "state": "NO_TIE",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 8.7,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS002",
+            "state": "NO_TIE",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS035",
+            "state": "T045",
+            "shoeId": "shoe-37",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS029",
+            "state": "T024",
+            "shoeId": "shoe-37",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B13",
+            "pantId": "PW003",
+            "shirtId": "DS024",
+            "state": "T028",
+            "shoeId": "shoe-43",
+            "watchId": null
+          },
+          "score": 9.5,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS017",
+            "state": "T002",
+            "shoeId": "shoe-43",
+            "watchId": null
+          },
+          "score": 8.8,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS027",
+            "state": "T010",
+            "shoeId": "shoe-47",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B13",
+            "pantId": "PW003",
+            "shirtId": "DS050",
+            "state": "T047",
+            "shoeId": "shoe-4",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B12",
+            "pantId": "PW003",
+            "shirtId": "DS011",
+            "state": "T044",
+            "shoeId": "shoe-47",
+            "watchId": null
+          },
+          "score": 9.2,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B12",
+            "pantId": "PW003",
+            "shirtId": "DS050",
+            "state": "T017",
+            "shoeId": "shoe-4",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS044",
+            "state": "T031",
+            "shoeId": "shoe-50",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B05",
+            "pantId": "PW003",
+            "shirtId": "DS006",
+            "state": "T008",
+            "shoeId": "shoe-50",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS005",
+            "state": "T006",
+            "shoeId": "shoe-27",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS025",
+            "state": "T007",
+            "shoeId": "shoe-27",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS022",
+            "state": "T036",
+            "shoeId": "shoe-28",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B05",
+            "pantId": "PW003",
+            "shirtId": "DS035",
+            "state": "T015",
+            "shoeId": "shoe-28",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS002",
+            "state": "T013",
+            "shoeId": "shoe-30",
+            "watchId": null
+          },
+          "score": 8.8,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS011",
+            "state": "T027",
+            "shoeId": "shoe-30",
+            "watchId": null
+          },
+          "score": 9.2,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B15",
+            "pantId": "PW003",
+            "shirtId": "DS028",
+            "state": "T039",
+            "shoeId": "shoe-31",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS008",
+            "state": "T040",
+            "shoeId": "shoe-31",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        }
+      ]
+    },
+    {
+      "style": "HYBRID",
+      "occasion": "weekend",
+      "topwear": null,
+      "status": "candidate_recommendation",
+      "returned": 20,
+      "options": [
+        {
+          "selection": {
+            "blazerId": "B15",
+            "pantId": "PW003",
+            "shirtId": "DS019",
+            "state": "NO_TIE",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 8.7,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS011",
+            "state": "T028",
+            "shoeId": "shoe-43",
+            "watchId": null
+          },
+          "score": 9.2,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS036",
+            "state": "NO_TIE",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 8.7,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS035",
+            "state": "T045",
+            "shoeId": "shoe-43",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS029",
+            "state": "T024",
+            "shoeId": "shoe-37",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B13",
+            "pantId": "PW003",
+            "shirtId": "DS025",
+            "state": "T007",
+            "shoeId": "shoe-37",
+            "watchId": null
+          },
+          "score": 8.9,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS044",
+            "state": "T044",
+            "shoeId": "shoe-47",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B12",
+            "pantId": "PW003",
+            "shirtId": "DS005",
+            "state": "T010",
+            "shoeId": "shoe-47",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B13",
+            "pantId": "PW003",
+            "shirtId": "DS007",
+            "state": "T031",
+            "shoeId": "shoe-42",
+            "watchId": null
+          },
+          "score": 9.2,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS013",
+            "state": "T023",
+            "shoeId": "shoe-42",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS002",
+            "state": "T013",
+            "shoeId": "shoe-44",
+            "watchId": null
+          },
+          "score": 8.8,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B05",
+            "pantId": "PW003",
+            "shirtId": "DS006",
+            "state": "T008",
+            "shoeId": "shoe-44",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B12",
+            "pantId": "PW003",
+            "shirtId": "DS035",
+            "state": "T015",
+            "shoeId": "shoe-50",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS003",
+            "state": "T040",
+            "shoeId": "shoe-50",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS017",
+            "state": "T025",
+            "shoeId": "shoe-27",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS025",
+            "state": "T039",
+            "shoeId": "shoe-27",
+            "watchId": null
+          },
+          "score": 9.5,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS022",
+            "state": "T036",
+            "shoeId": "shoe-28",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS014",
+            "state": "T043",
+            "shoeId": "shoe-28",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B05",
+            "pantId": "PW003",
+            "shirtId": "DS013",
+            "state": "T037",
+            "shoeId": "shoe-30",
+            "watchId": null
+          },
+          "score": 9,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B15",
+            "pantId": "PW003",
+            "shirtId": "DS011",
+            "state": "T027",
+            "shoeId": "shoe-30",
+            "watchId": null
+          },
+          "score": 9,
+          "foundation": "new_foundation_estimate"
+        }
+      ]
+    },
+    {
+      "style": "MODERN",
+      "occasion": "work",
+      "topwear": null,
+      "status": "candidate_recommendation",
+      "returned": 20,
+      "options": [
+        {
+          "selection": {
+            "blazerId": "B10",
+            "pantId": "PW003",
+            "shirtId": "DS019",
+            "state": "NO_TIE",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 8.7,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS002",
+            "state": "NO_TIE",
+            "shoeId": "shoe-43",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS036",
+            "state": "NO_TIE",
+            "shoeId": "shoe-43",
+            "watchId": null
+          },
+          "score": 8.7,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B15",
+            "pantId": "PW003",
+            "shirtId": "DS040",
+            "state": "NO_TIE",
+            "shoeId": "shoe-37",
+            "watchId": null
+          },
+          "score": 9,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS035",
+            "state": "NO_TIE",
+            "shoeId": "shoe-37",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B10",
+            "pantId": "PW003",
+            "shirtId": "DS037",
+            "state": "NO_TIE",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 8.7,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B11",
+            "pantId": "PW003",
+            "shirtId": "DS015",
+            "state": "NO_TIE",
+            "shoeId": "shoe-11",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS047",
+            "state": "NO_TIE",
+            "shoeId": "shoe-47",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B15",
+            "pantId": "PW003",
+            "shirtId": "DS038",
+            "state": "NO_TIE",
+            "shoeId": "shoe-47",
+            "watchId": null
+          },
+          "score": 8.7,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS005",
+            "state": "NO_TIE",
+            "shoeId": "shoe-42",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS022",
+            "state": "NO_TIE",
+            "shoeId": "shoe-42",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS004",
+            "state": "NO_TIE",
+            "shoeId": "shoe-44",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B11",
+            "pantId": "PW003",
+            "shirtId": "DS011",
+            "state": "NO_TIE",
+            "shoeId": "shoe-11",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS019",
+            "state": "NO_TIE",
+            "shoeId": "shoe-44",
+            "watchId": null
+          },
+          "score": 8.7,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B13",
+            "pantId": "PW003",
+            "shirtId": "DS024",
+            "state": "NO_TIE",
+            "shoeId": "shoe-50",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B12",
+            "pantId": "PW003",
+            "shirtId": "DS050",
+            "state": "T017",
+            "shoeId": "shoe-50",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS036",
+            "state": "NO_TIE",
+            "shoeId": "shoe-27",
+            "watchId": null
+          },
+          "score": 9,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS018",
+            "state": "NO_TIE",
+            "shoeId": "shoe-27",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS037",
+            "state": "NO_TIE",
+            "shoeId": "shoe-28",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS026",
+            "state": "NO_TIE",
+            "shoeId": "shoe-28",
+            "watchId": null
+          },
+          "score": 9.2,
+          "foundation": "new_foundation_estimate"
+        }
+      ]
+    },
+    {
+      "style": "MODERN",
+      "occasion": "dinner",
+      "topwear": null,
+      "status": "candidate_recommendation",
+      "returned": 20,
+      "options": [
+        {
+          "selection": {
+            "blazerId": "B10",
+            "pantId": "PW003",
+            "shirtId": "DS019",
+            "state": "NO_TIE",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 8.7,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS002",
+            "state": "NO_TIE",
+            "shoeId": "shoe-43",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS036",
+            "state": "NO_TIE",
+            "shoeId": "shoe-43",
+            "watchId": null
+          },
+          "score": 8.7,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B15",
+            "pantId": "PW003",
+            "shirtId": "DS040",
+            "state": "NO_TIE",
+            "shoeId": "shoe-37",
+            "watchId": null
+          },
+          "score": 9,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS035",
+            "state": "NO_TIE",
+            "shoeId": "shoe-37",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B10",
+            "pantId": "PW003",
+            "shirtId": "DS037",
+            "state": "NO_TIE",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 8.7,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B11",
+            "pantId": "PW003",
+            "shirtId": "DS015",
+            "state": "NO_TIE",
+            "shoeId": "shoe-11",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS047",
+            "state": "NO_TIE",
+            "shoeId": "shoe-47",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B15",
+            "pantId": "PW003",
+            "shirtId": "DS032",
+            "state": "NO_TIE",
+            "shoeId": "shoe-47",
+            "watchId": null
+          },
+          "score": 8.9,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS005",
+            "state": "NO_TIE",
+            "shoeId": "shoe-42",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS022",
+            "state": "NO_TIE",
+            "shoeId": "shoe-42",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS004",
+            "state": "NO_TIE",
+            "shoeId": "shoe-44",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B11",
+            "pantId": "PW003",
+            "shirtId": "DS011",
+            "state": "NO_TIE",
+            "shoeId": "shoe-11",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS038",
+            "state": "NO_TIE",
+            "shoeId": "shoe-44",
+            "watchId": null
+          },
+          "score": 9,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B13",
+            "pantId": "PW003",
+            "shirtId": "DS024",
+            "state": "NO_TIE",
+            "shoeId": "shoe-50",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS019",
+            "state": "NO_TIE",
+            "shoeId": "shoe-50",
+            "watchId": null
+          },
+          "score": 8.7,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS018",
+            "state": "NO_TIE",
+            "shoeId": "shoe-27",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS026",
+            "state": "NO_TIE",
+            "shoeId": "shoe-27",
+            "watchId": null
+          },
+          "score": 9.2,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B12",
+            "pantId": "PW003",
+            "shirtId": "DS016",
+            "state": "NO_TIE",
+            "shoeId": "shoe-28",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS037",
+            "state": "NO_TIE",
+            "shoeId": "shoe-28",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        }
+      ]
+    },
+    {
+      "style": "MODERN",
+      "occasion": "weekend",
+      "topwear": null,
+      "status": "candidate_recommendation",
+      "returned": 20,
+      "options": [
+        {
+          "selection": {
+            "blazerId": "B10",
+            "pantId": "PW003",
+            "shirtId": "DS019",
+            "state": "NO_TIE",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 8.7,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS002",
+            "state": "NO_TIE",
+            "shoeId": "shoe-43",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS036",
+            "state": "NO_TIE",
+            "shoeId": "shoe-43",
+            "watchId": null
+          },
+          "score": 8.7,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B15",
+            "pantId": "PW003",
+            "shirtId": "DS040",
+            "state": "NO_TIE",
+            "shoeId": "shoe-37",
+            "watchId": null
+          },
+          "score": 9,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS035",
+            "state": "NO_TIE",
+            "shoeId": "shoe-37",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B10",
+            "pantId": "PW003",
+            "shirtId": "DS037",
+            "state": "NO_TIE",
+            "shoeId": "shoe-15",
+            "watchId": null
+          },
+          "score": 8.7,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B11",
+            "pantId": "PW003",
+            "shirtId": "DS015",
+            "state": "NO_TIE",
+            "shoeId": "shoe-11",
+            "watchId": null
+          },
+          "score": 9.4,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS047",
+            "state": "NO_TIE",
+            "shoeId": "shoe-47",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B15",
+            "pantId": "PW003",
+            "shirtId": "DS032",
+            "state": "NO_TIE",
+            "shoeId": "shoe-47",
+            "watchId": null
+          },
+          "score": 8.9,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B11",
+            "pantId": "PW003",
+            "shirtId": "DS011",
+            "state": "NO_TIE",
+            "shoeId": "shoe-11",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B02",
+            "pantId": "PW003",
+            "shirtId": "DS004",
+            "state": "NO_TIE",
+            "shoeId": "shoe-42",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS022",
+            "state": "NO_TIE",
+            "shoeId": "shoe-42",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B04",
+            "pantId": "PW003",
+            "shirtId": "DS005",
+            "state": "NO_TIE",
+            "shoeId": "shoe-44",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS038",
+            "state": "NO_TIE",
+            "shoeId": "shoe-44",
+            "watchId": null
+          },
+          "score": 9,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B13",
+            "pantId": "PW003",
+            "shirtId": "DS024",
+            "state": "NO_TIE",
+            "shoeId": "shoe-50",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B07",
+            "pantId": "PW003",
+            "shirtId": "DS019",
+            "state": "NO_TIE",
+            "shoeId": "shoe-50",
+            "watchId": null
+          },
+          "score": 8.7,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B09",
+            "pantId": "PW003",
+            "shirtId": "DS018",
+            "state": "NO_TIE",
+            "shoeId": "shoe-27",
+            "watchId": null
+          },
+          "score": 9.3,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B03",
+            "pantId": "PW003",
+            "shirtId": "DS026",
+            "state": "NO_TIE",
+            "shoeId": "shoe-27",
+            "watchId": null
+          },
+          "score": 9.2,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B12",
+            "pantId": "PW003",
+            "shirtId": "DS016",
+            "state": "NO_TIE",
+            "shoeId": "shoe-28",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        },
+        {
+          "selection": {
+            "blazerId": "B14",
+            "pantId": "PW003",
+            "shirtId": "DS037",
+            "state": "NO_TIE",
+            "shoeId": "shoe-28",
+            "watchId": null
+          },
+          "score": 9.1,
+          "foundation": "new_foundation_estimate"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "runtime": "runtime/avatar-v3-candidate-4f3cc49ac1a4d8c4965f.js",
+  "section": "all",
+  "reviewed_catalogue": {
+    "base": 129,
+    "historical": 21,
+    "total": 139,
+    "extra": 10,
+    "fingerprint": "07aac241c4a8e1aeb14c6073ed6b1253eb9d8f9b12c150c61cf0ebfeb4765c7a",
+    "newItem": 1,
+    "newReviews": 0,
+    "selectable": true
+  },
+  "manual_request": {
+    "kind": "unreviewed_possibility",
+    "reviewStatus": "pending",
+    "fingerprint": "07aac241c4a8e1aeb14c6073ed6b1253eb9d8f9b12c150c61cf0ebfeb4765c7a",
+    "outfit": {
+      "topwear": "B03",
+      "pants": "PW003",
+      "shirt": "DS001",
+      "tie": null,
+      "shoe": "shoe-8"
+    },
+    "trousers": {
+      "id": "PW003",
+      "component": "separate_trousers",
+      "logical_repository_path": "assets/ivory-trousers/PW003-render-622b2fdb6a44ce71.png",
+      "repository_path": "assets/ivory-trousers/PW003-render-622b2fdb6a44ce71.png",
+      "sha256": "622b2fdb6a44ce716a67d677449d66f161a2fb7ccb884a2795d9f655cbfd16b7"
+    },
+    "width": 1600,
+    "height": 940,
+    "bytes": 238343,
+    "liveService": false
+  },
+  "remote_provider_calls": 0,
+  "storage": "disposable_synthetic_profile"
+}

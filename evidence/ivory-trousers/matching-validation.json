@@ -1,0 +1,103 @@
+{
+  "schema": "hewrs.ivory-trousers.matching-validation.v1",
+  "passed": true,
+  "test_command": "node tests/ivory-trousers.cjs",
+  "physical_trousers": 25,
+  "new_id": "PW003",
+  "new_profile": "P08",
+  "historical_physical_records_preserved": 24,
+  "historical_index_groups_preserved": 102,
+  "historical_index_rows_preserved": 112392,
+  "new_cached_groups": 14,
+  "new_cached_rows": 30968,
+  "source_asset_verified": true,
+  "distinct_history_and_favorites": true,
+  "rejection_verified": true,
+  "owner_policy_cases": 16,
+  "generation": [
+    {
+      "style": "AUTO",
+      "returned": 20
+    },
+    {
+      "style": "CLASSIC",
+      "returned": 20
+    },
+    {
+      "style": "HYBRID",
+      "returned": 20
+    },
+    {
+      "style": "MODERN",
+      "returned": 20
+    }
+  ],
+  "examples": [
+    {
+      "style": "AUTO",
+      "selection": {
+        "blazerId": "B02",
+        "pantId": "PW003",
+        "shirtId": "DS035",
+        "state": "T032",
+        "shoeId": "shoe-4",
+        "watchId": null
+      },
+      "score": 9.5
+    },
+    {
+      "style": "CLASSIC",
+      "selection": {
+        "blazerId": "B02",
+        "pantId": "PW003",
+        "shirtId": "DS011",
+        "state": "T028",
+        "shoeId": "shoe-4",
+        "watchId": null
+      },
+      "score": 9.2
+    },
+    {
+      "style": "HYBRID",
+      "selection": {
+        "blazerId": "B15",
+        "pantId": "PW003",
+        "shirtId": "DS019",
+        "state": "NO_TIE",
+        "shoeId": "shoe-15",
+        "watchId": null
+      },
+      "score": 8.7
+    },
+    {
+      "style": "MODERN",
+      "selection": {
+        "blazerId": "B10",
+        "pantId": "PW003",
+        "shirtId": "DS019",
+        "state": "NO_TIE",
+        "shoeId": "shoe-15",
+        "watchId": null
+      },
+      "score": 8.7
+    }
+  ],
+  "limits": [
+    "Model estimates are not owner ratings or calibrated measurements.",
+    "The source photo does not establish fabric composition, fit, size or unseen front construction.",
+    "This gate exercises in-process JavaScript; browser rendering is a separate gate.",
+    "The separate AI Five trial/service catalogue is outside this primary-app intake."
+  ],
+  "artifacts": {
+    "manifest": "data/ivory-trousers.json",
+    "index": "data/ivory-trousers-index.json",
+    "module": "src/ivory-trousers.js",
+    "test": "tests/ivory-trousers.cjs"
+  },
+  "artifact_sha256": {
+    "manifest": "1411341c0fdd59ba26161c2958ae6746e93a3c19091c94da6b2b5d00f26bf3b4",
+    "index": "3b24a9a9faac2d1fd990c336199f90695cdf1f3cefee64b27a08b7bfe3245109",
+    "module": "d6b5fe14a9ffc2cc669d1a8450f7c97d2b64a0a723c135f5ba9e7859a74800cf",
+    "test": "54d0671cff6b5c809075b9474d9161a7c9531bcf05c7834b7b6031ba3e7c0481"
+  }
+}

@@ -1,0 +1,523 @@
+{
+  "schema": "hewrs.ivory-trousers.native-render.v1",
+  "status": "PASS",
+  "runtime": {
+    "kind": "EXACT_SHIPPED_RUNTIME_PREFIX",
+    "entrypoint": "index.html",
+    "entrypoint_sha256": "747c0147c79f124427554ea5cd7a1bfecde416eda288c9c4875e74dd93526620",
+    "runtime": "runtime/avatar-v3-candidate-4f3cc49ac1a4d8c4965f.js",
+    "runtime_sha256": "4f3cc49ac1a4d8c4965f5c71ebe61925aadf225cc4876815f32025cd3a45b10d",
+    "avatar_profile": "AVATAR_V3",
+    "overlays": [],
+    "browser_storage": "isolated_in_memory",
+    "browser_ui_test": false
+  },
+  "baseline": {
+    "commit": "d77d7c89cba3d154b30c8f19d06beced7a069fbb",
+    "entrypoint_sha256": "e5c9cbae7dab415634d9ad7e4986a37ce9da3f8529fd476f2938eff1c81bc6b0",
+    "runtime": "runtime/avatar-v3-candidate-0e76259b86a320f469c8.js",
+    "runtime_sha256": "0e76259b86a320f469c8d99a0aaf36dca84b1104009d90ce78a8d0debe73a7a6"
+  },
+  "native_dimensions": [
+    996,
+    2748
+  ],
+  "source_alpha": {
+    "geometry_sha256": "b70676b6b10186285d653b0d8e03e24247a9004afba9bdcae2550558fafb24d2",
+    "new_layer_sha256": "622b2fdb6a44ce716a67d677449d66f161a2fb7ccb884a2795d9f655cbfd16b7",
+    "alpha_sha256": "4f8e3871f9d8f9a14cf1abaccd4723055bf4234f421180d0e22930ea43cd7d55",
+    "exact_approved_source_alpha": true
+  },
+  "allowed_changed_rows": [
+    1210,
+    2515
+  ],
+  "new_trouser_cases": 12,
+  "preserved_baseline_cases": 3,
+  "tied_linen_denials": 6,
+  "records": [
+    {
+      "name": "B03-DS001-NO_TIE",
+      "selection": {
+        "shirtId": "DS001",
+        "state": "NO_TIE",
+        "shoeId": "shoe-8",
+        "watchId": null,
+        "blazerId": "B03",
+        "pantId": "PW003"
+      },
+      "route": "continuous",
+      "operation": "CONTINUOUS_SOURCE_SHIRT",
+      "rgba_sha256": "228e3385a9c115264d1013cdd456ffd11266d362681499f537e1d8d13d198071",
+      "control_rgba_sha256": "6a78314999853e10bcf8321282b551a537a132c85412e3ba19c5015665f32fbb",
+      "selected_source_sha256": "622b2fdb6a44ce716a67d677449d66f161a2fb7ccb884a2795d9f655cbfd16b7",
+      "changed_pixels": 478011,
+      "bounds": [
+        196,
+        1210,
+        797,
+        2515
+      ],
+      "upper_unchanged": true,
+      "feet_unchanged": true,
+      "full_alpha_unchanged": true,
+      "elapsed_ms": 2343
+    },
+    {
+      "name": "B03-DS013-T001",
+      "selection": {
+        "shirtId": "DS013",
+        "state": "T001",
+        "shoeId": "shoe-8",
+        "watchId": null,
+        "blazerId": "B03",
+        "pantId": "PW003"
+      },
+      "route": "legacy",
+      "operation": "SOURCE_REGISTERED_BATCH16",
+      "rgba_sha256": "bb7da52b68a29b42aabe03f1c1dfa64db85ebc6f2867891ceda5e5125673b011",
+      "control_rgba_sha256": "f708cc1430c58b9a5a73e50e20ebdd00d7a06e67c898b8e684275a00ce78a593",
+      "selected_source_sha256": "622b2fdb6a44ce716a67d677449d66f161a2fb7ccb884a2795d9f655cbfd16b7",
+      "changed_pixels": 472263,
+      "bounds": [
+        196,
+        1210,
+        797,
+        2515
+      ],
+      "upper_unchanged": true,
+      "feet_unchanged": true,
+      "full_alpha_unchanged": true,
+      "elapsed_ms": 1380
+    },
+    {
+      "name": "B02-DS001-NO_TIE",
+      "selection": {
+        "shirtId": "DS001",
+        "state": "NO_TIE",
+        "shoeId": "shoe-8",
+        "watchId": null,
+        "blazerId": "B02",
+        "pantId": "PW003"
+      },
+      "route": "continuous",
+      "operation": "CONTINUOUS_SOURCE_SHIRT",
+      "rgba_sha256": "7cbcc489affea4f48b6f1cc1efe6925f6664e7b66c1fa0b66cc8e4ce4338bce8",
+      "control_rgba_sha256": "4fca0081ff84a0b5d18c15b7e5be07cc0644046d97af9f333ad3f048a7507a95",
+      "selected_source_sha256": "622b2fdb6a44ce716a67d677449d66f161a2fb7ccb884a2795d9f655cbfd16b7",
+      "changed_pixels": 454095,
+      "bounds": [
+        205,
+        1210,
+        797,
+        2515
+      ],
+      "upper_unchanged": true,
+      "feet_unchanged": true,
+      "full_alpha_unchanged": true,
+      "elapsed_ms": 2354
+    },
+    {
+      "name": "AUTO-B02-DS035-T032-shoe4",
+      "selection": {
+        "shirtId": "DS035",
+        "state": "T032",
+        "shoeId": "shoe-4",
+        "watchId": null,
+        "blazerId": "B02",
+        "pantId": "PW003"
+      },
+      "route": "continuous",
+      "operation": "CONTINUOUS_SOURCE_SHIRT",
+      "rgba_sha256": "455ba2407b76f651daab9ed815d847eb87375ecf38ca6bf2166a241ceec3687e",
+      "control_rgba_sha256": "7fbd5432a843b331061c0a74eb38b46e18143a0d23da2267867b16ea1ac9af36",
+      "selected_source_sha256": "622b2fdb6a44ce716a67d677449d66f161a2fb7ccb884a2795d9f655cbfd16b7",
+      "changed_pixels": 454095,
+      "bounds": [
+        205,
+        1210,
+        797,
+        2515
+      ],
+      "upper_unchanged": true,
+      "feet_unchanged": true,
+      "full_alpha_unchanged": true,
+      "elapsed_ms": 1418
+    },
+    {
+      "name": "B15-DS013-T001",
+      "selection": {
+        "shirtId": "DS013",
+        "state": "T001",
+        "shoeId": "shoe-8",
+        "watchId": null,
+        "blazerId": "B15",
+        "pantId": "PW003"
+      },
+      "route": "legacy",
+      "operation": "SOURCE_REGISTERED_BATCH16",
+      "rgba_sha256": "26896ec8e422a3e89a84abba2d6adb98251e0feb6b4147066d7ed0bda822010f",
+      "control_rgba_sha256": "df684ea7a8eaac135549032744add1efe61b35064e7a0e2ecf317f26dbf5f4b5",
+      "selected_source_sha256": "622b2fdb6a44ce716a67d677449d66f161a2fb7ccb884a2795d9f655cbfd16b7",
+      "changed_pixels": 440071,
+      "bounds": [
+        199,
+        1210,
+        797,
+        2515
+      ],
+      "upper_unchanged": true,
+      "feet_unchanged": true,
+      "full_alpha_unchanged": true,
+      "elapsed_ms": 2496
+    },
+    {
+      "name": "HYBRID-B15-DS019-NO_TIE-shoe15",
+      "selection": {
+        "shirtId": "DS019",
+        "state": "NO_TIE",
+        "shoeId": "shoe-15",
+        "watchId": null,
+        "blazerId": "B15",
+        "pantId": "PW003"
+      },
+      "route": "legacy",
+      "operation": "SOURCE_REGISTERED_BATCH16",
+      "rgba_sha256": "334b5886dac2d4a51b5e625cdeaa97a03b324b234b64f22b754c10e4804c2e61",
+      "control_rgba_sha256": "4b57d7fcc97063271cba0db1b534a54bf0030d1ca095cdc95ae46cbdb2180c9b",
+      "selected_source_sha256": "622b2fdb6a44ce716a67d677449d66f161a2fb7ccb884a2795d9f655cbfd16b7",
+      "changed_pixels": 440071,
+      "bounds": [
+        199,
+        1210,
+        797,
+        2515
+      ],
+      "upper_unchanged": true,
+      "feet_unchanged": true,
+      "full_alpha_unchanged": true,
+      "elapsed_ms": 1861
+    },
+    {
+      "name": "B06-DS035-NO_TIE",
+      "selection": {
+        "shirtId": "DS035",
+        "state": "NO_TIE",
+        "shoeId": "shoe-8",
+        "watchId": null,
+        "blazerId": "B06",
+        "pantId": "PW003"
+      },
+      "route": "continuous",
+      "operation": "CONTINUOUS_SOURCE_SHIRT",
+      "rgba_sha256": "1aa22667114f2111378e97772e353b22dca8a538232cb7274183e701620f529e",
+      "control_rgba_sha256": "cd04210048e46e08e03a1ffd7b0378f481f8342fb9952360eb718cb7b027dc2b",
+      "selected_source_sha256": "622b2fdb6a44ce716a67d677449d66f161a2fb7ccb884a2795d9f655cbfd16b7",
+      "changed_pixels": 476457,
+      "bounds": [
+        205,
+        1210,
+        791,
+        2515
+      ],
+      "upper_unchanged": true,
+      "feet_unchanged": true,
+      "full_alpha_unchanged": true,
+      "elapsed_ms": 2302
+    },
+    {
+      "name": "MODERN-B10-DS019-NO_TIE-shoe15",
+      "selection": {
+        "shirtId": "DS019",
+        "state": "NO_TIE",
+        "shoeId": "shoe-15",
+        "watchId": null,
+        "blazerId": "B10",
+        "pantId": "PW003"
+      },
+      "route": "legacy",
+      "operation": "SOURCE_REGISTERED_BATCH16",
+      "rgba_sha256": "825901d0786a8c89287dd20e0d688b3cf42f9904fbd48fabecb721d5ed23bac0",
+      "control_rgba_sha256": "95dcd8f8afe1a21fde3f906d5b7e8ea5ad3281bc0978b6af39d4a62d5eeb2572",
+      "selected_source_sha256": "622b2fdb6a44ce716a67d677449d66f161a2fb7ccb884a2795d9f655cbfd16b7",
+      "changed_pixels": 470805,
+      "bounds": [
+        205,
+        1210,
+        791,
+        2515
+      ],
+      "upper_unchanged": true,
+      "feet_unchanged": true,
+      "full_alpha_unchanged": true,
+      "elapsed_ms": 2652
+    },
+    {
+      "name": "B11-DS013-NO_TIE-shoe8",
+      "selection": {
+        "shirtId": "DS013",
+        "state": "NO_TIE",
+        "shoeId": "shoe-8",
+        "watchId": null,
+        "blazerId": "B11",
+        "pantId": "PW003"
+      },
+      "route": "legacy",
+      "operation": "SOURCE_REGISTERED_BATCH16",
+      "rgba_sha256": "8d3894bfa916bfecf748f9ad243fed4c11168745d3ecf791c02c02ffe3f2d3fb",
+      "control_rgba_sha256": "533c246d7bf904168e488791a42358b9fbc3e21d4b44849a39c0d2cc7260b1a2",
+      "selected_source_sha256": "622b2fdb6a44ce716a67d677449d66f161a2fb7ccb884a2795d9f655cbfd16b7",
+      "changed_pixels": 470802,
+      "bounds": [
+        205,
+        1210,
+        791,
+        2515
+      ],
+      "upper_unchanged": true,
+      "feet_unchanged": true,
+      "full_alpha_unchanged": true,
+      "elapsed_ms": 2510
+    },
+    {
+      "name": "SHIRT_ONLY-DS001-NO_TIE",
+      "selection": {
+        "shirtId": "DS001",
+        "state": "NO_TIE",
+        "shoeId": "shoe-8",
+        "watchId": null,
+        "shirtOnly": true,
+        "pantId": "PW003"
+      },
+      "route": "continuous",
+      "operation": "CONTINUOUS_SOURCE_SHIRT",
+      "rgba_sha256": "0c532b7ac712f6917fe2edd68ade5cd8b243578fcc0acecaaffaf91008e653ea",
+      "control_rgba_sha256": "0bde65efa0e985e532d9c1629c11bd8afa37ef42d2fd3198d66bfd21acdfcc45",
+      "selected_source_sha256": "622b2fdb6a44ce716a67d677449d66f161a2fb7ccb884a2795d9f655cbfd16b7",
+      "changed_pixels": 561832,
+      "bounds": [
+        193,
+        1210,
+        804,
+        2515
+      ],
+      "upper_unchanged": true,
+      "feet_unchanged": true,
+      "full_alpha_unchanged": true,
+      "elapsed_ms": 1045
+    },
+    {
+      "name": "SHIRT_ONLY-DS013-T001",
+      "selection": {
+        "shirtId": "DS013",
+        "state": "T001",
+        "shoeId": "shoe-8",
+        "watchId": null,
+        "shirtOnly": true,
+        "pantId": "PW003"
+      },
+      "route": "legacy",
+      "operation": "SOURCE_REGISTERED_BATCH16",
+      "rgba_sha256": "de6ef682d0263d0a8398d0550bb9667ef402bc316b1649342db2f4f5d6beb164",
+      "control_rgba_sha256": "8b156e94fac2b2917ebc50bff9955af987450340f6d468808970c15f787ecb6f",
+      "selected_source_sha256": "622b2fdb6a44ce716a67d677449d66f161a2fb7ccb884a2795d9f655cbfd16b7",
+      "changed_pixels": 561827,
+      "bounds": [
+        193,
+        1210,
+        804,
+        2515
+      ],
+      "upper_unchanged": true,
+      "feet_unchanged": true,
+      "full_alpha_unchanged": true,
+      "elapsed_ms": 1418
+    },
+    {
+      "name": "B03-DS035-T032",
+      "selection": {
+        "shirtId": "DS035",
+        "state": "T032",
+        "shoeId": "shoe-8",
+        "watchId": null,
+        "blazerId": "B03",
+        "pantId": "PW003"
+      },
+      "route": "continuous",
+      "operation": "CONTINUOUS_SOURCE_SHIRT",
+      "rgba_sha256": "527fbe6c5c2036c8e8671870bbc16159f1a1b962f915951bd6c8b4f3ca4ef492",
+      "control_rgba_sha256": "b71bfdfab386142d6d9e95423d5eb7dd81dd02789decbba1534cc6c60f4b9d1e",
+      "selected_source_sha256": "622b2fdb6a44ce716a67d677449d66f161a2fb7ccb884a2795d9f655cbfd16b7",
+      "changed_pixels": 478011,
+      "bounds": [
+        196,
+        1210,
+        797,
+        2515
+      ],
+      "upper_unchanged": true,
+      "feet_unchanged": true,
+      "full_alpha_unchanged": true,
+      "elapsed_ms": 2488
+    }
+  ],
+  "controls": [
+    {
+      "selection": {
+        "shirtId": "DS017",
+        "state": "T030",
+        "shoeId": "shoe-11",
+        "watchId": null,
+        "suitId": "S13"
+      },
+      "rgba_sha256": "caa1b6b7bc96ac0909e8e3992f7399567b1dd568009df808b93a82c49dec9d20",
+      "baseline_rgba_sha256": "caa1b6b7bc96ac0909e8e3992f7399567b1dd568009df808b93a82c49dec9d20",
+      "full_frame_unchanged": true
+    },
+    {
+      "selection": {
+        "shirtId": "DS035",
+        "state": "NO_TIE",
+        "shoeId": "shoe-8",
+        "watchId": null,
+        "suitId": "S14"
+      },
+      "rgba_sha256": "fcd73a59d05bf26942750c94560d3a2874ed8e39976a3b42dd2b3b4e0a3586cf",
+      "baseline_rgba_sha256": "fcd73a59d05bf26942750c94560d3a2874ed8e39976a3b42dd2b3b4e0a3586cf",
+      "full_frame_unchanged": true
+    },
+    {
+      "selection": {
+        "shirtId": "DS013",
+        "state": "T001",
+        "shoeId": "shoe-8",
+        "watchId": null,
+        "blazerId": "B08",
+        "pantId": "PG002"
+      },
+      "rgba_sha256": "ce143ae2ff7ec4180bf49c7905d482d5b783bbe4878ceeec14f52102f4db946b",
+      "baseline_rgba_sha256": "ce143ae2ff7ec4180bf49c7905d482d5b783bbe4878ceeec14f52102f4db946b",
+      "full_frame_unchanged": true
+    }
+  ],
+  "denials": [
+    {
+      "selection": {
+        "shirtId": "DS001",
+        "state": "T001",
+        "shoeId": "shoe-8",
+        "watchId": null,
+        "blazerId": "B01",
+        "pantId": "PW003"
+      },
+      "error": "HEWRS_LINEN_NO_TIE",
+      "painted": false
+    },
+    {
+      "selection": {
+        "shirtId": "DS001",
+        "state": "T032",
+        "shoeId": "shoe-8",
+        "watchId": null,
+        "blazerId": "B01",
+        "pantId": "PW003"
+      },
+      "error": "HEWRS_LINEN_NO_TIE",
+      "painted": false
+    },
+    {
+      "selection": {
+        "shirtId": "DS001",
+        "state": "T001",
+        "shoeId": "shoe-8",
+        "watchId": null,
+        "blazerId": "B06",
+        "pantId": "PW003"
+      },
+      "error": "HEWRS_LINEN_NO_TIE",
+      "painted": false
+    },
+    {
+      "selection": {
+        "shirtId": "DS001",
+        "state": "T032",
+        "shoeId": "shoe-8",
+        "watchId": null,
+        "blazerId": "B06",
+        "pantId": "PW003"
+      },
+      "error": "HEWRS_LINEN_NO_TIE",
+      "painted": false
+    },
+    {
+      "selection": {
+        "shirtId": "DS001",
+        "state": "T001",
+        "shoeId": "shoe-8",
+        "watchId": null,
+        "blazerId": "B10",
+        "pantId": "PW003"
+      },
+      "error": "HEWRS_LINEN_NO_TIE",
+      "painted": false
+    },
+    {
+      "selection": {
+        "shirtId": "DS001",
+        "state": "T032",
+        "shoeId": "shoe-8",
+        "watchId": null,
+        "blazerId": "B10",
+        "pantId": "PW003"
+      },
+      "error": "HEWRS_LINEN_NO_TIE",
+      "painted": false
+    }
+  ],
+  "examples": [
+    {
+      "style": "AUTO",
+      "selection": {
+        "shirtId": "DS035",
+        "state": "T032",
+        "shoeId": "shoe-4",
+        "watchId": null,
+        "blazerId": "B02",
+        "pantId": "PW003"
+      },
+      "native": "AUTO-B02-DS035-T032-shoe4.png",
+      "phone": "AUTO-B02-DS035-T032-shoe4-phone.png",
+      "rgba_sha256": "455ba2407b76f651daab9ed815d847eb87375ecf38ca6bf2166a241ceec3687e"
+    },
+    {
+      "style": "HYBRID",
+      "selection": {
+        "shirtId": "DS019",
+        "state": "NO_TIE",
+        "shoeId": "shoe-15",
+        "watchId": null,
+        "blazerId": "B15",
+        "pantId": "PW003"
+      },
+      "native": "HYBRID-B15-DS019-NO_TIE-shoe15.png",
+      "phone": "HYBRID-B15-DS019-NO_TIE-shoe15-phone.png",
+      "rgba_sha256": "334b5886dac2d4a51b5e625cdeaa97a03b324b234b64f22b754c10e4804c2e61"
+    },
+    {
+      "style": "MODERN",
+      "selection": {
+        "shirtId": "DS019",
+        "state": "NO_TIE",
+        "shoeId": "shoe-15",
+        "watchId": null,
+        "blazerId": "B10",
+        "pantId": "PW003"
+      },
+      "native": "MODERN-B10-DS019-NO_TIE-shoe15.png",
+      "phone": "MODERN-B10-DS019-NO_TIE-shoe15-phone.png",
+      "rgba_sha256": "825901d0786a8c89287dd20e0d688b3cf42f9904fbd48fabecb721d5ed23bac0"
+    }
+  ],
+  "scope": "Actual compiled native renderer; no owner storage, paid provider calls or browser UI claims.",
+  "visual_acceptance": "Requires separate inspection of the captured full-avatar examples."
+}

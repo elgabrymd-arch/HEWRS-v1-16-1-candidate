@@ -524,7 +524,9 @@ def audit(base, root=ROOT):
     images, source_count = verify_new_sources(root, changes)
     avatar_additions = verify_avatar_v3_sources(root, active)
     issue22_additions = verify_issue22_sources(root, active)
-    allowed = {MAP_JSON: 'M', MAP_JS: 'M', **{name: 'A' for name in DATA_ADDITIONS | images | avatar_additions | issue22_additions}}
+    from ivory_trousers_delivery import protected_additions as verify_ivory_trouser_sources
+    ivory_additions = verify_ivory_trouser_sources(root, active)
+    allowed = {MAP_JSON: 'M', MAP_JS: 'M', **{name: 'A' for name in DATA_ADDITIONS | images | avatar_additions | issue22_additions | ivory_additions}}
     validate_protected_changes(differences, allowed)
     for name in allowed:
         file_bytes(root, name)
@@ -532,6 +534,7 @@ def audit(base, root=ROOT):
     report.update(authorized_thumbnail_descriptors=len(changes), added_thumbnail_images=sorted(images),
                   isolated_avatar_v3_additions=sorted(avatar_additions),
                   issue22_source_bound_additions=sorted(issue22_additions),
+                  ivory_trouser_source_bound_additions=sorted(ivory_additions),
                   continuous_photographs_verified=source_count,
                   original_assets_and_other_data='unchanged against exact baseline',
                   original_scoring_and_identity_rows='byte-identical',

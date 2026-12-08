@@ -7,8 +7,8 @@
   "baseline_manifest_sha256": "c2ebff6341b4c1b23eb08f3524f57d3640ad80e732c540b26f0ea0d189de6de8",
   "continuous_runtime": "runtime/continuous-shirts-4fae538c1847c9f7d1e9.js",
   "continuous_runtime_sha256": "4fae538c1847c9f7d1e9fd2a1c4e478a5f3d230b68b60ba2b7f69c2c543d6470",
-  "runtime": "runtime/avatar-v3-candidate-0e76259b86a320f469c8.js",
-  "runtime_sha256": "0e76259b86a320f469c8d99a0aaf36dca84b1104009d90ce78a8d0debe73a7a6",
+  "runtime": "runtime/avatar-v3-candidate-4f3cc49ac1a4d8c4965f.js",
+  "runtime_sha256": "4f3cc49ac1a4d8c4965f5c71ebe61925aadf225cc4876815f32025cd3a45b10d",
   "source_specification": "data/avatar-v3-candidate.json",
   "source_specification_sha256": "9f0a135ab18ea14b467c44930068ff274cc70a573a83c9dac4a22b1a96b70c3e",
   "source_modules": {
@@ -50,8 +50,8 @@
     "right_hand": "3cd3d8ec5d3e66dcf9cd1e525e952e87a1057f968e846f453f314de65669d3d9"
   },
   "entrypoints": {
-    "index.html": "e5c9cbae7dab415634d9ad7e4986a37ce9da3f8529fd476f2938eff1c81bc6b0",
-    "app.html": "e5c9cbae7dab415634d9ad7e4986a37ce9da3f8529fd476f2938eff1c81bc6b0"
+    "index.html": "747c0147c79f124427554ea5cd7a1bfecde416eda288c9c4875e74dd93526620",
+    "app.html": "747c0147c79f124427554ea5cd7a1bfecde416eda288c9c4875e74dd93526620"
   },
   "rollback_entrypoint": "avatar-v2-reference.html",
   "garments_and_scoring": "original_sources_preserved_v3_all_shirt_collar_cuff_and_tie_display_registration",
@@ -122,5 +122,52 @@
         "scope": "S13 fine crossed-check display texture and native picker; preserve photographic color, registered construction, garment DNA, matching rules, saved state and all prior garment corrections"
       }
     ]
+  },
+  "ivory_trousers": {
+    "schema": "hewrs.ivory-trousers.delivery.v1",
+    "baseline_commit": "d77d7c89cba3d154b30c8f19d06beced7a069fbb",
+    "physical_id": "PW003",
+    "history_id": "pants-PW003",
+    "pant_profile_id": "P08",
+    "revision": "hewrs.ivory-trousers.PW003.2026-12-07.v1",
+    "source_photo_sha256": "a303368dbe021217c555ba197fff7bad97ce37afc7c07f91cf9b1316e51b7e08",
+    "source_photo_retained_in_repository": false,
+    "files": {
+      "data/ivory-trousers.json": "1411341c0fdd59ba26161c2958ae6746e93a3c19091c94da6b2b5d00f26bf3b4",
+      "data/ivory-trousers.js": "0b6c593e434cfcd6d3361e5dbb6224a6d4fd344ceb4ee3c427851262811ddfd7",
+      "src/ivory-trousers.js": "d6b5fe14a9ffc2cc669d1a8450f7c97d2b64a0a723c135f5ba9e7859a74800cf",
+      "data/ivory-trousers-index.js": "99ed3c22c24551a5aded05341c4988e350e8f7612ee0dd32f7ba95e4b4153505",
+      "data/ivory-trousers-index.json": "3b24a9a9faac2d1fd990c336199f90695cdf1f3cefee64b27a08b7bfe3245109",
+      "tools/build_ivory_trousers_index.cjs": "cc3895262cbe9c3644e5b886f8e0b8620fc5a35b9061238069e142e9102e055f",
+      "provenance/ivory-trousers/PW003-generated-source.png": "b9cd694a97c8cf0947c5ea44c9d09a8bad1d92367d29ab7cb268fa7b2f3b6874",
+      "provenance/ivory-trousers/render-registration.json": "f87ec0553fc686145036a85ba44ef4cae12182dbc61630e4094a6560ad709c61",
+      "tools/register_ivory_trousers.cjs": "1a60ed8f33b4c1ec2f7a0673ece279d82002389c8b0c99c884a4386314575187",
+      "provenance/ivory-trousers/render-prompt.txt": "60cb38ba3e2a38a56a0c1e6dc44c2ada464fbf296d798c1b2e079ff3b2eacb00",
+      "assets/ivory-trousers/PW003-render-622b2fdb6a44ce71.png": "622b2fdb6a44ce716a67d677449d66f161a2fb7ccb884a2795d9f655cbfd16b7",
+      "ui/option-cards/c0e8ad8caa585cef188fa5629f4587a1a583500fd388fa8b862515aa17b22dec.png": "c0e8ad8caa585cef188fa5629f4587a1a583500fd388fa8b862515aa17b22dec",
+      "src/ivory-trousers-reviewed.js": "af37d11255c2e845dd430bc31b3833deffb573886817214002a4b22c0e7c1c3b",
+      "src/ivory-trousers-reviewed-panel-60b1f840c852a165056d.js": "60b1f840c852a165056d3c1ccb0f80c1d311a6640732bc0fb701c543e58f9b63"
+    },
+    "matching_index": {
+      "path": "data/ivory-trousers-index.js",
+      "sha256": "99ed3c22c24551a5aded05341c4988e350e8f7612ee0dd32f7ba95e4b4153505"
+    },
+    "reviewed_panel": {
+      "path": "src/ivory-trousers-reviewed-panel-60b1f840c852a165056d.js",
+      "sha256": "60b1f840c852a165056d3c1ccb0f80c1d311a6640732bc0fb701c543e58f9b63"
+    },
+    "wardrobe_detail_hook": "PW003_only_registered_render_observed_DNA_and_unknowns",
+    "original_sources": {
+      "data/inputs.json": "3e60ce18a0295c6801983ce91dda296efec458b275f523523dee1e3915db7516",
+      "data/trouser-profiles.js": "b180ba7d5b247a9d9686ca1e26254ac82df1166953ade0fc29a7ec04808ccbcf",
+      "src/trouser-profiles.js": "a0b95df0df7ad33677af3faf1512203c3d9323b1509fac8c0f5f3c4665110f0a",
+      "data/issue22-option-index.json": "e60ed8c7ff6646e9a6576138595f0589846a72bebba4dd6d407739cac78f488d",
+      "assets/b70676b6b10186285d653b0d8e03e24247a9004afba9bdcae2550558fafb24d2.png": "b70676b6b10186285d653b0d8e03e24247a9004afba9bdcae2550558fafb24d2"
+    },
+    "browser_storage_migration": "none",
+    "authority": {
+      "date": "2026-12-07",
+      "scope": "owner_requested_new_trousers_render_dna_and_matching"
+    }
   }
 }
