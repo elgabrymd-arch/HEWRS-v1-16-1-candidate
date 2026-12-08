@@ -57,7 +57,11 @@ def main():
             'protected_original_files':checked,'original_sources_changed':0,'avatar_layers':active['avatar_layers'],
             'runtime':active['runtime'],'runtime_sha256':active['runtime_sha256'],
             'storage_migration':'none','production_target_unchanged':True}
-    output=ROOT/'evidence/issue22/source.json';output.parent.mkdir(parents=True,exist_ok=True)
+    # A later intake verifies the same protected originals without replacing
+    # the retained Issue 22 release report with its new runtime identity.
+    report_path=('evidence/ivory-trousers/immutable-sources.json'
+                 if active.get('ivory_trousers') else 'evidence/issue22/source.json')
+    output=ROOT/report_path;output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
 
 
