@@ -1,0 +1,73 @@
+{
+  "schema": "hewrs.ivory-trousers.source-validation.v1",
+  "status": "PASS",
+  "revision": "hewrs.ivory-trousers.PW003.2026-12-07.v1",
+  "primary_entrypoints": {
+    "identical": true,
+    "index.html": "747c0147c79f124427554ea5cd7a1bfecde416eda288c9c4875e74dd93526620",
+    "app.html": "747c0147c79f124427554ea5cd7a1bfecde416eda288c9c4875e74dd93526620"
+  },
+  "runtime": {
+    "path": "runtime/avatar-v3-candidate-4f3cc49ac1a4d8c4965f.js",
+    "sha256": "4f3cc49ac1a4d8c4965f5c71ebe61925aadf225cc4876815f32025cd3a45b10d"
+  },
+  "reproducible_delivery": {
+    "command": "python3 tools/verify_active_delivery.py --check --syntax",
+    "exit_code": 0,
+    "profile": "AVATAR_V3",
+    "manifest": "AVATAR_V3_RELEASE.json",
+    "ivory_source_files": 14,
+    "reviewed_panel": {
+      "path": "src/ivory-trousers-reviewed-panel-60b1f840c852a165056d.js",
+      "sha256": "60b1f840c852a165056d3c1ccb0f80c1d311a6640732bc0fb701c543e58f9b63"
+    },
+    "result_sha256": "b9d02a0c9f6c74a323374de2f94258a77451649304f9641cbbf68bfc6ae339d7"
+  },
+  "immutable_sources": {
+    "command": "python3 tests/issue22-source.py",
+    "exit_code": 0,
+    "schema": "hewrs.issue22.source-verification.v1",
+    "status": "PASS",
+    "baseline_commit": "95d14073e33f2b699bdb0cdbd42504b1a1be2274",
+    "protected_original_files": 2180,
+    "original_sources_changed": 0,
+    "avatar_layers": {
+      "avatar": "4959b08a7ae11a28da972e92caa9c1d74c4bfe9f89fd2721a64938f6b2aaff93",
+      "left_hand": "26af452854f6f89c86617d83e9848ae71922d2ff4701877e7903f59c55ebb2b8",
+      "right_hand": "cfca4394b3d208184fef4f267671af834432ac2f6bd89acea83242a9e118863b"
+    },
+    "runtime": "runtime/avatar-v3-candidate-4f3cc49ac1a4d8c4965f.js",
+    "runtime_sha256": "4f3cc49ac1a4d8c4965f5c71ebe61925aadf225cc4876815f32025cd3a45b10d",
+    "storage_migration": "none",
+    "production_target_unchanged": true
+  },
+  "exact_additions_audit": {
+    "command": "python3 tools/audit_continuous_source_lock.py --base f114d7dbedab3430761a29d77328ae80ac0882e4",
+    "exit_code": 0,
+    "base_commit": "f114d7dbedab3430761a29d77328ae80ac0882e4",
+    "ivory_trouser_source_bound_additions": [
+      "assets/ivory-trousers/PW003-render-622b2fdb6a44ce71.png",
+      "data/ivory-trousers-index.js",
+      "data/ivory-trousers-index.json",
+      "data/ivory-trousers.js",
+      "data/ivory-trousers.json",
+      "ui/option-cards/c0e8ad8caa585cef188fa5629f4587a1a583500fd388fa8b862515aa17b22dec.png"
+    ],
+    "original_assets_and_other_data": "unchanged against exact baseline",
+    "original_scoring_and_identity_rows": "byte-identical",
+    "non_target_thumbnail_descriptors": "unchanged",
+    "result_sha256": "86baf566f108eba60078f48c028a8e1b7ecf9e96c5da82404e75e49174deb14c"
+  },
+  "active_delivery_regressions": {
+    "command": "python3 tests/active-delivery-audit.py",
+    "exit_code": 0,
+    "tests_run": 25,
+    "result": "OK",
+    "observed_summary": "Ran 25 tests in 0.045s; OK",
+    "output_sha256": "6d6c5341a10e2770b27e688358ddb4dab52de4589bfe9df2107b8e29043b4db5"
+  },
+  "limits": [
+    "Source and native-delivery checks do not substitute for browser UI validation or owner visual acceptance.",
+    "Synthetic validation uses no owner browser storage or paid provider calls."
+  ]
+}

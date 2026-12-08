@@ -1,0 +1,119 @@
+name: PW003 ivory trousers integration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '**/*ivory*'
+      - 'assets/ivory-trousers/**'
+      - 'provenance/ivory-trousers/**'
+      - 'index.html'
+      - 'app.html'
+      - 'AVATAR_V3_RELEASE.json'
+  push:
+    branches: [main]
+    paths:
+      - '**/*ivory*'
+      - 'assets/ivory-trousers/**'
+      - 'provenance/ivory-trousers/**'
+      - 'index.html'
+      - 'app.html'
+      - 'AVATAR_V3_RELEASE.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ivory-trousers-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  source-and-native:
+    name: PW003 sources, matching and native rendering
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch exact preserved release checkpoints
+        run: |
+          git fetch --depth=1 origin d77d7c89cba3d154b30c8f19d06beced7a069fbb 95d14073e33f2b699bdb0cdbd42504b1a1be2274 f114d7dbedab3430761a29d77328ae80ac0882e4 1d5529c4a1a2f87b1212ac68392af1b4dc87d7bb f3c3a10151c9fb9d7868c50b52f9cf7f33cc02f9 457774146fa7d4a5494ceec553f187e27b126983 f648cda6e577aa1b6ce7b75df1e71437eb5e6aae
+      - name: Install pinned native test dependencies
+        run: npm install --prefix /tmp/hewrs-ivory-deps --no-audit --no-fund fake-indexeddb@6.2.8 @napi-rs/canvas@0.1.100
+      - name: Reproduce exact registered images, index and primary application
+        env:
+          NODE_PATH: /tmp/hewrs-ivory-deps/node_modules
+        run: |
+          node tools/register_ivory_trousers.cjs --check
+          node tools/build_ivory_trousers_index.cjs --check
+          python tools/verify_active_delivery.py --check --syntax
+          git diff --exit-code
+      - name: Verify historical source preservation
+        run: |
+          python tests/issue22-source.py
+          python tests/issue22-source-lock.py
+          python tests/active-delivery-audit.py
+      - name: Exercise exact trouser selection, matching, rejection and native frames
+        env:
+          NODE_PATH: /tmp/hewrs-ivory-deps/node_modules
+        run: |
+          node tests/ivory-trousers.cjs
+          node tests/ivory-trousers-reviewed.cjs
+          node --expose-gc tests/ivory-trousers-render.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PW003_SOURCE_AND_NATIVE
+          path: evidence/ivory-trousers/
+          if-no-files-found: error
+          retention-days: 30
+
+  actual-browser:
+    name: PW003 primary app — ${{ matrix.browser }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    container:
+      image: mcr.microsoft.com/playwright/python:v1.56.0-noble
+      options: --init --ipc=host
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install matching browser driver
+        run: python -m pip install --disable-pip-version-check playwright==1.56.0
+      - name: Verify closet, DNA, all styles and occasions, exact rendering and persistence
+        run: python tests/ivory-trousers-browser.py --browser '${{ matrix.browser }}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PW003_BROWSER_${{ matrix.browser }}
+          path: evidence/ivory-trousers/browser/
+          if-no-files-found: error
+          retention-days: 30
+
+  required:
+    name: PW003 required validation
+    if: always()
+    needs: [source-and-native, actual-browser]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require complete verification
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python - <<'PY'
+          import json, os
+          results=json.loads(os.environ['RESULTS'])
+          failed={key:value['result'] for key,value in results.items() if value['result']!='success'}
+          if failed:
+              raise SystemExit('PW003 verification incomplete: '+json.dumps(failed))
+          print('PW003 source, matching, native and browser gates passed.')
+          PY

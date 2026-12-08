@@ -79,12 +79,17 @@ def describe_avatar_v3(root):
     if 'issue22' in release:
         from issue22_delivery import verify as verify_issue22
         verify_issue22(release['issue22'], root)
+    if 'ivory_trousers' in release:
+        from ivory_trousers_delivery import verify as verify_ivory_trousers
+        verify_ivory_trousers(release['ivory_trousers'], root)
     require(release.get('baseline_entrypoint') == 'avatar-v2-reference.html', 'V3 baseline page differs')
     base = describe(root, ('avatar-v2-reference.html', 'avatar-v2-reference.html'))
     require(base['kind'] == 'continuous', 'V3 lacks the exact continuous-shirt baseline')
     preview = json.loads((root / 'AVATAR_V3_REVIEW_BUILD.json').read_text())
     if 'issue22' in release:
         require(preview.get('issue22') == release['issue22'], 'Issue 22 preview and release sources differ')
+    if 'ivory_trousers' in release:
+        require(preview.get('ivory_trousers') == release['ivory_trousers'], 'PW003 preview and release sources differ')
     runtime = active_runtime(root)
     runtime_sha = digest((root / runtime).read_bytes())
     require(preview['runtime'] == release['runtime'] == runtime and preview['runtime_sha256'] == release['runtime_sha256'] == runtime_sha, 'V3 runtime pins differ')
@@ -152,12 +157,18 @@ def describe_avatar_v3(root):
     if issue22:
         files += [issue22['baseline_entrypoint'], *issue22['modules'],
                   *[issue22[key]['path'] for key in ('matching_index','picker_previews','reviewed_panel')]]
+    ivory_trousers = release.get('ivory_trousers')
+    if ivory_trousers:
+        from ivory_trousers_delivery import verify_html_bindings as verify_ivory_html
+        verify_ivory_html(ivory_trousers, root)
+        files += list(ivory_trousers['files'])
     return {**base, 'kind': 'avatar-v3', 'manifest': release_name,
             'runtime': runtime, 'runtime_sha256': runtime_sha,
             'continuous_runtime': base['runtime'], 'continuous_runtime_sha256': base['runtime_sha256'],
             'avatar_sha256': V3_LAYERS['avatar'], 'avatar_profile': 'AVATAR_V3',
             'avatar_layers': dict(V3_LAYERS), 'baseline_entrypoint': release['baseline_entrypoint'],
             **({'issue22':issue22} if issue22 else {}),
+            **({'ivory_trousers':ivory_trousers} if ivory_trousers else {}),
             'source_sha256': {**base['source_sha256'], **{name: digest((root / name).read_bytes()) for name in files}}}
 
 
@@ -228,6 +239,8 @@ def verify(verify_base=False, syntax=False):
             # panel occupies its original dependency position; the original
             # count, ordering and SRI checks still run unchanged.
             substitutions['src/reviewed-rejection-integration.js'] = active['issue22']['reviewed_panel']['path']
+        if active.get('ivory_trousers', {}).get('reviewed_panel'):
+            substitutions['src/reviewed-rejection-integration.js'] = active['ivory_trousers']['reviewed_panel']['path']
         delivery.DEPENDENCIES = [substitutions.get(name,name) for name in previous_dependencies]
         try:
             sri = 'sha256-' + base64.b64encode(bytes.fromhex(active['runtime_sha256'])).decode()

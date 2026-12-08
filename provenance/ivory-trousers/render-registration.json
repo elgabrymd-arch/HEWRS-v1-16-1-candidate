@@ -1,0 +1,63 @@
+{
+  "schema": "hewrs.ivory-trousers.render-registration.v1",
+  "physical_id": "PW003",
+  "date": "2026-12-07",
+  "owner_photo": {
+    "uploaded_filename": "IMG_B035D845-7610-4C5E-9EF9-0668F8266EA6.jpeg",
+    "sha256": "a303368dbe021217c555ba197fff7bad97ce37afc7c07f91cf9b1316e51b7e08",
+    "retained_in_conversation": true,
+    "retained_in_repository": false
+  },
+  "generated_source": {
+    "path": "provenance/ivory-trousers/PW003-generated-source.png",
+    "sha256": "b9cd694a97c8cf0947c5ea44c9d09a8bad1d92367d29ab7cb268fa7b2f3b6874",
+    "width": 766,
+    "height": 2054,
+    "tool": "built-in image_gen",
+    "prompt_file": "provenance/ivory-trousers/render-prompt.txt"
+  },
+  "geometry_reference": {
+    "path": "assets/b70676b6b10186285d653b0d8e03e24247a9004afba9bdcae2550558fafb24d2.png",
+    "sha256": "b70676b6b10186285d653b0d8e03e24247a9004afba9bdcae2550558fafb24d2",
+    "width": 996,
+    "height": 2748,
+    "alpha_bounds": [
+      191,
+      1210,
+      806,
+      2515
+    ]
+  },
+  "method": "Map the generated cloth rows and left/right leg spans to the approved trouser silhouette. Copy the approved alpha exactly. No color synthesis or original garment modification.",
+  "registration": {
+    "source_top": 898,
+    "source_split": 1036,
+    "source_bottom": 1910,
+    "target_top": 1210,
+    "target_split": 1397,
+    "target_bottom": 2514,
+    "source_alpha_threshold": 220,
+    "approved_alpha_equal": true
+  },
+  "output": {
+    "path": "assets/ivory-trousers/PW003-render-622b2fdb6a44ce71.png",
+    "sha256": "622b2fdb6a44ce716a67d677449d66f161a2fb7ccb884a2795d9f655cbfd16b7",
+    "width": 996,
+    "height": 2748
+  },
+  "thumbnail": {
+    "path": "ui/option-cards/c0e8ad8caa585cef188fa5629f4587a1a583500fd388fa8b862515aa17b22dec.png",
+    "sha256": "c0e8ad8caa585cef188fa5629f4587a1a583500fd388fa8b862515aa17b22dec",
+    "width": 192,
+    "height": 224
+  },
+  "appearance_limits": [
+    "Photo color is interpreted under warm indoor lighting.",
+    "Front construction and avatar fit are inferred; original photo shows rear folded trousers.",
+    "Brand, fabric composition, size and actual fit are unknown."
+  ],
+  "dependency": {
+    "package": "@napi-rs/canvas",
+    "version": "0.1.100"
+  }
+}
