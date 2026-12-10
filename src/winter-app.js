@@ -1,0 +1,503 @@
+/* Knitwear is an additional, explicit no-tie choice within the primary V3 app.
+   Never create a fictitious dress shirt to satisfy the historical storage schema. */
+(function (root) {
+  'use strict';
+  const app = root.HEWRSApp, match = root.HEWRSWinterMatching, visuals = root.HEWRSWinterRenderer;
+  if (!root.HEWRS_READY || !app || !match || !visuals) return;
+  const $ = id => document.getElementById(id);
+  const node = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  function button(id, text, action, cls = '') {
+    const b = node('button', cls, text);
+    b.type = 'button';
+    if (id) b.id = 'winter-' + id;
+    b.onclick = async () => {
+      try { await action(); } catch (e) { complain(e); }
+    };
+    return b;
+  }
+  function picture(src) {
+    const img = node('img');
+    img.src = src;
+    img.alt = '';
+    img.decoding = 'async';
+    img.onerror = () => { img.hidden = true; };
+    return img;
+  }
+  const labels = {AUTO:'Automatic', CLASSIC:'Classic', HYBRID:'Hybrid', MODERN:'Modern'};
+  const places = root.HEWRSStyleOccasions.labels;
+  const summary = s => [s.sweaterId, s.blazerId, s.shirtId, s.pantId, s.shoeId].filter(Boolean).join(' · ');
+  function thumb(id) {
+    const t = visuals.layers[id].thumbnail;
+    return t.url+'?v='+t.sha256.slice(0,16);
+  }
+  const ID = 'hewrs:winter:v1:' + root.HEWRS_INPUT_SHA256;
+  const schema = 'hewrs.winter.local.v1';
+  // Only write after an explicit save, wear confirmation, hide or restore.
+  function read() {
+    const raw = localStorage.getItem(ID);
+    const d = raw === null ? {schema, favorites:[], hidden:[], wear:[]} : JSON.parse(raw);
+    const row = s => s && s.key === match.key(s) && match.get(s.sweaterId) &&
+      s.state === 'NO_TIE' && s.shoeId && s.pantId && places[s.occasion] && labels[s.style];
+    if (!d || d.schema !== schema || ![d.favorites,d.hidden,d.wear].every(Array.isArray) ||
+        !d.favorites.every(row) || !d.hidden.every(row) || !d.wear.every(h => h?.confirmed === true &&
+          root.HEWRSLocalState.date(h.localDate) && row(h.selection))) {
+      throw Error('Cannot verify sweater history. Saved records have been left in place.');
+    }
+    return {d, raw};
+  }
+  async function change(fn) {
+    if (!navigator.locks?.request) throw Error('This browser cannot safely update sweater records across tabs.');
+    const before = read().raw;
+    await navigator.locks.request(ID, () => {
+      const {raw,d} = read();
+      if (before !== raw) throw Error('Sweater history changed in another tab. Reopen it before saving.');
+      fn(d);
+      const text = JSON.stringify(d);
+      if (localStorage.getItem(ID) !== raw) throw Error('History changed. No update was made.');
+      localStorage.setItem(ID, text);
+      if (localStorage.getItem(ID) !== text) throw Error('Could not verify the saved change.');
+    });
+  }
+
+  const dialog = node('dialog', 'hewrs-ui');
+  dialog.id = 'winter-dialog';
+  dialog.setAttribute('aria-labelledby', 'winter-title');
+  const header = node('header'), heading = node('h1'), content = node('section'), status = node('p','wn-status');
+  const back = button('back','‹ Sweaters', grid), close = button('close','Close', () => dialog.close());
+  heading.id = 'winter-title';
+  header.append(back,heading,close);
+  status.id = 'winter-status';
+  status.setAttribute('role','status');
+  status.hidden = true;
+  dialog.append(header,status,content);
+  document.body.append(dialog);
+  let query, selected, choices, index, renderer, canvas, epoch = 0, current, view, locks = [];
+  let confirmBox, result, list, previous, next, count, cause, review, actions, filters, savedOnly;
+  function announce(text = '', error = false) {
+    status.hidden = !text;
+    status.textContent = text;
+    status.dataset.error = String(error);
+  }
+  function complain(e) { announce(e.message || String(e), true); }
+  function clear() {
+    epoch++;
+    renderer?.cancel();
+    current = null;
+    if (canvas) {
+      delete canvas.dataset.sweaterId;
+      canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+    }
+    if (result) result.hidden = true;
+    if (confirmBox) confirmBox.hidden = true;
+    if (actions) actions.hidden = true;
+  }
+  function page(kind, label) {
+    clear();
+    view = kind;
+    announce();
+    if (canvas) { canvas.width = 1; canvas.height = 1; }
+    canvas = renderer = null;
+    content.replaceChildren();
+    content.scrollTop = 0;
+    heading.textContent = label;
+    back.hidden = kind === 'grid';
+  }
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    page('closed','');
+    choices = [];
+    if (location.hash === '#sweaters') history.replaceState(null,'',location.pathname+location.search);
+  });
+
+  function start(history = false) {
+    const {context:ctx, preferences:p} = app.state();
+    query = {occasion:ctx.occasion, style:ctx.style, requiredFormality:ctx.formality, localDate:ctx.localDate};
+    locks = [];
+    for (const [cat,key] of [['shoes','shoeId'],['bottoms','pantId'],['shirt','shirtId']]) {
+      if (p[cat].mode === 'item') query[key] = p[cat].id;
+    }
+    if (p.topwear.mode === 'item') {
+      const top = app.ui.selectedTop(p);
+      if (top?.kind === 'blazer') query.blazerId = top.sourceId;
+      else if (top?.kind === 'shirt-only') query.blazerId = null;
+      else locks.push('a suit');
+    }
+    if (p.shirt.mode === 'family') {
+      if (app.ui.filter('shirt',{color:p.shirt.id}).some(r => r.id === 'DS001')) query.shirtId = 'DS001';
+      else locks.push('a ' + p.shirt.id + ' shirt');
+    }
+    if (['item','family'].includes(p.tie.mode)) locks.push('a tie');
+    if (p.watch.mode === 'item') locks.push('a watch');
+    if (!dialog.open) dialog.showModal();
+    if (history) records(); else grid();
+  }
+
+  function grid() {
+    page('grid', 'Sweaters');
+    const context = node('div','wn-line');
+    context.append(node('span','fx-kicker',places[query.occasion]+'  ·  '+labels[query.style]+'  ·  No tie'),
+      button('saved', 'My looks', records, 'wn-text'));
+    const catalogue = node('div','wn-grid');
+    for (const item of match.items) {
+      const b = button(null, '', () => looks(item.id));
+      b.dataset.sweaterId = item.id;
+      b.dataset.recordId = item.id;
+      const pic = node('div','wn-photo');
+      pic.append(picture(thumb(item.id)), node('small','',item.id));
+      const caption = node('div','wn-caption');
+      const shortName = item.brand || 'Camel turtleneck';
+      caption.append(node('strong','',shortName),
+        node('span','',item.brand ? item.color.split(' / ')[0]+' · '+item.neckline.toLowerCase() : 'Caramel · folded neck'));
+      b.append(pic,caption);
+      catalogue.append(b);
+    }
+    content.append(context);
+    if (locks.length || ['shirtId','blazerId','pantId','shoeId'].some(k => k in query)) {
+      const row = node('div','wn-line');
+      row.append(node('span','wn-note','Garment filters are active.'),button('clear-grid','Clear filters', () => {
+        clearLocks();
+        grid();
+      },'wn-text'));
+      content.append(row);
+    }
+    content.append(catalogue, button('all','Style all six', () => looks(), 'fx-primary wn-full'));
+  }
+
+  function field(name, label, rows, value, optional = null) {
+    const wrap = node('label','',label), sel = node('select');
+    sel.id = 'winter-' + name;
+    if (Array.isArray(rows)) {
+      sel.add(new Option('Automatic',''));
+      if (optional) sel.add(new Option(optional,'none'));
+      for (const r of rows) sel.add(new Option(r.id+' · '+r.name, r.id));
+      if (value && !rows.some(r => r.id === value)) sel.add(new Option(value+' · unavailable', value));
+    } else {
+      for (const [id, text] of Object.entries(rows)) sel.add(new Option(text,id));
+    }
+    sel.value = value === null ? 'none' : value || '';
+    wrap.append(sel);
+    return wrap;
+  }
+  function clearLocks() {
+    for (const k of ['blazerId','shirtId','pantId','shoeId']) delete query[k];
+    locks = [];
+  }
+  function controls() {
+    const o = match.options, form = node('details','wn-info');
+    form.id = 'winter-filters';
+    const fields = node('div','wn-fields');
+    fields.append(field('occasion','Occasion',places,query.occasion), field('style','Style',labels,query.style),
+      field('blazerId','Blazer',o.blazers,query.blazerId,'No blazer'),
+      field('shirtId','Underneath',selected && !match.get(selected).canLayerShirt ? [] : o.shirts,query.shirtId,'No visible shirt'),
+      field('pantId','Trousers',o.pants,query.pantId),field('shoeId','Shoes',o.shoes,query.shoeId));
+    const buttons = node('div','wn-line');
+    buttons.append(button('reset','Clear sweater locks', () => {
+      clearLocks();
+      return looks(selected);
+    }),button('apply','Apply', () => {
+      for (const n of fields.querySelectorAll('select')) {
+        const k = n.id.slice(7);
+        if (n.value === '') delete query[k];
+        else query[k] = n.value === 'none' ? null : n.value;
+      }
+      return looks(selected);
+    },'fx-primary'));
+    form.append(node('summary','',places[query.occasion]+' · '+labels[query.style]+'  /  Layers & filters'), fields,
+      node('p','wn-note','No tie or watch. These choices leave Home preferences unchanged.'), buttons);
+    return form;
+  }
+  function dna(item) {
+    const d = node('details','wn-info'), facts = node('dl');
+    d.dataset.garmentDna = item.id;
+    d.append(node('summary','',item.id+' · Sweater DNA'));
+    for (const [key,value] of [['Brand',item.brand || 'Unconfirmed'],['Color',item.color],['Neckline',item.neckline],
+      ['Knit',item.dna.surface],['Material',item.material ? item.material+' · percentage unknown' : 'Unconfirmed'],
+      ['Layers',item.canLayerShirt ? 'On its own or over a white shirt' : 'No visible shirt collar']]) {
+      facts.append(node('dt','',key), node('dd','',value));
+    }
+    d.append(facts);
+    return d;
+  }
+  function garment(role, id, name, src) {
+    if (!id) return;
+    const row = node('div','wn-item'), txt = node('div');
+    row.dataset.itemId = id;
+    if (src) row.append(picture(src));
+    txt.append(node('small','',role+' · '+id), node('span','',name));
+    row.append(txt);
+    list.append(row);
+  }
+  function showItems(s) {
+    list.replaceChildren();
+    const o = match.options, thumbs = root.HEWRS_OPTION_CARD_THUMBNAILS;
+    const label = (rows,id) => rows.find(r => r.id === id)?.name || id;
+    const sweater = match.get(s.sweaterId);
+    garment('Knit',s.sweaterId,sweater.name,thumb(s.sweaterId));
+    if (s.blazerId) garment('Blazer',s.blazerId,label(o.blazers,s.blazerId),
+      root.HEWRSAdditionalBlazers.photo(s.blazerId)?.src || root.HEWRS_ISSUE22_PICKER_IMAGES?.items?.[s.blazerId]?.src || root.HEWRS_BLAZER_PICKER_IMAGES?.items?.[s.blazerId]?.src);
+    if (s.shirtId) garment('Shirt',s.shirtId,label(o.shirts,s.shirtId),
+      (root.HEWRS_NON_SUIT_CARD_THUMBNAILS?.[s.shirtId] || thumbs.shirts[s.shirtId])?.no_tie?.src);
+    garment('Trousers',s.pantId,label(o.pants,s.pantId),s.pantId === 'PW003' ? root.HEWRSIvoryTrousers.record().thumbnail.src : thumbs.pants[s.pantId]?.src);
+    const override = root.HEWRS_FINAL_SHOE_BINDINGS?.entries.find(r => r.id === s.shoeId);
+    garment('Shoes',s.shoeId,label(o.shoes,s.shoeId),override?.thumbnail.src || thumbs.shoes[s.shoeId]?.src);
+    cause.textContent = s.reason;
+    review.textContent = !sweater.fitApproved ? 'SW005 · Fit review pending' :
+      (s.sweaterId === 'SW001' && s.blazerId === 'B15' ? 'SW001 with B15 · Layering review pending' : '');
+    review.hidden = !review.textContent;
+    $('winter-dna').replaceChildren(dna(sweater));
+  }
+
+  // Broad shirt exclusions transfer to actual visible shirts only. Legacy
+  // exact suit/paired-shirt looks do not have a sweater identity.
+  function allowedBy(snap, records) {
+    const hidden = new Set(records.hidden.map(s => s.key));
+    const vetoes = new Set();
+    for (const e of [...snap.active, ...snap.temporary || []]) {
+      if (e.scope !== 'shirt' && e.scope !== 'topwear_shirt') continue;
+      const occ = root.HEWRSOutfitFeedback.occasion(e.occasion);
+      const top = e.scope === 'shirt' ? '*' : e.selection.blazerId || e.selection.suitId;
+      vetoes.add([occ, top, e.selection.shirtId].join('|'));
+    }
+    return s => !hidden.has(s.key) && (!s.shirtId || ![s.occasion,'all'].some(occ =>
+      ['*',s.blazerId].some(top => vetoes.has([occ,top,s.shirtId].join('|')))));
+  }
+
+  let baseToken, token, storageRaw;
+  async function looks(id, favorite) {
+    page('looks',favorite ? 'Saved look' : id || 'All sweaters');
+    selected = id;
+    savedOnly = !!favorite;
+    choices = [];
+    const request = ++epoch;
+    filters = controls();
+    filters.hidden = savedOnly;
+    const dnaBox = node('div');
+    dnaBox.id = 'winter-dna';
+    if (id) dnaBox.append(dna(match.get(id)));
+    content.append(filters,dnaBox);
+    if (!favorite && !['any','open_collar_allowed'].includes(query.requiredFormality)) {
+      announce('Home requires a suit or tie. Sweater outfits are unavailable for this dress code.', true);
+      return;
+    }
+    if (!favorite && locks.length) {
+      filters.open = true;
+      announce('Home specifies '+locks.join(' and ')+'. Clear sweater locks here to style these knits separately.',true);
+      return;
+    }
+    announce('Checking wardrobe and rotation…');
+    await app.rejection.ready;
+    const snap = await app.ownerFeedback.sync();
+    if (request !== epoch) return;
+    const history = app.store.readForGeneration(), {raw,d} = read(), allow = allowedBy(snap,d);
+    token = snap.token;
+    baseToken = history.token;
+    storageRaw = raw;
+    if (favorite) {
+      if (match.isValid(favorite) && allow(favorite)) choices = [favorite];
+    } else {
+      const environment = app.weather.request(query.localDate);
+      choices = match.generate({...query, sweaterId:id, history:[...history.events,...d.wear], allow,
+        environment:environment.source === 'not_assessed' ? null : environment});
+    }
+    if (!choices.length) {
+      announce(savedOnly ? 'This look is unavailable under the current rules.' :
+        'No matching outfit. Check the selected layers, recent wear and hidden looks.',true);
+      if (!savedOnly) filters.open = true;
+      if (d.hidden.length) content.append(button('manage','Manage hidden looks',records));
+      return;
+    }
+    result = node('article','wn-result');
+    canvas = node('canvas');
+    canvas.id = 'winter-avatar';
+    canvas.width = 996;
+    canvas.height = 2748;
+    renderer = visuals.create(canvas, app.connection, {resolveUrl:app.resolveUrl});
+    const stage = button('zoom','', () => {
+      const full = !result.classList.contains('wn-large');
+      result.classList.toggle('wn-large',full);
+      stage.setAttribute('aria-pressed',String(full));
+      stage.setAttribute('aria-label',full ? 'Show garment list' : 'Enlarge outfit');
+    });
+    stage.setAttribute('aria-label','Enlarge outfit');
+    stage.append(canvas);
+    list = node('div','wn-list');
+    const nav = node('div','wn-line');
+    previous = button('previous','‹ Previous', () => show(index-1));
+    next = button('next','Next ›', () => show(index+1));
+    count = node('strong');
+    count.setAttribute('aria-live','polite');
+    nav.append(previous,count,next);
+    const panel = node('div','wn-panel');
+    panel.append(stage,list);
+    let touch;
+    panel.addEventListener('touchstart',e => { touch = e.touches.length === 1 ? e.touches[0] : null; }, {passive:true});
+    panel.addEventListener('touchend',e => {
+      if (!touch || !current || choices.length < 2) return;
+      const end = e.changedTouches[0], dx = end.clientX-touch.clientX;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(end.clientY-touch.clientY)*1.6) {
+        show(index+(dx<0?1:-1)).catch(complain);
+      }
+      touch = null;
+    },{passive:true});
+    review = node('p','wn-note');
+    cause = node('p','wn-reason');
+    result.append(nav,panel,review,cause);
+    actions = node('div','wn-actions');
+    confirmBox = node('div','wn-confirm');
+    content.insertBefore(result,dnaBox);
+    content.insertBefore(actions,dnaBox);
+    content.insertBefore(confirmBox,dnaBox);
+    await show(0);
+  }
+
+  function check() {
+    app.ownerFeedback.assertCurrent(token);
+    app.store.assertCurrent(baseToken);
+    if (read().raw !== storageRaw) throw Error('Sweater records changed. Reopen this selection.');
+  }
+  async function show(position) {
+    clear();
+    const request = epoch;
+    index = (position + choices.length) % choices.length;
+    const s = choices[index];
+    announce('Dressing '+s.sweaterId+'…');
+    check();
+    const frame = await renderer.render(s);
+    if (request !== epoch || frame?.cancelled || !dialog.open) return;
+    await app.ownerFeedback.withCurrent(token, () => {
+      if (request !== epoch || !dialog.open) return;
+      check();
+      current = s;
+      showItems(s);
+      canvas.dataset.sweaterId = s.sweaterId;
+      canvas.setAttribute('aria-label',summary(s));
+      count.textContent = (index+1)+' of '+choices.length;
+      previous.disabled = next.disabled = choices.length === 1;
+      actionButtons();
+      result.hidden = actions.hidden = false;
+      announce();
+    });
+  }
+  function actionButtons() {
+    const s = current, favorite = read().d.favorites.some(f => f.key === s.key);
+    const save = button('favorite',favorite ? 'Unsave' : 'Save look',async () => {
+      check();
+      await change(d => {
+        if (favorite) d.favorites = d.favorites.filter(f => f.key !== s.key);
+        else if (!d.favorites.some(f => f.key === s.key)) d.favorites.push(s);
+      });
+      storageRaw = read().raw;
+      if (current === s) {
+        actionButtons();
+        announce(favorite ? 'Removed from sweater favorites.' : 'Saved in My looks.');
+      }
+    });
+    const wear = button('wear','Log wear',() => {
+      const date = query.localDate;
+      confirmBox.replaceChildren(node('p','',summary(s)+' · '+date),button('confirm-wear','Confirm wear',async () => {
+        check();
+        if (current !== s) return;
+        const today = new Date();
+        const localDay = new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+        if (date > localDay) throw Error('Wear can only be confirmed for today or an earlier date.');
+        await change(d => {
+          if (d.wear.some(h => h.localDate === date && s.key === h.selection.key)) throw Error('Already logged for this date.');
+          d.wear.push({confirmed:true,localDate:date,selection:s,controlledRepetition:!!s.controlledRepetition});
+        });
+        if (current === s) { records(); announce('Sweater wear recorded for '+date+'.'); }
+      },'fx-primary'),button(null,'Cancel',() => {confirmBox.hidden = true;}));
+      confirmBox.hidden = false;
+      confirmBox.scrollIntoView({block:'nearest'});
+    },'fx-primary');
+    const hide = button('hide','Hide look',async () => {
+      check();
+      await change(d => {
+        if (!d.hidden.some(h => h.key === s.key)) d.hidden.push(s);
+      });
+      if (current !== s) return;
+      if (savedOnly) records();
+      else await looks(selected);
+      if (!status.dataset.error || status.dataset.error === 'false') announce('Look hidden across styles. Restore it in My looks.');
+    });
+    actions.replaceChildren(save,wear,hide);
+  }
+  function records() {
+    page('records','My looks');
+    const {d} = read();
+    const row = (s,label,action,text) => {
+      const r = node('div','wn-saved');
+      const desc = node('div');
+      desc.append(node('strong','',label),node('small','',summary(s)));
+      r.append(picture(thumb(s.sweaterId)),desc);
+      if (action) r.append(button(null,text,action));
+      content.append(r);
+    };
+    const favorites = d.favorites.filter(f => !d.hidden.some(h => h.key === f.key));
+    content.append(node('p','wn-note','Sweater favorites, wear and hidden looks are stored separately on this device.'),
+      node('h2','', 'Favorites · '+favorites.length));
+    for (const s of favorites) row(s,places[s.occasion]+' · '+labels[s.style], () => looks(s.sweaterId,s),'View');
+    content.append(node('h2','', 'Confirmed wear · '+d.wear.length));
+    for (const h of [...d.wear].reverse()) row(h.selection,h.localDate);
+    content.append(node('h2','', 'Hidden · '+d.hidden.length));
+    for (const s of d.hidden) row(s, match.get(s.sweaterId).color,async () => {
+      await change(x => { x.hidden = x.hidden.filter(h => h.key !== s.key); });
+      records();
+    },'Restore');
+  }
+
+  function invalidate() {
+    if (!dialog.open) return;
+    if (view === 'records') { try { records(); } catch (e) { complain(e); } }
+    else if (view === 'looks' && current) {
+      clear();
+      announce('History or rejections changed. Select the sweater again.', true);
+    }
+  }
+  app.ownerFeedback.subscribe(invalidate);
+  root.addEventListener('storage',e => { if (!e.key || e.key === ID || e.key === app.store.key) invalidate(); });
+
+  function entry(id,title,note,action) {
+    const b = button(id,'',action,'wn-entry');
+    const t = node('span');
+    t.append(node('strong','',title),node('small','',note));
+    b.append(t,node('span','','›'));
+    return b;
+  }
+  const home = entry('home','Sweaters','Style the six winter knits', () => start());
+  const dots = node('div','wn-colors');
+  for (const c of ['#253447','#f0e4cc','#bc8151','#15161a','#a5a6a8','#505258']) {
+    const sample = node('i');
+    sample.style.backgroundColor = c;
+    dots.append(sample);
+  }
+  home.insertBefore(dots,home.lastChild);
+  $('generate-options').after(home);
+  $('clear-log').before(entry('records','Sweater rotation','Favorites, wear and hidden looks',() => start(true)));
+  const groups = $('wardrobe-groups');
+  function register() {
+    if (groups.querySelector('[data-category="sweaters"]')) return;
+    const card = entry('wardrobe','Sweaters','6 records', () => start());
+    card.className = 'fx-category-card';
+    card.dataset.category = 'sweaters';
+    const symbol = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    symbol.setAttribute('viewBox','0 0 24 24');
+    symbol.setAttribute('class','fx-icon');
+    symbol.setAttribute('aria-hidden','true');
+    symbol.innerHTML = '<path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M8 3Q12 9 16 3L20 5 23 17 20 18 17 10V21H7V10L4 18 1 17 4 5Z M7 18H17"/>';
+    card.prepend(symbol);
+    groups.append(card);
+    $('group-count').textContent = groups.children.length+' groups';
+  }
+  register();
+  new MutationObserver(register).observe(groups,{childList:true});
+  function linkedWardrobe() {
+    if (location.hash === '#sweaters' && !dialog.open) start();
+  }
+  root.addEventListener('hashchange',linkedWardrobe);
+  linkedWardrobe();
+})(globalThis);

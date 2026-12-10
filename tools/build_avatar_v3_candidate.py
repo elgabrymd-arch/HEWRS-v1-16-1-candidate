@@ -11,6 +11,7 @@ import json
 import re
 import issue22_delivery
 import ivory_trousers_delivery
+import winter_delivery
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT='avatar-v3-review.html'
@@ -99,6 +100,7 @@ def main(write=False):
     preview=preview.replace('</head>',style_tag+'\n</head>')
     preview=issue22_delivery.pin_html(preview,write=write)
     preview=ivory_trousers_delivery.pin_html(preview,write=write)
+    preview=winter_delivery.pin_html(preview)
     evidence={
         'schema':'hewrs.avatar-v3-preview.v1',
         'preview_entrypoint':OUT,
@@ -124,6 +126,7 @@ def main(write=False):
         'approval':'ISOLATED_PREVIEW_ONLY_NOT_APPROVED_FOR_MAIN',
         'issue22':issue22_delivery.record(),
         'ivory_trousers':ivory_trousers_delivery.record(),
+        'winter': winter_delivery.record(),
     }
     rec=json.dumps(evidence,indent=2)+'\n'
     if write:

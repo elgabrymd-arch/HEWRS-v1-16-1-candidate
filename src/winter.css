@@ -1,0 +1,82 @@
+/* Use the existing HEWRS palette and typography. */
+.hewrs-ui .wn-entry {
+  width:100%; display:flex; align-items:center; text-align:left; gap:12px; margin-top:10px;
+  border:1px solid var(--strong); border-radius:12px; padding:10px 14px;
+}
+.wn-entry strong,.wn-entry small {display:block}
+.wn-entry strong {font:18px Georgia,serif}
+.wn-entry small {font-size:11px; color:var(--secondary); margin-top:2px}
+.wn-entry span:last-child {color:var(--gold-light); font-size:20px}
+.wn-entry span:first-child {flex:1}
+.wn-colors {display:flex; margin:0 2px 0 auto}
+.wn-colors i {width:18px; height:18px; border:1px solid #b9afa1; border-radius:50%; margin-left:-4px}
+#winter-dialog {
+  position:fixed; inset:0; width:min(100%,540px); max-width:100%; height:100%; height:100dvh;
+  max-height:100%; margin:auto; border:0; background:var(--bg); overflow:hidden; padding:0;
+  padding-top:env(safe-area-inset-top);
+}
+#winter-dialog[open] {display:flex; flex-direction:column}
+#winter-dialog::backdrop {background:rgba(1,6,13,.82)}
+#winter-dialog header {flex:none; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; padding:9px 14px; border-bottom:1px solid var(--strong)}
+#winter-dialog h1 {grid-column:2; margin:0; font-size:23px}
+#winter-dialog h2 {margin:22px 0 8px}
+#winter-dialog header button,#winter-dialog .wn-text {padding:4px; color:var(--gold-light); border:0; background:transparent; font-size:13px}
+#winter-back {grid-column:1; text-align:left}
+#winter-close {grid-column:3; text-align:right}
+#winter-dialog section {
+  flex:1; overflow-y:auto; overscroll-behavior:contain; padding:10px 4.5% max(env(safe-area-inset-bottom),20px);
+}
+.wn-status {flex:none; margin:0; background:var(--raised); padding:10px 5%; font-size:13px; overflow-wrap:anywhere}
+.wn-status[data-error="true"] {color:var(--danger)}
+.wn-line {display:flex; align-items:center; justify-content:space-between; gap:8px}
+.wn-line .fx-kicker {letter-spacing:.07em}
+.wn-grid,.wn-fields {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+.wn-grid {margin:5px 0 14px}
+#winter-dialog .wn-grid button {border-radius:12px; padding:0; overflow:hidden; text-align:left; display:flex; flex-direction:column; border-color:var(--strong)}
+.wn-photo {position:relative; display:flex; justify-content:center; width:100%; background:linear-gradient(135deg,#f1ede5,#d2cbbf); height:clamp(102px,16.5dvh,178px); padding:7px}
+.wn-photo img {width:100%; height:100%; object-fit:contain}
+.wn-photo small {position:absolute; top:7px; left:6px; font-size:10px; color:#283245; font-variant-numeric:tabular-nums; background:#f4f1ebdf; border-radius:4px; padding:2px 4px}
+.wn-caption {display:grid; padding:8px 9px; gap:3px; line-height:1.25}
+.wn-caption strong {font:16px Georgia,serif}
+.wn-caption span {font-size:11px; color:var(--secondary)}
+.wn-full {width:100%}
+#winter-dialog .wn-full {min-height:46px}
+.wn-result .wn-line {margin:8px 0}
+.wn-result .wn-line button,.wn-actions button,.wn-confirm button,.wn-fields~div button {font-size:13px}
+.wn-result .wn-line strong {font:18px Georgia,serif}
+.wn-panel {display:grid; grid-template-columns:43% minmax(0,1fr); border:1px solid var(--strong); background:var(--panel); border-radius:13px; overflow:hidden; touch-action:pan-y pinch-zoom}
+#winter-dialog #winter-zoom {background:#f1efeb; padding:0; border:0; border-radius:0; cursor:zoom-in; display:grid; align-items:center; justify-items:center; min-width:0}
+#winter-avatar {width:100%; height:auto; display:block; aspect-ratio:996 / 2748}
+.wn-large .wn-panel {grid-template-columns:1fr}
+.wn-large .wn-list {display:none}
+.wn-large #winter-zoom {cursor:zoom-out!important}
+.wn-large #winter-avatar {max-width:300px}
+.wn-list {padding:0 9px; display:grid; grid-auto-rows:1fr}
+.wn-item {display:flex; align-items:center; gap:7px; padding:9px 0}
+.wn-item + .wn-item {border-top:1px solid var(--strong)}
+.wn-item img,.wn-saved img {width:clamp(36px,11vw,58px); height:auto; aspect-ratio:4/5; object-fit:contain; border-radius:5px; background:#e4dfd7}
+.wn-item small {color:var(--gold-light); font-size:10px; letter-spacing:.025em; display:block; margin-bottom:2px}
+.wn-item span {font-size:12px; line-height:1.32; overflow-wrap:anywhere; display:block}
+.wn-info {border-bottom:1px solid var(--line); padding:0 0 4px}
+.wn-info summary {font-size:13px; color:var(--gold-light); padding:11px 0; cursor:pointer}
+.wn-info dl {display:grid; grid-template-columns:26% 1fr; gap:6px; font-size:13px}
+.wn-info dt {color:var(--secondary)}
+.wn-info dd {margin:0}
+.wn-fields label {display:grid; gap:4px; font-size:12px; color:var(--secondary); min-width:0}
+#winter-dialog select {contain:paint; width:100%; font-size:16px; text-overflow:ellipsis; color:var(--ink)}
+.wn-note,.wn-reason {font-size:13px; color:var(--secondary); line-height:1.5; margin:10px 0}
+.wn-result .wn-note {color:var(--gold-light); font-size:12px}
+.wn-actions {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:10px 0}
+.wn-actions button {padding:8px 4px}
+.wn-confirm {padding:12px; background:var(--raised); border-radius:8px}
+.wn-confirm p {margin:0 0 8px}
+.wn-confirm button + button {margin-left:8px}
+.wn-saved {display:flex; align-items:center; gap:9px; padding:10px 0; border-bottom:1px solid var(--line)}
+.wn-saved div {flex:1}
+.wn-saved small {display:block; margin-top:4px; color:var(--secondary)}
+@media(max-width:365px) {
+  .wn-caption strong {font-size:14px}
+  .wn-item img {width:30px}
+  .wn-item span,.wn-item small {font-size:10px}
+  #winter-dialog section {padding-left:3%; padding-right:3%}
+}

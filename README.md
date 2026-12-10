@@ -6,6 +6,21 @@
 
 [The original V3 release handoff](release/avatar-v3/HANDOFF.md) records its November 21, 2026 publication and verification. [PR 17](https://github.com/elgabrymd-arch/HEWRS-v1-16-1-candidate/pull/17) integrated the approved V3 head, neck and arm/hand pose, the B15 collar fit and the saved-rejection readiness message. Those approved sources and the eight-shirt corrections from PR 16 remain included.
 
+## Winter sweaters
+
+[Open Sweaters](https://elgabrymd-arch.github.io/HEWRS-v1-16-1-candidate/#sweaters) from Home or Wardrobe. Choose one of SW001–SW006 or select **Style all six**. Open **Layers & filters** to select the occasion, style, blazer, white shirt, trousers and shoes. Select **No blazer** and **No visible shirt** to see an individual knit. Tap the avatar to enlarge it or swipe for the next outfit.
+
+The six garment layers use V3 geometry. SW002 uses the corrected warm ivory wool quarter-zip. DS001 can show under SW001, SW002 and SW005. High necks have no visible shirt collar. The winter options use separate trousers, loafers or sneakers, with no tie or watch. The styling rules apply to these options only. Suit and tie requirements stay binding. The matching rules preserve B11 footwear restrictions and exclude the linen blazers. Fit review remains open for SW005 and for the SW001 and B15 combination.
+
+**My looks** keeps sweater favorites, hides and confirmed wear on the device. Rotation also links to these records. The winter matcher reads the existing wear log and honors applicable shirt rejections. The original generator and backup format do not read winter records. This maintains compatibility with saved outfits that require a dress shirt. Browsing never records wear.
+
+After rebuilding the V3 release, run the checks below with Playwright installed. The optional matrix verifies all 117 render configurations independently of styling eligibility.
+
+```bash
+python3 tests/winter-sweaters-browser.py --browser chromium --matrix
+python3 tests/winter-sweaters-browser.py --browser webkit
+```
+
 ## Current audit
 
 The completed November 19, 2026 five-round audit established the application baseline: generation, all rejection scopes, shirt photographs and collars, image transport, comparison/learning, Favorites, confirmed wear, imports/exports, cross-tab state, and delivery integrity. The later V3 release extends that evidence with source-preservation checks, 456 supported outfit selections in each browser, and verification of the published V3 application.

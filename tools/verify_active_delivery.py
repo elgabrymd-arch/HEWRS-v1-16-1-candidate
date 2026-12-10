@@ -162,7 +162,12 @@ def describe_avatar_v3(root):
         from ivory_trousers_delivery import verify_html_bindings as verify_ivory_html
         verify_ivory_html(ivory_trousers, root)
         files += list(ivory_trousers['files'])
-    return {**base, 'kind': 'avatar-v3', 'manifest': release_name,
+    winter = release.get('winter')
+    if winter is not None or 'winter' in preview or (root / 'src/winter-app.js').exists():
+        from winter_delivery import verify as verify_winter
+        winter = verify_winter(root, release, preview)
+        files += list(winter['files'])
+    return {**base, **({'winter': winter} if winter else {}), 'kind': 'avatar-v3', 'manifest': release_name,
             'runtime': runtime, 'runtime_sha256': runtime_sha,
             'continuous_runtime': base['runtime'], 'continuous_runtime_sha256': base['runtime_sha256'],
             'avatar_sha256': V3_LAYERS['avatar'], 'avatar_profile': 'AVATAR_V3',
@@ -256,6 +261,9 @@ def verify(verify_base=False, syntax=False):
         if active['kind'] == 'avatar-v3':
             subprocess.run([sys.executable, str(ROOT / 'tools/integrate_avatar_v3.py'), '--check'], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
     if syntax:
+        for name in active.get('winter', {}).get('files', {}):
+            if name.endswith('.js'):
+                subprocess.run(['node', '--check', str(ROOT / name)], cwd=ROOT, check=True)
         subprocess.run(['node', '--check', str(ROOT / active['runtime'])], cwd=ROOT, check=True)
     return active
 

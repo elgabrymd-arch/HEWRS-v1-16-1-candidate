@@ -1,0 +1,102 @@
+"""Source-bound extension for six knitwear layers. No private source photos."""
+import base64
+from hashlib import sha256
+from pathlib import Path
+import struct
+
+ROOT = Path(__file__).resolve().parents[1]
+STYLE = 'src/winter.css'
+SCRIPTS = ('src/winter-matching.js', 'src/winter-renderer.js', 'src/winter-app.js')
+# Standalone layer identities from the registered six-piece review. SW002 is V2.
+LAYERS = {
+    'SW001': 'ffbc22076f76e9b8de6bdef77ad825a3d806b783cf25b7ff1df3ebb4e3987a77',
+    'SW002': '52f3805bd274f554109528e51a9adaa592f5751e471182c3e8b73219dd16f63f',
+    'SW003': 'd7a27470f201ba1e83cc774fb710df3838d70e7f8626aa1dd2ba56a941d3ed70',
+    'SW004': 'cf0be2aa8fd463a9081870744cbd9ae3b121ba8f11034790227811ee6164d65f',
+    'SW005': 'bcbbe6c8b9fdef3c5ed21d0b8a899274cfc3c884016d15730ca9fcbcf29afe41',
+    'SW006': '8ba18e157a79cb24580c17bf524ba244b00069ff9b0e109a3f6ef32f3a16aa28',
+}
+DETAILS = {
+    'B02-cuffs.png': 'cbe6216e0f6b47ad383b44b0d9cd9d7b3123fa8acfa3732a9542aa07f5e2c1da',
+    'B03-cuffs.png': 'ab1c770110bb05685945a38c5561ccd49670eed56754b191a3d96a20be5d0c34',
+    'B04-cuffs.png': '74a09f4023c6b624d380e04af404d1819d7869226423ab346ac9bf1b6c45bf93',
+    'B05-cuffs.png': '292b0152599b0ff6341bfb5fbe55e81c543a25e985a2e7afc4aea7d56f68bf2e',
+    'B07-cuffs.png': 'e32052c9235e4d0cfd4bad5f7469c9ba049ed5374bfcdc7912c4eae33d8a4f4c',
+    'B08-cuffs.png': '299b4212308396f4c1f57089e6d1ef0553fb604d951bf01038855bba34e0831d',
+    'B09-cuffs.png': '5b73cf49871d32db1726437490657a847af6378267643ee9a45dd19f65f9dfa3',
+    'B11-cuffs.png': 'f58c62ffbaaffdff99714fb66c9d1cd42cf637b679e83b2f83c471e4179cefdf',
+    'B12-cuffs.png': 'b088d81ebe8c1e7c47920719cae4590880bb47047cb647b523f0b674b0a11185',
+    'B13-cuffs.png': '04fc600bd113df707fa764520c62481fab88ea3a2835cd68826ef696becfb6bf',
+    'B14-cuffs.png': '001f03daada0d1ac58b3e7170b48c5acd1fcf661acd2dab382a3f1e470bbeab0',
+    'B15-cuffs.png': 'a0b97fc8bae3b1d16ae85e14a7989e60822fac6a072c0cb835371c232e1202a9',
+    'DS001-neck.png': '20247822e080bc092ae84cc970f19caa3026df3c96e8c9ea22a49c82cd5f1e62',
+}
+THUMBNAILS = {
+    'SW001': '0b51294b2eed87c57d37629edfb673841c409942bc2e818f9e2b1d6b365e65fe',
+    'SW002': 'aea88cd6f714d5d45954f32913d0ac830f19bb9c7575adec1b6d13b67b66f076',
+    'SW003': 'e9595c3c8450a6b966f34c524e9508e48af70b5162d8ffe9946e1a04b9b9df5c',
+    'SW004': 'bfff1249e9bc05e81c8fa3ac61856aa1b977c53c66bf76fa76c7581268bcc2ed',
+    'SW005': '6353c2423ebcc318bf0783421195288b9529e0f30c757e0d97d3f0be4c829dfc',
+    'SW006': '5bda613bbb4fcd346bf7ddf8217207339df816048172a3c0ec69b574ae23d102',
+}
+
+
+def record(root=ROOT):
+    files = {}
+    for name in (STYLE, *SCRIPTS):
+        files[name] = sha256((root / name).read_bytes()).hexdigest()
+    for group, suffix in ((LAYERS, ''), (THUMBNAILS, '-thumb')):
+        for code, expected in group.items():
+            path = f'assets/winter/{code}{suffix}.png'
+            raw = (root / path).read_bytes()
+            if (root / path).is_symlink() or sha256(raw).hexdigest() != expected:
+                raise ValueError('Winter garment hash mismatch for ' + path)
+            if not suffix and struct.unpack('>II', raw[16:24]) != (996, 2748):
+                raise ValueError('Incorrect winter registration for ' + code)
+            files[path] = expected
+    renderer = (root / 'src/winter-renderer.js').read_text()
+    for name, expected in DETAILS.items():
+        path = 'assets/winter/' + name
+        if ((root / path).is_symlink() or sha256((root / path).read_bytes()).hexdigest() != expected
+                or expected not in renderer):
+            raise ValueError('Winter detail registration differs for ' + path)
+        files[path] = expected
+    return {
+        'schema': 'hewrs.winter.v1', 'ids': list(LAYERS),
+        'files': files, 'storage_migration': 'none',
+        'historical_fit_review_pending': ['SW005', 'SW001+B15'],
+        'avatar_profile': 'AVATAR_V3', 'owner_photographs_included': False,
+        'calculation': 'local winter styling rules, no replacement of frozen scores',
+    }
+
+
+def tag(name, digest):
+    url = name + '?v=' + digest[:16]
+    sri = 'sha256-' + base64.b64encode(bytes.fromhex(digest)).decode()
+    if name == STYLE:
+        return f'<link rel="stylesheet" href="{url}" integrity="{sri}">'
+    return f'<script defer src="{url}" integrity="{sri}"></script>'
+
+
+def pin_html(html):
+    pins = record()['files']
+    if any(name in html for name in (STYLE, *SCRIPTS)):
+        raise ValueError('Winter extension already present')
+    html = html.replace('</head>', tag(STYLE, pins[STYLE]) + '\n</head>')
+    scripts = '\n'.join(tag(name, pins[name]) for name in SCRIPTS)
+    return html.replace('</body>', scripts + '\n</body>')
+
+
+def verify(root, release, preview):
+    required = record(root)
+    if required != release.get('winter') or required != preview.get('winter'):
+        raise ValueError('Winter release bindings differ')
+    for page in ('index.html', 'app.html', 'avatar-v3-review.html'):
+        html = (root / page).read_text()
+        last = -1
+        for name in (STYLE, *SCRIPTS):
+            binding = tag(name, required['files'][name])
+            if html.count(name) != 1 or html.find(binding) <= last:
+                raise ValueError(f'Missing or stale winter binding {name} in {page}')
+            last = html.index(binding)
+    return required
