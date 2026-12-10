@@ -30,6 +30,9 @@
   }
   const labels = {AUTO:'Automatic', CLASSIC:'Classic', HYBRID:'Hybrid', MODERN:'Modern'};
   const places = root.HEWRSStyleOccasions.labels;
+  const latest = new Set(['SW007','SW008','SW009','SW010','SW011']);
+  const collectionTitles = {SW003:'Camel turtleneck', SW009:'Check-detail crew', SW010:'Ribbed crewneck'};
+  let recentOnly = false;
   const summary = s => [s.sweaterId, s.blazerId, s.shirtId, s.pantId, s.shoeId].filter(Boolean).join(' · ');
   function thumb(id) {
     const t = visuals.layers[id].thumbnail;
@@ -111,10 +114,11 @@
     if (dialog.open) return;
     page('closed','');
     choices = [];
-    if (location.hash === '#sweaters') history.replaceState(null,'',location.pathname+location.search);
+    if (['#sweaters','#sweaters-new'].includes(location.hash)) history.replaceState(null,'',location.pathname+location.search);
   });
 
-  function start(history = false) {
+  function start(history = false, recent = false) {
+    recentOnly = recent;
     const {context:ctx, preferences:p} = app.state();
     query = {occasion:ctx.occasion, style:ctx.style, requiredFormality:ctx.formality, localDate:ctx.localDate};
     locks = [];
@@ -143,20 +147,38 @@
     context.append(node('span','fx-kicker',places[query.occasion]+'  ·  '+labels[query.style]+'  ·  No tie'),
       button('saved', 'My looks', records, 'wn-text'));
     const catalogue = node('div','wn-grid');
+    const tabs = node('div','wn-tabs');
+    tabs.setAttribute('role','group');
+    tabs.setAttribute('aria-label','Sweater collection');
+    for (const [id,label,newer] of [['catalogue','All '+match.items.length,false],['latest','Latest five',true]]) {
+      const tab = button(id,label,() => {
+        if (recentOnly === newer) return;
+        recentOnly = newer;
+        if (['#sweaters','#sweaters-new'].includes(location.hash)) {
+          history.replaceState(null,'',newer ? '#sweaters-new' : '#sweaters');
+        }
+        grid();
+        $('winter-'+id).focus({preventScroll:true});
+      });
+      tab.setAttribute('aria-pressed',String(recentOnly === newer));
+      tabs.append(tab);
+    }
     for (const item of match.items) {
+      if (recentOnly && !latest.has(item.id)) continue;
       const b = button(null, '', () => looks(item.id));
       b.dataset.sweaterId = item.id;
       b.dataset.recordId = item.id;
       const pic = node('div','wn-photo');
       pic.append(picture(thumb(item.id)), node('small','',item.id));
       const caption = node('div','wn-caption');
-      const shortName = item.brand || 'Camel turtleneck';
+      const shortName = item.brand || collectionTitles[item.id] || item.neckline;
       caption.append(node('strong','',shortName),
-        node('span','',item.brand ? item.color.split(' / ')[0]+' · '+item.neckline.toLowerCase() : 'Caramel · folded neck'));
+        node('span','',item.brand ? item.color.split(' / ')[0]+' · '+item.neckline.toLowerCase() :
+          (item.id === 'SW003' ? 'Caramel · folded neck' : item.color.split(' / ')[0])));
       b.append(pic,caption);
       catalogue.append(b);
     }
-    content.append(context);
+    content.append(context, tabs);
     if (locks.length || ['shirtId','blazerId','pantId','shoeId'].some(k => k in query)) {
       const row = node('div','wn-line');
       row.append(node('span','wn-note','Garment filters are active.'),button('clear-grid','Clear filters', () => {
@@ -165,7 +187,14 @@
       },'wn-text'));
       content.append(row);
     }
-    content.append(catalogue, button('all','Style all six', () => looks(), 'fx-primary wn-full'));
+    const style = button('all','', () => looks(), 'wn-full');
+    const group = node('div','wn-stack');
+    for (const id of (recentOnly ? ['SW010','SW011','SW007'] : ['SW001','SW003','SW008'])) {
+      group.append(picture(thumb(id)));
+    }
+    style.append(group, node('span','', (recentOnly ? 'Style these five' : 'Style all '+match.items.length)+'  →'));
+    catalogue.append(style);
+    content.append(catalogue);
   }
 
   function field(name, label, rows, value, optional = null) {
@@ -192,7 +221,7 @@
     form.id = 'winter-filters';
     const fields = node('div','wn-fields');
     fields.append(field('occasion','Occasion',places,query.occasion), field('style','Style',labels,query.style),
-      field('blazerId','Blazer',o.blazers,query.blazerId,'No blazer'),
+      field('blazerId','Blazer',selected && !match.get(selected).canLayerBlazer ? [] : o.blazers,query.blazerId,'No blazer'),
       field('shirtId','Underneath',selected && !match.get(selected).canLayerShirt ? [] : o.shirts,query.shirtId,'No visible shirt'),
       field('pantId','Trousers',o.pants,query.pantId),field('shoeId','Shoes',o.shoes,query.shoeId));
     const buttons = node('div','wn-line');
@@ -207,17 +236,22 @@
       }
       return looks(selected);
     },'fx-primary'));
+    const standAlone = selected && !match.get(selected).canLayerBlazer;
     form.append(node('summary','',places[query.occasion]+' · '+labels[query.style]+'  /  Layers & filters'), fields,
-      node('p','wn-note','No tie or watch. These choices leave Home preferences unchanged.'), buttons);
+      node('p','wn-note',(standAlone ? 'This knit is styled on its own. ' : '')+'No tie or watch. These choices leave Home preferences unchanged.'), buttons);
     return form;
   }
   function dna(item) {
     const d = node('details','wn-info'), facts = node('dl');
     d.dataset.garmentDna = item.id;
     d.append(node('summary','',item.id+' · Sweater DNA'));
-    for (const [key,value] of [['Brand',item.brand || 'Unconfirmed'],['Color',item.color],['Neckline',item.neckline],
-      ['Knit',item.dna.surface],['Material',item.material ? item.material+' · percentage unknown' : 'Unconfirmed'],
-      ['Layers',item.canLayerShirt ? 'On its own or over a white shirt' : 'No visible shirt collar']]) {
+    const color = item.color + (['SW009','SW010'].includes(item.id) ? ' (estimated under warm light)' : '');
+    const layers = !item.canLayerBlazer ? 'On its own, without a blazer or visible shirt' :
+      item.canLayerShirt ? 'With or without a white shirt or blazer' : 'With or without a blazer. No visible shirt collar.';
+    for (const [key,value] of [['Brand',item.dna.brandNote || item.brand || 'Unconfirmed'],['Color',color],['Neckline',item.neckline],
+      ['Pattern',item.dna.pattern],['Knit',item.dna.surface],['Material',item.material ? item.material+' · percentage unknown' : 'Unconfirmed'],
+      ['Layers',layers],['Styling',item.dna.styling]]) {
+      if (!value) continue;
       facts.append(node('dt','',key), node('dd','',value));
     }
     d.append(facts);
@@ -246,7 +280,7 @@
     const override = root.HEWRS_FINAL_SHOE_BINDINGS?.entries.find(r => r.id === s.shoeId);
     garment('Shoes',s.shoeId,label(o.shoes,s.shoeId),override?.thumbnail.src || thumbs.shoes[s.shoeId]?.src);
     cause.textContent = s.reason;
-    review.textContent = !sweater.fitApproved ? 'SW005 · Fit review pending' :
+    review.textContent = !sweater.fitApproved ? sweater.id+' · Fit review pending' :
       (s.sweaterId === 'SW001' && s.blazerId === 'B15' ? 'SW001 with B15 · Layering review pending' : '');
     review.hidden = !review.textContent;
     $('winter-dna').replaceChildren(dna(sweater));
@@ -269,7 +303,7 @@
 
   let baseToken, token, storageRaw;
   async function looks(id, favorite) {
-    page('looks',favorite ? 'Saved look' : id || 'All sweaters');
+    page('looks',favorite ? 'Saved look' : id || (recentOnly ? 'Latest five' : 'All sweaters'));
     selected = id;
     savedOnly = !!favorite;
     choices = [];
@@ -301,7 +335,8 @@
       if (match.isValid(favorite) && allow(favorite)) choices = [favorite];
     } else {
       const environment = app.weather.request(query.localDate);
-      choices = match.generate({...query, sweaterId:id, history:[...history.events,...d.wear], allow,
+      choices = match.generate({...query, sweaterId:id, history:[...history.events,...d.wear],
+        allow:s => (!recentOnly || latest.has(s.sweaterId)) && allow(s),
         environment:environment.source === 'not_assessed' ? null : environment});
     }
     if (!choices.length) {
@@ -468,7 +503,7 @@
     b.append(t,node('span','','›'));
     return b;
   }
-  const home = entry('home','Sweaters','Style the six winter knits', () => start());
+  const home = entry('home','Sweaters',match.items.length+' winter knits · 5 new', () => start());
   const dots = node('div','wn-colors');
   for (const c of ['#253447','#f0e4cc','#bc8151','#15161a','#a5a6a8','#505258']) {
     const sample = node('i');
@@ -481,7 +516,7 @@
   const groups = $('wardrobe-groups');
   function register() {
     if (groups.querySelector('[data-category="sweaters"]')) return;
-    const card = entry('wardrobe','Sweaters','6 records', () => start());
+    const card = entry('wardrobe','Sweaters',match.items.length+' records', () => start());
     card.className = 'fx-category-card';
     card.dataset.category = 'sweaters';
     const symbol = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -496,7 +531,7 @@
   register();
   new MutationObserver(register).observe(groups,{childList:true});
   function linkedWardrobe() {
-    if (location.hash === '#sweaters' && !dialog.open) start();
+    if (['#sweaters','#sweaters-new'].includes(location.hash)) start(false,location.hash === '#sweaters-new');
   }
   root.addEventListener('hashchange',linkedWardrobe);
   linkedWardrobe();

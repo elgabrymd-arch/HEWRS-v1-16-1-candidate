@@ -15,6 +15,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from winter_delivery import LAYERS, THUMBNAILS
 
+ROSTER = [f'SW{n:03d}' for n in range(1, 12)]
+SHIRT_COMPATIBLE = ['SW001', 'SW002', 'SW005', 'SW009', 'SW010', 'SW011']
+STANDALONE = ['SW007', 'SW008']
+JACKETS = [f'B{n:02d}' for n in range(1, 16) if n not in (1, 6, 10)]
+CASES = [[s, b, t] for b in [None, *JACKETS] for t in [None, 'DS001'] for s in ROSTER
+         if (not t or s in SHIRT_COMPATIBLE) and (not b or s not in STANDALONE)]
+
 
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self, *_):
@@ -38,7 +45,7 @@ PROTECTED = """() => ({
   home:Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith('hewrs:home-preferences:'))
     .map(k=>[k,localStorage.getItem(k)]))
 })"""
-REGISTRATION = """async ([expected,thumbnails]) => {
+REGISTRATION = """async ([expected,thumbnails,shirts,standalone,jackets]) => {
   const {layers, supports} = HEWRSWinterRenderer;
   const {items, get} = HEWRSWinterMatching;
   if (!HEWRSApp.connection.avatarV3.production_integrated) throw Error('Missing V3 profile');
@@ -47,6 +54,15 @@ REGISTRATION = """async ([expected,thumbnails]) => {
   if (get('SW002').revision!==2 || get('SW002').dna.material!=='Wool' ||
       get('SW004').color!=='Black' || get('SW005').fitApproved ||
       !/folded high neck/i.test(get('SW006').neckline)) throw Error('Incorrect DNA or fit record');
+  if (get('SW007').brand!=='Louis Vuitton' || get('SW011').brand!=='Lucky Brand' ||
+      !/LV|monogram/i.test(get('SW007').dna.pattern) || !/cable/i.test(get('SW008').dna.surface) ||
+      !/check/i.test(get('SW009').dna.pattern) || !/crew/i.test(get('SW009').neckline) ||
+      !/crew/i.test(get('SW010').neckline) || !/raglan/i.test(get('SW011').dna.surface) ||
+      !/V/.test(get('SW011').neckline)) throw Error('New sweater identity or knit mismatch');
+  for (const sw of items.filter(s=>s.id>='SW007')) {
+    if (sw.fitApproved || sw.material || sw.dna.material) throw Error('Unconfirmed fit or fiber '+sw.id);
+    if (!sw.dna.brandNote || !sw.dna.styling) throw Error('Missing identification or styling '+sw.id);
+  }
   for (const id of ids) {
     const layer = layers[id];
     if (!supports(id) || layer.sha256!==expected[id] || layer.rect.join()!=='0,0,996,2748' ||
@@ -59,16 +75,34 @@ REGISTRATION = """async ([expected,thumbnails]) => {
       if (!response.ok || Array.from(hash,x=>x.toString(16).padStart(2,'0')).join('') !== asset.sha256)
         throw Error(id+' asset hash mismatch at '+asset.url);
     }
-    if (['SW003','SW004','SW006'].includes(id) && supports(id,null,'DS001'))
-      throw Error('High-neck sweater exposed a shirt: '+id);
+    const shirt = shirts.includes(id), blazer = !standalone.includes(id);
+    if (get(id).canLayerShirt !== shirt || supports(id,null,'DS001') !== shirt)
+      throw Error('Inconsistent shirt eligibility '+id);
+    if (get(id).canLayerBlazer !== blazer) throw Error('Inconsistent blazer DNA '+id);
+    for (const jacket of jackets) {
+      if (supports(id,jacket)!==blazer || supports(id,jacket,'DS001')!==(blazer && shirt))
+        throw Error('Inconsistent blazer eligibility '+id+' '+jacket);
+    }
+    if (['B01','B06','B10'].some(b=>supports(id,b))) throw Error('Linen blazer '+id);
   }
   if (!supports('SW001','B15')) throw Error('Missing B15 layering');
 }"""
-MATCHING = """() => {
-  const {items, options, generate} = HEWRSWinterMatching;
+MATCHING = """([shirts,standalone]) => {
+  const {items, options, generate, isValid} = HEWRSWinterMatching;
   const c = HEWRSApp.connection, allowedB11 = HEWRSOutfitFeedback.ownerBatch().B11.allowed_shoe_ids;
-  for (const {id:sweaterId} of items) for (const occasion of ['work','dinner','weekend'])
-  for (const style of ['AUTO','CLASSIC','HYBRID','MODERN']) {
+  const occasions = ['work','dinner','weekend'], styles = ['AUTO','CLASSIC','HYBRID','MODERN'];
+  for (const occasion of occasions) for (const style of styles) {
+    const first = generate({occasion,style}).slice(0,items.length);
+    if (new Set(first.map(s=>s.sweaterId)).size!==items.length)
+      throw Error('Incomplete first rotation '+occasion+' '+style);
+  }
+  for (const sweaterId of shirts)
+    if (!generate({sweaterId,shirtId:'DS001'}).length) throw Error('Missing white shirt '+sweaterId);
+  for (const sweaterId of standalone) {
+    if (generate({sweaterId,shirtId:'DS001'}).length ||
+        generate({sweaterId,blazerId:'B02'}).length) throw Error('Ineligible layer '+sweaterId);
+  }
+  for (const {id:sweaterId} of items) for (const occasion of occasions) for (const style of styles) {
     const rows = generate({sweaterId, style, occasion, limit:30});
     if (!rows.length || rows.length>20) throw Error([sweaterId,style,occasion,'invalid count',rows.length]);
     const clothing = new Set(), counts = new Map();
@@ -77,6 +111,7 @@ MATCHING = """() => {
       const shoe = options.shoes.find(x=>x.id===s.shoeId);
       if (!shoe || (style==='CLASSIC' && shoe.subcategory!=='Loafers') ||
           s.sweaterId!==sweaterId || s.style!==style || s.occasion!==occasion || s.state!=='NO_TIE' ||
+          s.watchId || s.tieId || s.suitId || !isValid(s) || !s.reason || s.reason.includes('undefined') ||
           !HEWRSWinterRenderer.supports(sweaterId,s.blazerId,s.shirtId) ||
           !HEWRSOutfitFeedback.ownerRuleCheck(s,{context:{occasion}}).allowed)
         throw Error('Ineligible result '+s.key);
@@ -99,7 +134,8 @@ MATCHING = """() => {
   if (generate({...pair,history:[recent],localDate:'2026-12-02'}).length)
     throw Error('Confirmed wear did not protect rotation');
   for (const q of [{requiredFormality:'suit_required'},{requiredFormality:'tie_required'},
-                   {blazerId:'B11',shoeId:'shoe-1'},{sweaterId:'SW006',shirtId:'DS001'}])
+                   {blazerId:'B11',shoeId:'shoe-1'},{sweaterId:'SW006',shirtId:'DS001'},
+                   {sweaterId:'SW012'},{sweaterId:'SW011',shirtId:'DS049'}])
     if (generate(q).length) throw Error('Relaxed request '+JSON.stringify(q));
 }"""
 FRAME = """async canvas => {
@@ -118,7 +154,7 @@ FRAME = """async canvas => {
 
 # Exercise layer geometry independently of palette ranking. All supported
 # sweater/underlayer/jacket states share the same trousers and shoes here.
-MATRIX = """async()=>{
+MATRIX = """async states=>{
    const c=HEWRSApp.connection,W=996,H=2748,loader=HEWRSRenderImageLoader.create({width:W,height:H,limit:8,resolveUrl:d=>c.assetPaths[d.sha256]});
    const create=()=>{let a=document.createElement('canvas');a.width=W;a.height=H;return a.getContext('2d',{willReadFrequently:true});};
    const frame=create(),compare=create(),renderer=HEWRSWinterRenderer.create(frame.canvas,c,{resolveUrl:HEWRSApp.resolveUrl});
@@ -132,32 +168,41 @@ MATRIX = """async()=>{
    const avatar=new Uint32Array(compare.getImageData(0,0,W,H).data.buffer), face=[];
    for(let y=20;y<370;y++)for(let x=255;x<738;x++)if(avatar[at(x,y)]>>>24===255) face.push(at(x,y));
    const baseline={sweaterId:'SW001',blazerId:null,pantId:'PG002',shoeId:'shoe-8',shirtId:null,state:'NO_TIE',watchId:null};
-   const jackets=[null,...c.blazerConnection.availableIds.filter(id=>HEWRSWinterRenderer.supports('SW001',id))];
-   const cases=[];
-   for(const blazerId of jackets){
-     for(const shirtId of [null,'DS001']){
-       for(let i=1;i<=6;i++){
-         const sweaterId='SW00'+i;
-         if (shirtId && ![1,2,5].includes(i))continue;
-         const selection={...baseline,sweaterId,blazerId,shirtId}, result=await renderer.render(selection);
-         const label=JSON.stringify(selection);
-         check(result.status==='ready'&&JSON.stringify(renderer.last())===label,'Last mismatch '+label);
-         const out=new Uint32Array(frame.getImageData(0,0,W,H).data.buffer);
-         for (let p of opaqueHands)check(source[p]===out[p],'Hand '+p+' '+label);
-         for (let p of face)check(avatar[p]===out[p],'Face '+p+' '+label);
-         for(let p=at(0,1660);p<W*H;p+=7)if(avatar[p]!==out[p])throw Error('Lower body '+p+' '+label);
-         let neckGap=0,chestGap=0;
-         for(let y=412;y<600;y++)for(let x=394;x<609;x++)if(!(out[at(x,y)]>>>24))neckGap++;
-         for(let y=600;y<1350;y+=3)for(let x=310;x<685;x+=3)if(!(out[at(x,y)]>>>24))chestGap++;
-         cases.push([sweaterId,blazerId,shirtId,neckGap,chestGap]);
-       }
+   const jackets=[...new Set(states.map(row=>row[1]))];
+   const cases=[], collars=new Map(), bare=new Set();
+   for(const [sweaterId,blazerId,shirtId] of states){
+     const selection={...baseline,sweaterId,blazerId,shirtId}, result=await renderer.render(selection);
+     const label=JSON.stringify(selection);
+     check(result.status==='ready'&&JSON.stringify(renderer.last())===label,'Last mismatch '+label);
+     const out=new Uint32Array(frame.getImageData(0,0,W,H).data.buffer);
+     for (let p of opaqueHands)check(source[p]===out[p],'Hand '+p+' '+label);
+     for (let p of face)check(avatar[p]===out[p],'Face '+p+' '+label);
+     for(let p=at(0,1660);p<W*H;p+=7)if(avatar[p]!==out[p])throw Error('Lower body '+p+' '+label);
+     let neckGap=0,chestGap=0;
+     for(let y=412;y<600;y++)for(let x=394;x<609;x++)if(!(out[at(x,y)]>>>24))neckGap++;
+     for(let y=600;y<1350;y+=3)for(let x=310;x<685;x+=3)if(!(out[at(x,y)]>>>24))chestGap++;
+     const collar=new Uint8Array(await crypto.subtle.digest('SHA-256',frame.getImageData(386,392,230,228).data));
+     const key=[sweaterId,blazerId].join('|');
+     if(!shirtId)collars.set(key,collar);
+     else {
+       const original=collars.get(key);
+       check(original && collar.some((v,i)=>v!==original[i]),'Invisible DS001 '+label);
+       collars.delete(key);
      }
+     if(!shirtId && !blazerId){
+       const hash=await crypto.subtle.digest('SHA-256',frame.getImageData(335,412,330,600).data);
+       bare.add(Array.from(new Uint8Array(hash)).join('.'));
+     }
+     cases.push([sweaterId,blazerId,shirtId,neckGap,chestGap]);
    }
-   const seq=await Promise.all([renderer.render({...baseline,sweaterId:'SW005'}),renderer.render({...baseline,sweaterId:'SW006'})]);
-   check(seq[0].cancelled&&seq[1].status==='ready'&&renderer.last().sweaterId==='SW006','Race lost');
-   for(const invalid of [{shirtId:'DS014'},{shirtId:'DS001',sweaterId:'SW003'},{blazerId:'B06'},{blazerId:'B11',shoeId:'shoe-1'},{sweaterId:'SW007'},{state:'T001'},{pantId:'P00'}, {shoeId:'shoe-404'}]){
+   check(bare.size===11,'Repeated standalone sweater render');
+   const seq=await Promise.all([renderer.render({...baseline,sweaterId:'SW005'}),renderer.render({...baseline,sweaterId:'SW011'})]);
+   check(seq[0].cancelled&&seq[1].status==='ready'&&renderer.last().sweaterId==='SW011','Race lost');
+   for(const invalid of [{shirtId:'DS014'},{shirtId:'DS001',sweaterId:'SW003'},{blazerId:'B06'},{blazerId:'B11',shoeId:'shoe-1'},
+       {sweaterId:'SW007',shirtId:'DS001'},{sweaterId:'SW008',blazerId:'B02'},
+       {sweaterId:'SW012'},{state:'T001'},{pantId:'P00'}, {shoeId:'shoe-404'}]){
      let rejected=false;try{await renderer.render({...baseline,...invalid});}catch(error){rejected=true;}
-     check(rejected && renderer.last().sweaterId==='SW006'&&frame.canvas.dataset.status==='error-retained','Failed invalid '+JSON.stringify(invalid));
+     check(rejected && renderer.last().sweaterId==='SW011'&&frame.canvas.dataset.status==='error-retained','Failed invalid '+JSON.stringify(invalid));
    }
    return {total:cases.length,hands:opaqueHands.length,face:face.length,jackets,problems:cases.filter(x=>x[3]||x[4]),stats:renderer.stats()};
   }"""
@@ -183,28 +228,47 @@ def exercise(page, url, matrix):
         page.locator('#winter-apply').click()
         return avatar
 
+    def grid(expected):
+        cards = dialog.locator('button[data-sweater-id]:visible')
+        expect(cards).to_have_count(len(expected))
+        ids = cards.evaluate_all('rows => rows.map(r=>r.dataset.sweaterId)')
+        assert sorted(ids) == sorted(expected), ids
+        cards.evaluate_all("""async rows => Promise.all(rows.map(async row => {
+          const sw = row.dataset.sweaterId, img = row.querySelector('img');
+          await img.decode();
+          if (img.hidden || img.naturalWidth!==204 || img.naturalHeight!==252 ||
+              !img.src.includes('/'+sw+'-thumb.png') || (sw!=='SW003' && /camel turtleneck/i.test(row.innerText)))
+            throw Error('Incorrect sweater tile '+sw);
+        }))""")
+
+    def open_favorite(sweater):
+        dialog.locator('.wn-saved').filter(has_text=sweater).get_by_role('button', name='View', exact=True).click()
+
+    dialog = page.locator('#winter-dialog')
     load('index.html#sweaters')
     page.locator('#winter-dialog[open]').wait_for(state='visible')
+    grid(ROSTER)
     page.locator('#winter-close').click()
-    page.evaluate(REGISTRATION, [LAYERS, THUMBNAILS])
-    page.evaluate(MATCHING)
+    assert sorted(LAYERS) == sorted(THUMBNAILS) == ROSTER
+    assert len(set(LAYERS.values())) == len(set(THUMBNAILS.values())) == len(ROSTER)
+    page.evaluate(REGISTRATION, [LAYERS, THUMBNAILS, SHIRT_COMPATIBLE, STANDALONE, JACKETS])
+    page.evaluate(MATCHING, [SHIRT_COMPATIBLE, STANDALONE])
     if matrix:
-        report = page.evaluate(MATRIX)
-        assert report['total'] == 117 and not report['problems'], report
+        report = page.evaluate(MATRIX, CASES)
+        assert report['total'] == len(CASES) == 197 and not report['problems'], report
         assert report['hands'] > 29000 and report['face'] > 73000, report
         print(json.dumps(report), flush=True)
     page.evaluate(SEED)
     saved = page.evaluate(PROTECTED)
     page.evaluate("HEWRSApp.showPage('wardrobe')")
-    dialog = page.locator('#winter-dialog')
     page.locator('[data-category="sweaters"]').click()
     dialog.wait_for(state='visible')
-    ids = dialog.locator('button[data-sweater-id]').evaluate_all('rows => rows.map(r=>r.dataset.sweaterId)')
-    assert sorted(ids) == sorted(LAYERS), ids
+    grid(ROSTER)
     page.locator('#winter-close').click()
     page.evaluate("HEWRSApp.showPage('home')")
     page.locator('#winter-home').click()
     dialog.wait_for(state='visible')
+    expect(page.locator('#winter-all')).to_contain_text('11')
     torsos, faces = set(), set()
     for sweater in LAYERS:
         dialog.locator(f'button[data-sweater-id="{sweater}"]').click()
@@ -213,6 +277,15 @@ def exercise(page, url, matrix):
         torso, face = canvas.evaluate(FRAME)
         torsos.add(torso)
         faces.add(face)
+        dialog.locator(f'[data-garment-dna="{sweater}"] summary').click()
+        expect(dialog.locator('#winter-dna')).to_contain_text(sweater)
+        if sweater in ROSTER[6:]:
+            expect(dialog.locator('.wn-result .wn-note')).to_contain_text(sweater)
+        dialog.locator('.wn-item').evaluate_all("""async rows => Promise.all(rows.map(async row => {
+           const img = row.querySelector('img');
+           await img.decode();
+           if (img.hidden || !img.naturalWidth) throw Error('Outfit thumbnail '+row.dataset.itemId);
+        }))""")
         page.locator('#winter-back').click()
     page.locator('#winter-all').click()
     dialog.locator('canvas#winter-avatar[data-sweater-id]').wait_for(state='visible')
@@ -235,13 +308,53 @@ def exercise(page, url, matrix):
     expect(layered).not_to_be_visible()
     page.locator('#winter-close').click()
     assert page.evaluate(PROTECTED) == saved, 'Browsing or rendering changed existing records'
+
+    # Preserve a saved and hidden historical look while adding a second-batch
+    # favorite. Its no-shirt state must survive a later DS001 rejection.
+    load('app.html#sweaters-new')
+    dialog.wait_for(state='visible')
+    grid(ROSTER[6:])
+    page.locator('#winter-catalogue').click()
+    grid(ROSTER)
+    page.locator('#winter-latest').click()
+    grid(ROSTER[6:])
+    page.locator('#winter-all').click()
+    group = dialog.locator('canvas#winter-avatar[data-sweater-id]')
+    visible = set()
+    for pos in range(1, 6):
+        if pos > 1:
+            page.locator('#winter-next').click()
+        group.wait_for(state='visible')
+        expect(dialog.locator('.wn-result strong').first).to_have_text(re.compile(f'^{pos} of '))
+        visible.add(group.get_attribute('data-sweater-id'))
+    assert visible == set(ROSTER[6:]), visible
+    page.locator('#winter-back').click()
+    grid(ROSTER[6:])
+    dialog.locator('button[data-sweater-id="SW011"]').click()
+    new_look = dialog.locator('canvas#winter-avatar[data-sweater-id="SW011"]')
+    new_look.wait_for(state='visible')
+    filters = page.locator('#winter-filters')
+    if not filters.evaluate('el => el.open'):
+        filters.locator('summary').click()
+    page.locator('#winter-shirtId').select_option('none')
+    page.locator('#winter-blazerId').select_option('none')
+    page.locator('#winter-apply').click()
+    new_look.wait_for(state='visible')
+    expect(new_look).to_have_attribute('data-shirt-id', '')
+    expect(new_look).to_have_attribute('data-blazer-id', '')
+    saved_new = new_look.get_attribute('aria-label'), new_look.evaluate(FRAME)
+    page.locator('#winter-favorite').click()
+    expect(page.locator('#winter-favorite')).to_have_text('Unsave')
+    page.locator('#winter-close').click()
+    page.wait_for_function("() => !location.hash")
     load('app.html')
     page.locator('#winter-home').wait_for(state='visible')
     assert page.evaluate(PROTECTED) == saved, 'Saved records changed between app entrypoints'
     page.locator('#winter-home').click()
     page.locator('#winter-saved').click()
     dialog.get_by_role('button', name='Restore', exact=True).click()
-    dialog.get_by_role('button', name='View', exact=True).click()
+    expect(dialog).to_contain_text('Favorites · 2')
+    open_favorite('SW001')
     layered.wait_for(state='visible')
     page.locator('#winter-wear').click()
     page.locator('#winter-confirm-wear').click()
@@ -255,9 +368,14 @@ def exercise(page, url, matrix):
     }""")
     page.locator('#winter-home').click()
     page.locator('#winter-saved').click()
-    dialog.get_by_role('button', name='View', exact=True).click()
+    open_favorite('SW001')
     expect(page.locator('#winter-status')).to_have_text(re.compile('unavailable|reject', re.I))
     expect(layered).not_to_be_visible()
+    page.locator('#winter-back').click()
+    page.locator('#winter-saved').click()
+    open_favorite('SW011')
+    new_look.wait_for(state='visible')
+    assert (new_look.get_attribute('aria-label'), new_look.evaluate(FRAME)) == saved_new, 'SW011 favorite changed'
 
 
 def run(browser, url, matrix):

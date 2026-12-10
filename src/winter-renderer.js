@@ -26,6 +26,16 @@
       '6353c2423ebcc318bf0783421195288b9529e0f30c757e0d97d3f0be4c829dfc'),
     SW006: sweater('SW006', '8ba18e157a79cb24580c17bf524ba244b00069ff9b0e109a3f6ef32f3a16aa28',
       '5bda613bbb4fcd346bf7ddf8217207339df816048172a3c0ec69b574ae23d102'),
+    SW007: sweater('SW007', '1e0bb045381dc364238905170862ed4c6e1c1dd48c8b2e2c3e4068fcc703426e',
+      'e8f85d1dfd972fae5e1327363d2220900ed1ff023c0d681ec67b63005d236556'),
+    SW008: sweater('SW008', '2189fd9f6dbaf39ea8f04151a9463e8682349202ca58504d290544bd38e5cda2',
+      '9de2fa17fbe59fe500b541fb45cbead85994f98932c5796c13d2263f088443eb'),
+    SW009: sweater('SW009', '6a585c73714e8e60f239e167187220774bed7b13083c96cc14f90490983aca4f',
+      '90ac6fd625db845fb434c4d508b6f4de9267d8b2bb15d47be88c32e7be117fc9'),
+    SW010: sweater('SW010', 'f93efedec47e8a571bf0894de68846e885e03f523d8b96bdef95814527680a93',
+      '99e2fe72a614539c36c46c06203e53600c48796bf570520484fa5c9cad225f6e'),
+    SW011: sweater('SW011', '37b88e9c5f4eedd44166e8705314d4246c95e6457bf70e040664acf8391ded13',
+      '568239771057c1c4937cd33f5bcef42e5c0a0ccacff05a85a2027de12236c37e'),
   });
 
   // Only the open white DS001 collar is visible. Its vertical fit is
@@ -72,8 +82,8 @@
   });
   function supports(id, blazerId = null, shirtId = null) {
     return typeof id === 'string' && Object.hasOwn(layers, id) &&
-      (blazerId === null || (typeof blazerId === 'string' && Object.hasOwn(wrist, blazerId))) &&
-      (shirtId === null || (shirtId === shirt.id && ['SW001','SW002','SW005'].includes(id)));
+      (blazerId === null || (typeof blazerId === 'string' && !['SW007','SW008'].includes(id) && Object.hasOwn(wrist, blazerId))) &&
+      (shirtId === null || (shirtId === shirt.id && ['SW001','SW002','SW005','SW009','SW010','SW011'].includes(id)));
   }
 
   function plan(connection, input) {
@@ -174,8 +184,15 @@
       ctx.lineTo(543,630); ctx.lineTo(452,630); ctx.lineTo(373,488);
       ctx.closePath(); ctx.clip();
       // Tuck the open shirt into the knit, keeping its shoulders and cuffs concealed.
-      ctx.drawImage(shirtImage,358,380,280,207);
-      ctx.drawImage(shirtImage,0,247,280,13,358,587,280,46); ctx.restore();
+      if (['SW009','SW010','SW011'].includes(s.sweaterId)) {
+        // The shallow neckline needs a narrower spread so both collar
+        // edges are visible and the tips stay tucked inside the band.
+        ctx.drawImage(shirtImage,387,376,225,s.sweaterId==='SW011'?151:141);
+      } else {
+        ctx.drawImage(shirtImage,358,380,280,207);
+        ctx.drawImage(shirtImage,0,247,280,13,358,587,280,46);
+      }
+      ctx.restore();
     }
     if (s.sweaterId === 'SW001') {
       // Smooth the small square cut at the original right neck seam.

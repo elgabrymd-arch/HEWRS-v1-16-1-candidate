@@ -8,17 +8,19 @@
 
 ## Winter sweaters
 
-[Open Sweaters](https://elgabrymd-arch.github.io/HEWRS-v1-16-1-candidate/#sweaters) from Home or Wardrobe. Choose one of SW001–SW006 or select **Style all six**. Open **Layers & filters** to select the occasion, style, blazer, white shirt, trousers and shoes. Select **No blazer** and **No visible shirt** to see an individual knit. Tap the avatar to enlarge it or swipe for the next outfit.
+[Open Sweaters](https://elgabrymd-arch.github.io/HEWRS-v1-16-1-candidate/#sweaters) from Home or Wardrobe. Choose SW001–SW011 individually or select **Style all 11**. [Latest five](https://elgabrymd-arch.github.io/HEWRS-v1-16-1-candidate/#sweaters-new) shows SW007–SW011 and limits **Style these five** to this batch. Open **Layers & filters** to select the occasion, style, blazer, white shirt, trousers and shoes. Select **No blazer** and **No visible shirt** to see an individual knit. Tap the avatar to enlarge it or swipe for the next outfit.
 
-The six garment layers use V3 geometry. SW002 uses the corrected warm ivory wool quarter-zip. DS001 can show under SW001, SW002 and SW005. High necks have no visible shirt collar. The winter options use separate trousers, loafers or sneakers, with no tie or watch. The styling rules apply to these options only. Suit and tie requirements stay binding. The matching rules preserve B11 footwear restrictions and exclude the linen blazers. Fit review remains open for SW005 and for the SW001 and B15 combination.
+The garment layers use V3 geometry. SW002 uses the corrected warm ivory wool quarter-zip. DS001 can show under SW001, SW002, SW005 and SW009–SW011. SW007 is styled alone to show the monogram. SW008 is styled alone to accommodate the heavy cables. The winter options use separate trousers, loafers or sneakers, with no tie or watch. Suit and tie requirements stay binding. The matching rules preserve B11 footwear restrictions and exclude linen blazers.
+
+SW007–SW011 are photographic interpretations. The cable-knit label appears to read Loro Piana. SW009 and SW010 have unclear labels and estimated colors under warm light. None of the five has a verified fiber composition. Their fit is pending owner review, as are the previous SW005 fit and SW001 with B15. The [render prompts and output paths](provenance/winter/batch-02.json) record garment order and input hashes. The owner photographs are excluded. The registered layers and thumbnails are ready to use. For registration checks with the external transparent source renders, run `node tools/register_winter_knits.cjs <directory>` with sharp 0.35.5.
 
 **My looks** keeps sweater favorites, hides and confirmed wear on the device. Rotation also links to these records. The winter matcher reads the existing wear log and honors applicable shirt rejections. The original generator and backup format do not read winter records. This maintains compatibility with saved outfits that require a dress shirt. Browsing never records wear.
 
-After rebuilding the V3 release, run the checks below with Playwright installed. The optional matrix verifies all 117 render configurations independently of styling eligibility.
+After rebuilding the V3 release, run the checks below with Playwright installed. The matrix verifies all 197 render configurations independently of styling eligibility.
 
 ```bash
 python3 tests/winter-sweaters-browser.py --browser chromium --matrix
-python3 tests/winter-sweaters-browser.py --browser webkit
+python3 tests/winter-sweaters-browser.py --browser webkit --matrix
 ```
 
 ## Current audit

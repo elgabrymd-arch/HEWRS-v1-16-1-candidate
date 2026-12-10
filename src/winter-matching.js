@@ -12,16 +12,20 @@
     return x;
   };
 
-  // Factual fields and avatar fit status from the six-garment review ledger.
+  // The first six follow the review ledger. The next five are photo-based
+  // entries awaiting fit review. No invisible label or fibre is inferred.
   // Only SW002 has owner-confirmed fibre information. Its V1 fit is superseded.
-  function knit(id, brand, color, neckline, surface, hash, material = null) {
-    const pattern = id === 'SW005' ? 'Heather' : 'Solid';
+  function knit(id, brand, color, neckline, surface, hash, material = null, details = {}) {
+    const pattern = details.pattern || (id === 'SW005' ? 'Heather' : 'Solid');
     return {
       id, brand, color, neckline, material, category: 'sweater',
       name: [brand, color + ' ' + neckline.toLowerCase()].filter(Boolean).join(' · '),
       revision: id === 'SW002' ? 2 : 1, layerSha256: hash,
-      fitApproved: id !== 'SW005', canLayerShirt: ['SW001','SW002','SW005'].includes(id),
+      fitApproved: ['SW001','SW002','SW003','SW004','SW006'].includes(id),
+      canLayerShirt: ['SW001','SW002','SW005','SW009','SW010','SW011'].includes(id),
+      canLayerBlazer: !['SW007','SW008'].includes(id),
       dna: {color, neckline, pattern, surface, sleeves: 'Long', material,
+        brandNote: details.brandNote || null, styling: details.styling || null,
         compositionPercent: null, calibratedColor: false}
     };
   }
@@ -37,7 +41,36 @@
     knit('SW005', '7 For All Mankind', 'Heather gray', 'Quarter-zip', 'Tonal marl with a metal zip and ribbed cuffs',
       'bcbbe6c8b9fdef3c5ed21d0b8a899274cfc3c884016d15730ca9fcbcf29afe41'),
     knit('SW006', 'Theory', 'Charcoal gray', 'Folded high neck', 'Fine knit with a subtle heather texture',
-      '8ba18e157a79cb24580c17bf524ba244b00069ff9b0e109a3f6ef32f3a16aa28')
+      '8ba18e157a79cb24580c17bf524ba244b00069ff9b0e109a3f6ef32f3a16aa28'),
+    knit('SW007', 'Louis Vuitton', 'Oatmeal / ivory', 'Spread-collar quarter-zip',
+      'Fold-over collar, gold-tone zip and a plain lower body', '1e0bb045381dc364238905170862ed4c6e1c1dd48c8b2e2c3e4068fcc703426e', null, {
+        pattern:'Ivory LV and floral motifs across the yoke',
+        brandNote:'Louis Vuitton · LV monogram and signed zip pull',
+        styling:'Wear it alone with navy trousers and cognac loafers to keep the patterned yoke in view.'
+      }),
+    knit('SW008', 'Loro Piana', 'Ecru', 'Ribbed quarter-zip',
+      'Chunky braided cables, a ribbed stand collar and a brown zip pull', '2189fd9f6dbaf39ea8f04151a9463e8682349202ca58504d290544bd38e5cda2', null, {
+        pattern:'Wide outer cables and narrow center cables',
+        brandNote:'Label appears to read Loro Piana • Made in Italy',
+        styling:'Skip the blazer over the bulky cables. Pair charcoal trousers with brown suede loafers.'
+      }),
+    knit('SW009', null, 'Light cream', 'Crewneck',
+      'Smooth knit with a small check detail near the left hem', '6a585c73714e8e60f239e167187220774bed7b13083c96cc14f90490983aca4f', null, {
+        pattern:'Solid with a check accent',
+        brandNote:'Unconfirmed · blurred label',
+        styling:'Pair medium gray trousers with a midnight navy jacket. Remove the jacket to show the hem detail.'
+      }),
+    knit('SW010', null, 'Warm light beige', 'Ribbed crewneck',
+      'Plain knit with a prominent ribbed neckband', 'f93efedec47e8a571bf0894de68846e885e03f523d8b96bdef95814527680a93', null, {
+        brandNote:'Unconfirmed · blurred label',
+        styling:'A plum jacket adds color to the plain knit. Keep the trousers and loafers black.'
+      }),
+    knit('SW011', 'Lucky Brand', 'Light heather gray / oatmeal', 'Shallow V-neck',
+      'Fine heathered knit with ribbed raglan seams', '37b88e9c5f4eedd44166e8705314d4246c95e6457bf70e040664acf8391ded13', null, {
+        pattern:'Heather',
+        brandNote:'Lucky Brand neck label',
+        styling:'Wear the V-neck over a white shirt with navy trousers, or alone with gray sneakers.'
+      })
   ]);
   const get = id => items.find(x => x.id === id);
   const key = s => [s.sweaterId, s.blazerId || 'NONE', s.pantId, s.shirtId || 'NONE', s.state, s.shoeId].join('|');
@@ -51,13 +84,29 @@
     SW003: {pants:['P02','P06','P08','P01','P05'], jackets:['B02','B09','B04','B12','B11','B05','B14','B03']},
     SW004: {pants:['P01','P04','P08','P07','P02'], jackets:['B07','B15','B08','B13','B12','B09','B11']},
     SW005: {pants:['P06','P05','P08','P07'], jackets:['B04','B02','B12','B11','B14','B09','B05']},
-    SW006: {pants:['P08','P07','P06','P05','P04'], jackets:['B12','B15','B11','B02','B04','B05','B08','B03','B07']}
+    SW006: {pants:['P08','P07','P06','P05','P04'], jackets:['B12','B15','B11','B02','B04','B05','B08','B03','B07']},
+    // Leave the monogram visible and the thick cable knit uncompressed.
+    // Footwear lists break ties within a color family. Never bypass rotation.
+    SW007: {pants:['P06','P02','P01','P05','P04'], jackets:[],
+      footwear:['shoe-14','shoe-44','shoe-13','shoe-41','shoe-15','shoe-37']},
+    SW008: {pants:['P02','P06','P01','P05','P07'], jackets:[],
+      footwear:['shoe-15','shoe-37','shoe-8','shoe-41','shoe-11','shoe-28']},
+    SW009: {pants:['P01','P02','P06','P05'], jackets:['B04','B02','B12','B14','B09','B11','B03'],
+      footwear:['shoe-11','shoe-44','shoe-8','shoe-41','shoe-14','shoe-36']},
+    SW010: {pants:['P05','P06','P02','P01','P04'], jackets:['B13','B09','B04','B02','B12','B07','B11','B03','B14'],
+      footwear:['shoe-13','shoe-41','shoe-11','shoe-37','shoe-8','shoe-44']},
+    SW011: {pants:['P06','P02','P05','P08','P07'], jackets:['B11','B09','B03','B02','B12','B04','B13','B14'],
+      footwear:['shoe-9','shoe-42','shoe-8','shoe-41','shoe-15','shoe-32']}
   };
   const similar = {
     B02:['P06'], B04:['P06'], B07:['P01','P04'], B08:['P07','P08'],
     B09:['P02'], B14:['P05'], B15:['P07','P08']
   };
   const brownJackets = new Set(['B05','B11','B12']);
+  const trouserNames = {
+    P01:'Medium gray', P02:'Dark gray', P04:'Very light gray', P05:'Black',
+    P06:'Navy', P07:'Stone', P08:'Ivory'
+  };
 
   // Read the fully connected catalogue lazily, including the append-only
   // trouser and footwear overlays. No mapping for unresolved colour profiles.
@@ -125,6 +174,7 @@
   const styles = ['AUTO','CLASSIC','HYBRID','MODERN'];
 
   function explain(sw, pant, shirt, shoe, jacket) {
+    const trousers = trouserNames[pant.profile] + ' trousers';
     const foundation = {
       SW001: 'Lighter trousers give the navy crewneck a clear contrast.',
       SW002: 'The darker trousers set off the warm ivory wool.',
@@ -137,7 +187,18 @@
         : 'Dark trousers draw attention to the heather texture.',
       SW006: ['P05','P06'].includes(pant.profile)
         ? 'The folded charcoal collar adds texture to a dark palette.'
-        : 'The pale trousers contrast with the deep charcoal knit.'
+        : 'The pale trousers contrast with the deep charcoal knit.',
+      SW007: trousers + ' keep the focus on the ivory monogram and gold-tone zip.',
+      SW008: trousers + ' balance the thick cables. Leaving off the jacket gives the knit room.',
+      SW009: jacket
+        ? trousers + ' frame the cream knit below the lapels.'
+        : trousers + ' set off the small check detail at the hem.',
+      SW010: jacket?.id === 'B13'
+        ? 'The solid beige crewneck softens the plum check.'
+        : trousers + ' bring out the warmth of the beige crewneck.',
+      SW011: ['P07','P08'].includes(pant.profile)
+        ? trousers + ' echo the pale yarn in the heathered knit.'
+        : trousers + ' give the pale V-neck a darker base.'
     };
     const finish = shoe.subcategory === 'Sneakers' ? 'Sneakers keep it casual.' : 'Loafers give it a tailored finish.';
     const layering = shirt ? 'The white collar frames the neckline.' :
@@ -170,7 +231,7 @@
       const palette = palettes[sw.id];
       for (const jacket of jackets) for (const shirt of shirts) {
         const blazerId = jacket?.id ?? null, shirtId = shirt?.id ?? null;
-        if (jacket && !palette.jackets.includes(blazerId)) continue;
+        if (jacket && (!sw.canLayerBlazer || !palette.jackets.includes(blazerId))) continue;
         if (shirt && !sw.canLayerShirt) continue;
         if (!root.HEWRSWinterRenderer.supports(sw.id, blazerId, shirtId)) continue;
         const jacketFirst = dinner || (!weekend && !modern);
@@ -178,7 +239,8 @@
         const layerRank = Number(!!jacket !== jacketFirst) + Number(!!shirt !== collarFirst);
         for (const pant of bottoms) {
           if (!palette.pants.includes(pant.profile) || similar[blazerId]?.includes(pant.profile)) continue;
-          const warm = brownJackets.has(blazerId) || pant.chino || ['SW002','SW003'].includes(sw.id);
+          const warm = brownJackets.has(blazerId) || pant.chino ||
+            ['SW002','SW003','SW007','SW008','SW009','SW010'].includes(sw.id);
           const dark = pant.profile === 'P05' || sw.id === 'SW004' || blazerId === 'B14';
           for (const shoe of footwear) {
             const sneaker = shoe.subcategory === 'Sneakers';
@@ -196,14 +258,17 @@
             // Lexicographic styling priorities are local to this edit. No
             // compatibility score or fitted preference is asserted or saved.
             const sneakerFirst = modern || (style !== 'CLASSIC' && (weekend || (style === 'HYBRID' && !!jacket && !dinner)));
-            const targetColor = sneaker ? (dark ? 'black' : 'light') : (warm && !dark ? 'brown' : 'black');
+            const targetColor = sneaker ? (dark ? 'black' : sw.id === 'SW011' ? 'grey' : 'light')
+              : (warm && !dark ? 'brown' : 'black');
+            const finish = palette.footwear?.indexOf(shoe.id) ?? 0;
             // At dinner prefer the clean line of a high neck and a deeper
             // foundation. On workdays, prioritize dressier sneakers.
             const rank = [rotation.burden, layerRank, Number(sneaker !== sneakerFirst),
               Number(dinner && sw.canLayerShirt), Number(dinner && !['P02','P05','P06'].includes(pant.profile)),
               Number(!weekend && sneaker && !dressy.has(shoe.id)),
               Number(weekend !== pant.chino), palette.pants.indexOf(pant.profile),
-              palette.jackets.indexOf(blazerId), Number(shoe.family !== targetColor)];
+              palette.jackets.indexOf(blazerId), Number(shoe.family !== targetColor),
+              finish < 0 ? palette.footwear.length : finish];
             candidates.push({s,rank,pant,shoe,jacket,shirt,sw});
           }
         }

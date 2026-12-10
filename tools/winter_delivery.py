@@ -1,4 +1,4 @@
-"""Source-bound extension for six knitwear layers. No private source photos."""
+"""Source-bound extension for eleven knitwear layers. No private source photos."""
 import base64
 from hashlib import sha256
 from pathlib import Path
@@ -7,7 +7,7 @@ import struct
 ROOT = Path(__file__).resolve().parents[1]
 STYLE = 'src/winter.css'
 SCRIPTS = ('src/winter-matching.js', 'src/winter-renderer.js', 'src/winter-app.js')
-# Standalone layer identities from the registered six-piece review. SW002 is V2.
+# Standalone layer identities from both batches. SW002 is V2.
 LAYERS = {
     'SW001': 'ffbc22076f76e9b8de6bdef77ad825a3d806b783cf25b7ff1df3ebb4e3987a77',
     'SW002': '52f3805bd274f554109528e51a9adaa592f5751e471182c3e8b73219dd16f63f',
@@ -15,6 +15,11 @@ LAYERS = {
     'SW004': 'cf0be2aa8fd463a9081870744cbd9ae3b121ba8f11034790227811ee6164d65f',
     'SW005': 'bcbbe6c8b9fdef3c5ed21d0b8a899274cfc3c884016d15730ca9fcbcf29afe41',
     'SW006': '8ba18e157a79cb24580c17bf524ba244b00069ff9b0e109a3f6ef32f3a16aa28',
+    'SW007': '1e0bb045381dc364238905170862ed4c6e1c1dd48c8b2e2c3e4068fcc703426e',
+    'SW008': '2189fd9f6dbaf39ea8f04151a9463e8682349202ca58504d290544bd38e5cda2',
+    'SW009': '6a585c73714e8e60f239e167187220774bed7b13083c96cc14f90490983aca4f',
+    'SW010': 'f93efedec47e8a571bf0894de68846e885e03f523d8b96bdef95814527680a93',
+    'SW011': '37b88e9c5f4eedd44166e8705314d4246c95e6457bf70e040664acf8391ded13',
 }
 DETAILS = {
     'B02-cuffs.png': 'cbe6216e0f6b47ad383b44b0d9cd9d7b3123fa8acfa3732a9542aa07f5e2c1da',
@@ -38,6 +43,11 @@ THUMBNAILS = {
     'SW004': 'bfff1249e9bc05e81c8fa3ac61856aa1b977c53c66bf76fa76c7581268bcc2ed',
     'SW005': '6353c2423ebcc318bf0783421195288b9529e0f30c757e0d97d3f0be4c829dfc',
     'SW006': '5bda613bbb4fcd346bf7ddf8217207339df816048172a3c0ec69b574ae23d102',
+    'SW007': 'e8f85d1dfd972fae5e1327363d2220900ed1ff023c0d681ec67b63005d236556',
+    'SW008': '9de2fa17fbe59fe500b541fb45cbead85994f98932c5796c13d2263f088443eb',
+    'SW009': '90ac6fd625db845fb434c4d508b6f4de9267d8b2bb15d47be88c32e7be117fc9',
+    'SW010': '99e2fe72a614539c36c46c06203e53600c48796bf570520484fa5c9cad225f6e',
+    'SW011': '568239771057c1c4937cd33f5bcef42e5c0a0ccacff05a85a2027de12236c37e',
 }
 
 
@@ -51,10 +61,14 @@ def record(root=ROOT):
             raw = (root / path).read_bytes()
             if (root / path).is_symlink() or sha256(raw).hexdigest() != expected:
                 raise ValueError('Winter garment hash mismatch for ' + path)
-            if not suffix and struct.unpack('>II', raw[16:24]) != (996, 2748):
+            if struct.unpack('>II', raw[16:24]) != ((204, 252) if suffix else (996, 2748)):
                 raise ValueError('Incorrect winter registration for ' + code)
             files[path] = expected
     renderer = (root / 'src/winter-renderer.js').read_text()
+    dna = (root / 'src/winter-matching.js').read_text()
+    for code, expected in LAYERS.items():
+        if expected not in renderer or THUMBNAILS[code] not in renderer or expected not in dna:
+            raise ValueError('Winter layer sha256 absent for ' + code)
     for name, expected in DETAILS.items():
         path = 'assets/winter/' + name
         if ((root / path).is_symlink() or sha256((root / path).read_bytes()).hexdigest() != expected
@@ -65,6 +79,7 @@ def record(root=ROOT):
         'schema': 'hewrs.winter.v1', 'ids': list(LAYERS),
         'files': files, 'storage_migration': 'none',
         'historical_fit_review_pending': ['SW005', 'SW001+B15'],
+        'new_fit_review_pending': list(LAYERS)[6:],
         'avatar_profile': 'AVATAR_V3', 'owner_photographs_included': False,
         'calculation': 'local winter styling rules, no replacement of frozen scores',
     }

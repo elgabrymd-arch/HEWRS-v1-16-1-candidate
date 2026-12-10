@@ -31,6 +31,9 @@
 .wn-line {display:flex; align-items:center; justify-content:space-between; gap:8px}
 .wn-line .fx-kicker {letter-spacing:.07em}
 .wn-grid,.wn-fields {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+.wn-tabs {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); background:var(--panel); border-radius:12px; border:1px solid var(--strong); margin:4px 0 12px; padding:3px}
+#winter-dialog .wn-tabs button {border:0; padding:7px 6px; background:transparent; min-height:35px; font:500 13px system-ui; border-radius:8px; color:var(--secondary)}
+#winter-dialog .wn-tabs button[aria-pressed=true] {background:var(--strong); color:var(--ink)}
 .wn-grid {margin:5px 0 14px}
 #winter-dialog .wn-grid button {border-radius:12px; padding:0; overflow:hidden; text-align:left; display:flex; flex-direction:column; border-color:var(--strong)}
 .wn-photo {position:relative; display:flex; justify-content:center; width:100%; background:linear-gradient(135deg,#f1ede5,#d2cbbf); height:clamp(102px,16.5dvh,178px); padding:7px}
@@ -40,7 +43,13 @@
 .wn-caption strong {font:16px Georgia,serif}
 .wn-caption span {font-size:11px; color:var(--secondary)}
 .wn-full {width:100%}
-#winter-dialog .wn-full {min-height:46px}
+#winter-dialog .wn-grid .wn-full {min-height:46px; align-items:center; justify-content:center; gap:17px; background:linear-gradient(150deg,#22334a,#101e31); color:var(--gold-light); border:1px solid #9e8353; text-align:center}
+#winter-dialog .wn-grid .wn-full span {font:16px Georgia,serif}
+.wn-stack {width:100%; aspect-ratio:2; position:relative}
+.wn-stack img {position:absolute; left:30%; top:4%; width:40%; filter:drop-shadow(0 3px 4px #06101bb0)}
+.wn-stack img:first-child {left:12%; transform:rotate(-13deg); top:0}
+.wn-stack img:nth-child(2) {left:48%; transform:rotate(13deg); top:0}
+.wn-grid .wn-full:nth-child(odd) {grid-column:1/-1}
 .wn-result .wn-line {margin:8px 0}
 .wn-result .wn-line button,.wn-actions button,.wn-confirm button,.wn-fields~div button {font-size:13px}
 .wn-result .wn-line strong {font:18px Georgia,serif}
