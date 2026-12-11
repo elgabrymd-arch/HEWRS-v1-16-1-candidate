@@ -380,6 +380,8 @@ def exercise(page, url, matrix):
     def grid(expected):
         cards = dialog.locator('button[data-sweater-id]:visible')
         expect(cards).to_have_count(len(expected))
+        expect(cards.locator('.wn-generate-label')).to_have_text(['Generate Outfits'] * len(expected))
+        expect(dialog.locator('#winter-apply')).to_have_count(0)
         ids = cards.evaluate_all('rows => rows.map(r=>r.dataset.sweaterId)')
         assert sorted(ids) == sorted(expected), ids
         for sw, brand in CORRECTED_BRANDS.items():
@@ -396,6 +398,78 @@ def exercise(page, url, matrix):
 
     def open_favorite(sweater):
         dialog.locator('.wn-saved').filter(has_text=sweater).get_by_role('button', name='View', exact=True).click()
+        expect(dialog.locator('#winter-apply')).to_have_count(0)
+
+    def check_generate_control():
+        page.locator('#winter-home').click()
+        dialog.locator('button[data-sweater-id="SW001"] .wn-generate-label').click()
+        avatar = dialog.locator('canvas#winter-avatar[data-sweater-id="SW001"]')
+        expect(avatar).to_be_visible(timeout=60000)
+        generate = dialog.get_by_role('button', name='Generate Outfits', exact=True)
+        expect(generate).to_be_in_viewport(ratio=1)
+        filters = dialog.locator('#winter-filters')
+        assert not filters.evaluate('el => el.open')
+        filters.locator('summary').click()
+        dialog.locator('#winter-shirtId').select_option('DS001')
+        dialog.locator('#winter-blazerId').select_option('none')
+        dialog.locator('#winter-pantId').select_option('PW003')
+        dialog.locator('#winter-shoeId').select_option('shoe-8')
+        dialog.locator('section').evaluate('el => el.scrollTop = el.scrollHeight')
+        expect(generate).to_be_in_viewport(ratio=1)
+        filters.locator('summary').click()
+        generate.click()
+        expect(dialog.locator('#winter-status')).to_have_text('Generated 1 outfit for SW001.', timeout=60000)
+        expect(avatar).to_have_attribute('data-shirt-id', 'DS001')
+        expect(avatar).to_have_attribute('data-pant-id', 'PW003')
+        expect(avatar).to_have_attribute('data-shoe-id', 'shoe-8')
+        expect(avatar).to_have_attribute('data-blazer-id', '')
+        dialog.locator('#winter-back').click()
+        expect(generate).to_have_count(0)
+        # A queued dialog close must not erase an immediately opened link.
+        page.evaluate("""() => {
+          document.getElementById('winter-close').click();
+          location.hash = '#sweaters-new';
+        }""")
+        expect(dialog.locator('#winter-latest')).to_have_attribute('aria-pressed', 'true')
+        dialog.locator('#winter-close').click()
+        page.wait_for_function("() => !location.hash")
+
+    def check_home_conflict():
+        home = page.evaluate("""() => {
+          const {ui} = HEWRSApp;
+          ui.set('tie',{mode:'item',id:'T022'});
+          ui.set('shoes',{mode:'item',id:'shoe-8'});
+          ui.set('bottoms',{mode:'item',id:'PW003'});
+          ui.set('shirt',{mode:'item',id:'DS001'});
+          return ui.snapshot();
+        }""")
+        page.locator('#winter-home').click()
+        dialog.locator('button[data-sweater-id="SW001"]').click()
+        expect(dialog.locator('#winter-avatar')).to_have_count(0)
+        expect(dialog.locator('#winter-status')).to_contain_text('a tie')
+        dialog.locator('#winter-blazerId').select_option('none')
+        dialog.get_by_role('button', name='Clear conflicts & generate').click()
+        avatar = dialog.locator('canvas#winter-avatar[data-sweater-id="SW001"]')
+        expect(avatar).to_have_attribute('data-state', 'NO_TIE', timeout=60000)
+        expect(avatar).to_have_attribute('data-pant-id', 'PW003')
+        expect(avatar).to_have_attribute('data-shoe-id', 'shoe-8')
+        expect(avatar).to_have_attribute('data-shirt-id', 'DS001')
+        dialog.locator('#winter-close').click()
+        assert page.evaluate('HEWRSApp.ui.snapshot()') == home
+        page.evaluate('HEWRSApp.ui.reset()')
+
+    def check_formality_recovery():
+        page.locator('#work-button').click()
+        for requirement, sweater in [('tie_required', 'SW001'), ('suit_required', 'SW007')]:
+            page.locator('#formality-select').select_option(requirement)
+            page.locator('#fx-sheet-actions').get_by_role('button', name='Apply', exact=True).click()
+            page.locator('#winter-home').click()
+            dialog.locator(f'button[data-sweater-id="{sweater}"]').click()
+            expect(dialog.locator('#winter-avatar')).to_have_count(0)
+            dialog.locator('#winter-formality').click()
+            expect(page.locator('#formality-select')).to_have_value(requirement)
+        page.locator('#formality-select').select_option('any')
+        page.locator('#fx-sheet-actions').get_by_role('button', name='Apply', exact=True).click()
 
     def check_suit_favorite():
         # Pick an actual eligible combination and exercise the same controls
@@ -489,6 +563,9 @@ def exercise(page, url, matrix):
         assert report['total'] == len(CASES) + len(SUIT_CASES) and not report['problems'], report
         assert report['hands'] > 29000 and report['face'] > 73000, report
         print(json.dumps(report), flush=True)
+    check_formality_recovery()
+    check_generate_control()
+    check_home_conflict()
     check_suit_favorite()
     check_home_suit()
     page.evaluate(SEED)
@@ -507,6 +584,8 @@ def exercise(page, url, matrix):
         dialog.locator(f'button[data-sweater-id="{sweater}"]').click()
         canvas = dialog.locator(f'canvas#winter-avatar[data-sweater-id="{sweater}"]')
         canvas.wait_for(state='visible', timeout=60000)
+        expect(dialog.locator('#winter-apply')).to_have_text('Generate Outfits')
+        expect(dialog.locator('#winter-apply')).to_be_in_viewport(ratio=1)
         torso, face = canvas.evaluate(FRAME)
         torsos.add(torso)
         faces.add(face)

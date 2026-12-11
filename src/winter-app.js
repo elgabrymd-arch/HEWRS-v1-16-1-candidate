@@ -32,7 +32,8 @@
   const places = root.HEWRSStyleOccasions.labels;
   const latest = new Set(['SW007','SW008','SW009','SW010','SW011']);
   const collectionDetails = {SW003:'folded neck', SW009:'check patch', SW010:'raised monogram'};
-  let recentOnly = false;
+  let recentOnly = false, openedHash = '';
+  const sweaterLink = () => ['#sweaters','#sweaters-new'].includes(location.hash);
   const summary = s => [s.sweaterId, s.suitId || s.blazerId, s.shirtId, s.pantId, s.shoeId].filter(Boolean).join(' · ');
   function thumb(id) {
     const t = visuals.layers[id].thumbnail;
@@ -77,7 +78,8 @@
   status.id = 'winter-status';
   status.setAttribute('role','status');
   status.hidden = true;
-  dialog.append(header,status,content);
+  const generationBar = node('footer','wn-generation');
+  dialog.append(header,status,content,generationBar);
   document.body.append(dialog);
   let query, selected, choices, index, renderer, canvas, epoch = 0, current, view, locks = [];
   let confirmBox, result, list, previous, next, count, cause, review, actions, filters, savedOnly;
@@ -105,6 +107,7 @@
     announce();
     if (canvas) { canvas.width = 1; canvas.height = 1; }
     canvas = renderer = null;
+    generationBar.replaceChildren();
     content.replaceChildren();
     content.scrollTop = 0;
     heading.textContent = label;
@@ -114,10 +117,12 @@
     if (dialog.open) return;
     page('closed','');
     choices = [];
-    if (['#sweaters','#sweaters-new'].includes(location.hash)) history.replaceState(null,'',location.pathname+location.search);
+    // A queued close event must not discard a newer link before hashchange runs.
+    if (sweaterLink() && openedHash === location.hash) history.replaceState(null,'',location.pathname+location.search);
   });
 
   function start(history = false, recent = false) {
+    openedHash = location.hash;
     recentOnly = recent;
     const {context:ctx, preferences:p} = app.state();
     query = {occasion:ctx.occasion, style:ctx.style, requiredFormality:ctx.formality, localDate:ctx.localDate};
@@ -161,8 +166,9 @@
       const tab = button(id,label,() => {
         if (recentOnly === newer) return;
         recentOnly = newer;
-        if (['#sweaters','#sweaters-new'].includes(location.hash)) {
+        if (sweaterLink()) {
           history.replaceState(null,'',newer ? '#sweaters-new' : '#sweaters');
+          openedHash = location.hash;
         }
         grid();
         $('winter-'+id).focus({preventScroll:true});
@@ -182,7 +188,7 @@
       const color = item.id === 'SW003' ? 'Caramel' : item.color.split(' / ')[0];
       const detail = collectionDetails[item.id] || item.neckline.toLowerCase();
       caption.append(node('strong','',shortName), node('span','',color+' · '+detail));
-      b.append(pic,caption);
+      b.append(pic,caption,node('span','wn-generate-label','Generate Outfits'));
       catalogue.append(b);
     }
     content.append(context, tabs);
@@ -199,9 +205,9 @@
     for (const id of (recentOnly ? ['SW010','SW011','SW007'] : ['SW001','SW003','SW008'])) {
       group.append(picture(thumb(id)));
     }
-    const action = node('span','',recentOnly ? 'Style these five' : 'Style all '+match.items.length);
+    const action = node('span','','Generate Outfits');
     const max = recentOnly ? latest.size * root.HEWRSOptionSetPolicy.itemLimit('SW007') : root.HEWRSOptionSetPolicy.target;
-    action.append(node('small','','Up to '+max+' distinct outfits'));
+    action.append(node('small','',(recentOnly ? 'Latest five' : 'All '+match.items.length)+' · Up to '+max+' outfits'));
     style.append(group,action,node('span','wn-go','›'));
     content.append(style,catalogue);
   }
@@ -255,11 +261,13 @@
     }
     jacket.addEventListener('change',syncTrousers);
     syncTrousers();
-    const buttons = node('div','wn-line');
-    buttons.append(button('reset','Clear sweater locks', () => {
+    const reset = button('reset','Clear filters', () => {
       clearLocks();
       return looks(selected);
-    }),button('apply','Apply', () => {
+    },'wn-text');
+    const generate = button('apply',locks.length ? 'Clear conflicts & generate' : 'Generate Outfits', () => {
+      // Only discard the explicitly acknowledged conflicts. Keep compatible Home selections.
+      locks = [];
       for (const n of fields.querySelectorAll('select')) {
         const k = n.id.slice(7), value = n.value;
         if (k === 'blazerId') {
@@ -280,12 +288,14 @@
           else query[k] = value === 'none' ? null : value;
         }
       }
-      return looks(selected);
-    },'fx-primary'));
+      return looks(selected, null, true);
+    },'fx-primary');
+    // Keep the action in reach even when the filter panel is collapsed or scrolled.
+    if (!savedOnly) generationBar.append(generate);
     const note = standAlone ? 'This knit is styled on its own.' :
       'A full suit includes its matching trousers. Drivers are for weekends without a jacket.';
     form.append(node('summary','',places[query.occasion]+' · '+labels[query.style]+'  /  Layers & filters'), fields,
-      node('p','wn-note',note+' No tie or watch. Home preferences stay unchanged.'),buttons);
+      node('p','wn-note',note+' No tie or watch. Home preferences stay unchanged.'),reset);
     return form;
   }
   function dna(item) {
@@ -353,7 +363,7 @@
   }
 
   let baseToken, token, storageRaw;
-  async function looks(id, favorite) {
+  async function looks(id, favorite, explicit = false) {
     page('looks',favorite ? 'Saved look' : id || (recentOnly ? 'Latest five' : 'All sweaters'));
     selected = id;
     savedOnly = !!favorite;
@@ -365,13 +375,21 @@
     dnaBox.id = 'winter-dna';
     if (id) dnaBox.append(dna(match.get(id)));
     content.append(filters,dnaBox);
-    if (!favorite && !['any','open_collar_allowed','suit_required'].includes(query.requiredFormality)) {
-      announce('Home requires a tie. Sweaters are styled without ties.', true);
+    const needsSuit = query.requiredFormality === 'suit_required' && id && !match.get(id).canLayerBlazer;
+    if (!favorite && (needsSuit || !['any','open_collar_allowed','suit_required'].includes(query.requiredFormality))) {
+      filters.hidden = true;
+      announce(needsSuit ? 'Home requires a suit. This sweater is worn without a jacket.' :
+        'Home requires a tie. Sweaters are styled without ties.', true);
+      generationBar.replaceChildren(button('formality','Change Home formality', () => {
+        dialog.close();
+        app.showPage('home');
+        $('work-button').click();
+      },'fx-primary'));
       return;
     }
     if (!favorite && locks.length) {
       filters.open = true;
-      announce('Home specifies '+locks.join(' and ')+'. Clear sweater locks here to style these knits separately.',true);
+      announce('Home specifies '+locks.join(' and ')+'. Clear conflicts to skip these selections for sweaters only. Home stays unchanged.',true);
       return;
     }
     announce('Checking wardrobe and rotation…');
@@ -446,7 +464,7 @@
     content.insertBefore(result,dnaBox);
     content.insertBefore(actions,dnaBox);
     content.insertBefore(confirmBox,dnaBox);
-    await show(0);
+    await show(0, explicit);
   }
 
   function check() {
@@ -454,7 +472,7 @@
     app.store.assertCurrent(baseToken);
     if (read().raw !== storageRaw) throw Error('Sweater records changed. Reopen this selection.');
   }
-  async function show(position) {
+  async function show(position, generated = false) {
     clear();
     const request = epoch;
     index = (position + choices.length) % choices.length;
@@ -474,7 +492,8 @@
       previous.disabled = next.disabled = choices.length === 1;
       actionButtons();
       result.hidden = actions.hidden = false;
-      announce();
+      announce(generated ? 'Generated '+choices.length+(choices.length === 1 ? ' outfit' : ' outfits')+
+        (selected ? ' for '+selected : '')+'.' : '');
     });
   }
   function actionButtons() {
@@ -562,7 +581,7 @@
     b.append(t,node('span','','›'));
     return b;
   }
-  const home = entry('home','Sweaters',match.items.length+' knits · Blazers, suits & separates', () => start());
+  const home = entry('home','Sweaters','Generate outfits with '+match.items.length+' knits', () => start());
   const dots = node('div','wn-colors');
   for (const c of ['#253447','#f0e4cc','#bc8151','#15161a','#a5a6a8','#505258']) {
     const sample = node('i');
@@ -590,7 +609,7 @@
   register();
   new MutationObserver(register).observe(groups,{childList:true});
   function linkedWardrobe() {
-    if (['#sweaters','#sweaters-new'].includes(location.hash)) start(false,location.hash === '#sweaters-new');
+    if (sweaterLink()) start(false,location.hash === '#sweaters-new');
   }
   root.addEventListener('hashchange',linkedWardrobe);
   linkedWardrobe();

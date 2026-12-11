@@ -26,6 +26,10 @@
 #winter-dialog section {
   flex:1; overflow-y:auto; overscroll-behavior:contain; padding:10px 4.5% max(env(safe-area-inset-bottom),20px);
 }
+.wn-generation:empty {display:none}
+.wn-generation {flex:none; padding:10px 4.5% max(10px,env(safe-area-inset-bottom)); background:var(--panel); border-top:1px solid var(--strong)}
+.wn-generation .fx-primary {width:100%; min-height:46px; font-size:15px}
+#winter-dialog section:has(+ .wn-generation:not(:empty)) {padding-bottom:10px}
 .wn-status {flex:none; margin:0; background:var(--raised); padding:10px 5%; font-size:13px; overflow-wrap:anywhere}
 .wn-status[data-error="true"] {color:var(--danger)}
 .wn-line {display:flex; align-items:center; justify-content:space-between; gap:8px}
@@ -42,6 +46,8 @@
 .wn-caption {display:grid; padding:8px 9px; gap:3px; line-height:1.25}
 .wn-caption strong {font:16px Georgia,serif}
 .wn-caption span {font-size:11px; color:var(--secondary)}
+.wn-generate-label {display:flex; align-items:center; justify-content:space-between; width:100%; padding:7px 9px; margin-top:auto; border-top:1px solid var(--line); background:var(--raised); color:var(--gold-light); font-size:12px; font-weight:600}
+.wn-generate-label::after {content:'›'; font-size:17px; line-height:1}
 #winter-dialog .wn-full {
   width:100%; display:flex; align-items:center; gap:12px; padding:8px 15px 8px 4px;
   background:linear-gradient(140deg,#22334a,#101e31); color:var(--gold-light);

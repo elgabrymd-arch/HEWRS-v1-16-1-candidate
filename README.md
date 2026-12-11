@@ -8,7 +8,9 @@
 
 ## Winter sweaters
 
-[Open Sweaters](https://elgabrymd-arch.github.io/HEWRS-v1-16-1-candidate/#sweaters) from Home or Wardrobe. **Style all 11** gives each eligible sweater a turn before repeating one. Tap a sweater to lock it. [Latest five](https://elgabrymd-arch.github.io/HEWRS-v1-16-1-candidate/#sweaters-new) limits the selection to SW007–SW011. Open **Layers & filters** to choose a category or an exact garment. The suit control includes its matching trousers. **No jacket** and **No visible shirt** show the knit alone. Tap the avatar to enlarge it or swipe through the options in either direction.
+[Open Sweaters](https://elgabrymd-arch.github.io/HEWRS-v1-16-1-candidate/#sweaters) from Home or Wardrobe. Tap **Generate Outfits** on a sweater to see looks with that knit. Open **Layers & filters** to choose the occasion, style, jacket, shirt, trousers or footwear. Tap the gold **Generate Outfits** button at the bottom to apply your choices. The button stays visible while you scroll. A suit includes its matching trousers. Choose **No jacket** and **No visible shirt** to wear the sweater alone. Swipe to browse or tap the avatar to enlarge it.
+
+The **Generate Outfits** button above the grid uses the whole collection. **All 11** gives each eligible sweater a turn before repeating one. [Latest five](https://elgabrymd-arch.github.io/HEWRS-v1-16-1-candidate/#sweaters-new) limits the selection to SW007–SW011. If the setting requires a tie, or requires a suit with a standalone sweater, **Change Home formality** opens the setting for review.
 
 **Matching.** SW001–SW006 and SW009–SW011 have individual suit and blazer palettes. Across the collection, 18 suits, 12 non-linen blazers, 16 separately registered trousers with color profiles and all 51 connected shoe pairs participate. The winter matcher checks blazer/trouser compatibility against the existing foundation minimum, including B15 and PW003. Suit choices use the registered V3 pair and current S06, S13 and S14 corrections. The V3 build derives the winter cuff helper from the approved fitter. The original fitted runtime and clothing scores stay unchanged.
 
