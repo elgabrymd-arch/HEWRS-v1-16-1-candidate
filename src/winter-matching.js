@@ -20,7 +20,7 @@
     return {
       id, brand, color, neckline, material, category: 'sweater',
       name: [brand, color + ' ' + neckline.toLowerCase()].filter(Boolean).join(' · '),
-      revision: id === 'SW002' ? 2 : 1, layerSha256: hash,
+      revision: ['SW002','SW009','SW010'].includes(id) ? 2 : 1, layerSha256: hash,
       fitApproved: ['SW001','SW002','SW003','SW004','SW006'].includes(id),
       canLayerShirt: ['SW001','SW002','SW005','SW009','SW010','SW011'].includes(id),
       canLayerBlazer: !['SW007','SW008'].includes(id),
@@ -54,16 +54,17 @@
         brandNote:'Label appears to read Loro Piana • Made in Italy',
         styling:'Skip the blazer over the bulky cables. Pair charcoal trousers with brown suede loafers.'
       }),
-    knit('SW009', null, 'Light cream', 'Crewneck',
-      'Smooth knit with a small check detail near the left hem', '6a585c73714e8e60f239e167187220774bed7b13083c96cc14f90490983aca4f', null, {
-        pattern:'Solid with a check accent',
-        brandNote:'Unconfirmed · blurred label',
-        styling:'Pair medium gray trousers with a midnight navy jacket. Remove the jacket to show the hem detail.'
+    knit('SW009', 'Burberry', 'Warm ivory / light cream', 'Crewneck',
+      'Smooth knit with a small square patch just above the wearer’s left hem', '6a585c73714e8e60f239e167187220774bed7b13083c96cc14f90490983aca4f', null, {
+        pattern:'Solid ivory with a tan, black, white and red Burberry check patch',
+        brandNote:'Burberry · confirmed by owner',
+        styling:'Pair medium gray trousers with the solid chestnut blazer. Leave the sweater untucked to show the check patch.'
       }),
-    knit('SW010', null, 'Warm light beige', 'Ribbed crewneck',
-      'Plain knit with a prominent ribbed neckband', 'f93efedec47e8a571bf0894de68846e885e03f523d8b96bdef95814527680a93', null, {
-        brandNote:'Unconfirmed · blurred label',
-        styling:'A plum jacket adds color to the plain knit. Keep the trousers and loafers black.'
+    knit('SW010', 'Louis Vuitton', 'Warm ivory / light oatmeal', 'Ribbed crewneck',
+      'Small raised knit dots form the motifs. Dropped shoulders, ribbed neckband, cuffs and hem', 'c2f2cd79681d6e45ba27d7986280e17f214a467aef084feca5a331611fad7877', null, {
+        pattern:'All-over raised tonal LV monogram, flowers and diamonds across the body and sleeves',
+        brandNote:'Louis Vuitton Paris · neck label',
+        styling:'Pair it with navy trousers and brown suede loafers. Skip the jacket to show the full monogram or layer with the solid chestnut blazer.'
       }),
     knit('SW011', 'Lucky Brand', 'Light heather gray / oatmeal', 'Shallow V-neck',
       'Fine heathered knit with ribbed raglan seams', '37b88e9c5f4eedd44166e8705314d4246c95e6457bf70e040664acf8391ded13', null, {
@@ -91,10 +92,10 @@
       footwear:['shoe-14','shoe-44','shoe-13','shoe-41','shoe-15','shoe-37']},
     SW008: {pants:['P02','P06','P01','P05','P07'], jackets:[],
       footwear:['shoe-15','shoe-37','shoe-8','shoe-41','shoe-11','shoe-28']},
-    SW009: {pants:['P01','P02','P06','P05'], jackets:['B04','B02','B12','B14','B09','B11','B03'],
+    SW009: {pants:['P01','P02','P06','P05'], jackets:['B12','B14','B11','B09','B03','B04','B02'],
       footwear:['shoe-11','shoe-44','shoe-8','shoe-41','shoe-14','shoe-36']},
-    SW010: {pants:['P05','P06','P02','P01','P04'], jackets:['B13','B09','B04','B02','B12','B07','B11','B03','B14'],
-      footwear:['shoe-13','shoe-41','shoe-11','shoe-37','shoe-8','shoe-44']},
+    SW010: {pants:['P06','P02','P05','P01','P04'], jackets:['B12','B14','B11','B07','B09','B03','B04','B02','B13'],
+      footwear:['shoe-15','shoe-44','shoe-11','shoe-37','shoe-13','shoe-41','shoe-8']},
     SW011: {pants:['P06','P02','P05','P08','P07'], jackets:['B11','B09','B03','B02','B12','B04','B13','B14'],
       footwear:['shoe-9','shoe-42','shoe-8','shoe-41','shoe-15','shoe-32']}
   };
@@ -190,12 +191,10 @@
         : 'The pale trousers contrast with the deep charcoal knit.',
       SW007: trousers + ' keep the focus on the ivory monogram and gold-tone zip.',
       SW008: trousers + ' balance the thick cables. Leaving off the jacket gives the knit room.',
-      SW009: jacket
-        ? trousers + ' frame the cream knit below the lapels.'
-        : trousers + ' set off the small check detail at the hem.',
-      SW010: jacket?.id === 'B13'
-        ? 'The solid beige crewneck softens the plum check.'
-        : trousers + ' bring out the warmth of the beige crewneck.',
+      SW009: trousers + ' set off the ivory knit and its small Burberry check patch.',
+      SW010: jacket
+        ? trousers + ' balance the raised LV monogram visible between the lapels.'
+        : trousers + ' set off the tonal LV monogram across the body and sleeves.',
       SW011: ['P07','P08'].includes(pant.profile)
         ? trousers + ' echo the pale yarn in the heathered knit.'
         : trousers + ' give the pale V-neck a darker base.'
@@ -234,7 +233,11 @@
         if (jacket && (!sw.canLayerBlazer || !palette.jackets.includes(blazerId))) continue;
         if (shirt && !sw.canLayerShirt) continue;
         if (!root.HEWRSWinterRenderer.supports(sw.id, blazerId, shirtId)) continue;
-        const jacketFirst = dinner || (!weekend && !modern);
+        const jacketFirst = sw.id !== 'SW010' && (dinner || (!weekend && !modern));
+        // Leave checked jackets out of automatic pairings with the patch
+        // and monogram. Respect earlier favorites and explicit jacket locks.
+        const quietPairing = sw.id === 'SW009' || sw.id === 'SW010';
+        if (quietPairing && any(q.blazerId) && ['B02','B04','B13'].includes(blazerId)) continue;
         const collarFirst = sw.canLayerShirt && style === 'CLASSIC' && occasion === 'work';
         const layerRank = Number(!!jacket !== jacketFirst) + Number(!!shirt !== collarFirst);
         for (const pant of bottoms) {
@@ -263,7 +266,9 @@
             const finish = palette.footwear?.indexOf(shoe.id) ?? 0;
             // At dinner prefer the clean line of a high neck and a deeper
             // foundation. On workdays, prioritize dressier sneakers.
-            const rank = [rotation.burden, layerRank, Number(sneaker !== sneakerFirst),
+            const shoePattern = quietPairing && /check|monogram|damier|oblique|GG |CD diamond/i.test(shoe.name);
+            const rank = [rotation.burden, Number(shoePattern),
+              layerRank, Number(sneaker !== sneakerFirst),
               Number(dinner && sw.canLayerShirt), Number(dinner && !['P02','P05','P06'].includes(pant.profile)),
               Number(!weekend && sneaker && !dressy.has(shoe.id)),
               Number(weekend !== pant.chino), palette.pants.indexOf(pant.profile),
@@ -308,16 +313,17 @@
     return out;
   }
 
-  function isValid(s) {
+  function resolveSelection(s) {
     if (!s || !s.sweaterId || !s.pantId || !s.shoeId || s.state !== 'NO_TIE' ||
-        (s.key != null && s.key !== key(s))) return false;
+        (s.key != null && s.key !== key(s))) return null;
     const [row] = generate({sweaterId:s.sweaterId, blazerId:s.blazerId ?? null,
       pantId:s.pantId, shirtId:s.shirtId ?? null, shoeId:s.shoeId, watchId:s.watchId,
       suitId:s.suitId, tieId:s.tieId, requiredFormality:s.requiredFormality, style:s.style,
       occasion:s.occasion, limit:1});
-    return !!row && row.key === key(s);
+    return row && row.key === key(s) ? row : null;
   }
+  const isValid = s => Boolean(resolveSelection(s));
 
   root.HEWRSWinterMatching = Object.freeze({revision:'hewrs.winter.v1', items, get,
-    get options() { return options(); }, key, generate, isValid});
+    get options() { return options(); }, key, generate, resolveSelection, isValid});
 })(globalThis);

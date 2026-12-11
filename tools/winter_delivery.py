@@ -7,7 +7,7 @@ import struct
 ROOT = Path(__file__).resolve().parents[1]
 STYLE = 'src/winter.css'
 SCRIPTS = ('src/winter-matching.js', 'src/winter-renderer.js', 'src/winter-app.js')
-# Standalone layer identities from both batches. SW002 is V2.
+# Standalone layer identities from both batches. SW002 and SW010 use revised layers.
 LAYERS = {
     'SW001': 'ffbc22076f76e9b8de6bdef77ad825a3d806b783cf25b7ff1df3ebb4e3987a77',
     'SW002': '52f3805bd274f554109528e51a9adaa592f5751e471182c3e8b73219dd16f63f',
@@ -18,7 +18,7 @@ LAYERS = {
     'SW007': '1e0bb045381dc364238905170862ed4c6e1c1dd48c8b2e2c3e4068fcc703426e',
     'SW008': '2189fd9f6dbaf39ea8f04151a9463e8682349202ca58504d290544bd38e5cda2',
     'SW009': '6a585c73714e8e60f239e167187220774bed7b13083c96cc14f90490983aca4f',
-    'SW010': 'f93efedec47e8a571bf0894de68846e885e03f523d8b96bdef95814527680a93',
+    'SW010': 'c2f2cd79681d6e45ba27d7986280e17f214a467aef084feca5a331611fad7877',
     'SW011': '37b88e9c5f4eedd44166e8705314d4246c95e6457bf70e040664acf8391ded13',
 }
 DETAILS = {
@@ -46,7 +46,7 @@ THUMBNAILS = {
     'SW007': 'e8f85d1dfd972fae5e1327363d2220900ed1ff023c0d681ec67b63005d236556',
     'SW008': '9de2fa17fbe59fe500b541fb45cbead85994f98932c5796c13d2263f088443eb',
     'SW009': '90ac6fd625db845fb434c4d508b6f4de9267d8b2bb15d47be88c32e7be117fc9',
-    'SW010': '99e2fe72a614539c36c46c06203e53600c48796bf570520484fa5c9cad225f6e',
+    'SW010': 'b976890e8f5423610dd728709a5de50ff57dfe708961b62fa240ea77ce0ed603',
     'SW011': '568239771057c1c4937cd33f5bcef42e5c0a0ccacff05a85a2027de12236c37e',
 }
 

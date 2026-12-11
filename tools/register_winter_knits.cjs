@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Register the five transparent image-generation results to the V3 canvas.
 // node tools/register_winter_knits.cjs <directory of SW007.png through SW011.png>
+// For one revised garment, pass --id=SW010. Only that input is required.
 // The full inputs stay external. Their identities are in provenance/winter/batch-02.json.
 'use strict';
 const sharp=require('sharp'),fs=require('fs'),path=require('path'),crypto=require('crypto');
@@ -20,8 +21,8 @@ const maps={
    [[42,236,246,878,888,1084],[32,202,225,883,917,1090],[80,195,221,899,926,1041]],1317],
  SW009:[637,127,.904,[[406,43],[482,130],[895,561],[1298,1085],[1389,1186]],
    [[139,326,339,922,939,1126],[132,289,319,941,977,1126],[178,281,311,945,982,1080]],1163],
- SW010:[564,139,.825,[[406,81],[486,186],[895,705],[1298,1225],[1389,1333]],
-   [[17,214,224,883,894,1104],[17,180,206,891,925,1100],[59,168,199,905,943,1056]],1315],
+ SW010:[564,136,.823,[[406,71],[486,181],[895,670],[1298,1247],[1389,1348]],
+   [[29,220,237,875,894,1097],[22,189,211,899,924,1102],[64,178,212,894,930,1047]],1317],
  SW011:[557,162,.828,[[405,82],[510,207],[895,666],[1298,1210],[1389,1322]],
    [[26,214,222,884,894,1099],[22,183,219,882,920,1098],[57,170,205,894,941,1063]],1284],
 };
@@ -134,6 +135,9 @@ async function fit(entry,ref){
  }
 }
 (async()=>{
+ const id=process.argv.slice(3).find(arg=>arg.startsWith('--id='))?.slice(5);
+ const selected=id===undefined?record.items:record.items.filter(e=>e.id===id);
+ if(!selected.length)throw Error('Unknown winter garment '+id);
  const ref=await sharp(path.join(base,'SW001.png')).ensureAlpha().raw().toBuffer();
- await Promise.all(record.items.map(e=>fit(e,ref)));
+ await Promise.all(selected.map(e=>fit(e,ref)));
 })().catch(e=>{console.error(e);process.exitCode=1;});

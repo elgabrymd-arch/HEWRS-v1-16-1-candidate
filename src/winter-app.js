@@ -31,7 +31,7 @@
   const labels = {AUTO:'Automatic', CLASSIC:'Classic', HYBRID:'Hybrid', MODERN:'Modern'};
   const places = root.HEWRSStyleOccasions.labels;
   const latest = new Set(['SW007','SW008','SW009','SW010','SW011']);
-  const collectionTitles = {SW003:'Camel turtleneck', SW009:'Check-detail crew', SW010:'Ribbed crewneck'};
+  const collectionDetails = {SW003:'folded neck', SW009:'check patch', SW010:'raised monogram'};
   let recentOnly = false;
   const summary = s => [s.sweaterId, s.blazerId, s.shirtId, s.pantId, s.shoeId].filter(Boolean).join(' · ');
   function thumb(id) {
@@ -171,10 +171,10 @@
       const pic = node('div','wn-photo');
       pic.append(picture(thumb(item.id)), node('small','',item.id));
       const caption = node('div','wn-caption');
-      const shortName = item.brand || collectionTitles[item.id] || item.neckline;
-      caption.append(node('strong','',shortName),
-        node('span','',item.brand ? item.color.split(' / ')[0]+' · '+item.neckline.toLowerCase() :
-          (item.id === 'SW003' ? 'Caramel · folded neck' : item.color.split(' / ')[0])));
+      const shortName = item.brand || (item.id === 'SW003' ? 'Camel turtleneck' : item.neckline);
+      const color = item.id === 'SW003' ? 'Caramel' : item.color.split(' / ')[0];
+      const detail = collectionDetails[item.id] || item.neckline.toLowerCase();
+      caption.append(node('strong','',shortName), node('span','',color+' · '+detail));
       b.append(pic,caption);
       catalogue.append(b);
     }
@@ -245,7 +245,7 @@
     const d = node('details','wn-info'), facts = node('dl');
     d.dataset.garmentDna = item.id;
     d.append(node('summary','',item.id+' · Sweater DNA'));
-    const color = item.color + (['SW009','SW010'].includes(item.id) ? ' (estimated under warm light)' : '');
+    const color = item.color + (['SW009','SW010'].includes(item.id) ? ' (photo estimate)' : '');
     const layers = !item.canLayerBlazer ? 'On its own, without a blazer or visible shirt' :
       item.canLayerShirt ? 'With or without a white shirt or blazer' : 'With or without a blazer. No visible shirt collar.';
     for (const [key,value] of [['Brand',item.dna.brandNote || item.brand || 'Unconfirmed'],['Color',color],['Neckline',item.neckline],
@@ -332,7 +332,9 @@
     baseToken = history.token;
     storageRaw = raw;
     if (favorite) {
-      if (match.isValid(favorite) && allow(favorite)) choices = [favorite];
+      // Resolve the same garment IDs against current DNA without rewriting saved looks.
+      const resolved = match.resolveSelection(favorite);
+      if (resolved && allow(resolved)) choices = [{...favorite, reason:resolved.reason}];
     } else {
       const environment = app.weather.request(query.localDate);
       choices = match.generate({...query, sweaterId:id, history:[...history.events,...d.wear],

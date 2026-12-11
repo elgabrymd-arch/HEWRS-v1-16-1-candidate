@@ -32,8 +32,8 @@
       '9de2fa17fbe59fe500b541fb45cbead85994f98932c5796c13d2263f088443eb'),
     SW009: sweater('SW009', '6a585c73714e8e60f239e167187220774bed7b13083c96cc14f90490983aca4f',
       '90ac6fd625db845fb434c4d508b6f4de9267d8b2bb15d47be88c32e7be117fc9'),
-    SW010: sweater('SW010', 'f93efedec47e8a571bf0894de68846e885e03f523d8b96bdef95814527680a93',
-      '99e2fe72a614539c36c46c06203e53600c48796bf570520484fa5c9cad225f6e'),
+    SW010: sweater('SW010', 'c2f2cd79681d6e45ba27d7986280e17f214a467aef084feca5a331611fad7877',
+      'b976890e8f5423610dd728709a5de50ff57dfe708961b62fa240ea77ce0ed603'),
     SW011: sweater('SW011', '37b88e9c5f4eedd44166e8705314d4246c95e6457bf70e040664acf8391ded13',
       '568239771057c1c4937cd33f5bcef42e5c0a0ccacff05a85a2027de12236c37e'),
   });
@@ -130,9 +130,39 @@
     c.width = W; c.height = H;
     return c.getContext('2d', {willReadFrequently:true});
   }
-  function pose(ctx) {
+  function pose(ctx, wideKnit = false) {
     const pixels = ctx.getImageData(0,0,W,H);
-    root.HEWRSAvatarV3ArmPose.apply(pixels);
+    const model = root.HEWRSAvatarV3ArmPose;
+    model.apply(pixels);
+    // V3 stops at columns 80 and 915. The wide sleeves extend past these
+    // limits. Continue the same elbow motion using the still unposed canvas
+    // as the source. Only the exposed outer edges of the knit are affected.
+    if (wideKnit) {
+      const start = 600, height = 1392 - start, edge = 80;
+      const width = edge + Math.abs(model.spec.left_elbow_shift);
+      const left = ctx.getImageData(0,start,width,height).data;
+      const right = ctx.getImageData(W-width,start,width,height).data;
+      const out = pixels.data, points = model.controls;
+      let i = 1;
+      for (let y = start; y < start + height; y++) {
+        while (y > points[i][0]) i++;
+        const [a,u] = points[i-1], [b,v] = points[i];
+        const t = (y-a)/(b-a), shift = u+(v-u)*t*t*(3-2*t);
+        for (const side of [-1,1]) {
+          const src = side < 0 ? left : right;
+          for (let x = 0; x < edge; x++) {
+            const sx = x + (side < 0 ? -shift : width-edge+shift);
+            const j = 4*(y*W + x + (side < 0 ? 0 : W-edge));
+            if (sx < 0 || sx >= width) continue;
+            const p = 4*((y-start)*width+Math.floor(sx));
+            const f = sx-Math.floor(sx), q = Math.min(p+4,4*(y-start+1)*width-4);
+            const l = (1-f)*src[p+3], r = f*src[q+3], alpha = l+r;
+            out[j+3] = alpha;
+            for (let k=0;k<3;k++) out[j+k] = alpha ? (l*src[p+k]+r*src[q+k])/alpha : 0;
+          }
+        }
+      }
+    }
     ctx.putImageData(pixels,0,0);
   }
   function backNeck(ctx, knit, s) {
@@ -288,7 +318,7 @@
           ctx.drawImage(pants,0,0);
           knitLayer(ctx, knit, shirtImage, s);
           if (jacket) drawJacket(ctx, jacket, p.mask, s.blazerId);
-          pose(ctx);
+          pose(ctx, !jacket && ['SW009','SW010'].includes(s.sweaterId));
           if (patch) {
             ctx.drawImage(patch,0,0,240,246,20,1180,240,246);
             ctx.drawImage(patch,240,0,240,246,736,1180,240,246);

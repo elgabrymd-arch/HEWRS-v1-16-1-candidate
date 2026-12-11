@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from winter_delivery import LAYERS, THUMBNAILS
 
 ROSTER = [f'SW{n:03d}' for n in range(1, 12)]
+CORRECTED_BRANDS = {'SW009': 'Burberry', 'SW010': 'Louis Vuitton'}
 SHIRT_COMPATIBLE = ['SW001', 'SW002', 'SW005', 'SW009', 'SW010', 'SW011']
 STANDALONE = ['SW007', 'SW008']
 JACKETS = [f'B{n:02d}' for n in range(1, 16) if n not in (1, 6, 10)]
@@ -56,9 +57,21 @@ REGISTRATION = """async ([expected,thumbnails,shirts,standalone,jackets]) => {
       !/folded high neck/i.test(get('SW006').neckline)) throw Error('Incorrect DNA or fit record');
   if (get('SW007').brand!=='Louis Vuitton' || get('SW011').brand!=='Lucky Brand' ||
       !/LV|monogram/i.test(get('SW007').dna.pattern) || !/cable/i.test(get('SW008').dna.surface) ||
-      !/check/i.test(get('SW009').dna.pattern) || !/crew/i.test(get('SW009').neckline) ||
-      !/crew/i.test(get('SW010').neckline) || !/raglan/i.test(get('SW011').dna.surface) ||
+      !/raglan/i.test(get('SW011').dna.surface) ||
       !/V/.test(get('SW011').neckline)) throw Error('New sweater identity or knit mismatch');
+  const burberry = get('SW009'), lv = get('SW010');
+  if (burberry.brand!=='Burberry' || burberry.revision!==2 || !/check/i.test(burberry.dna.pattern) ||
+      !/crew/i.test(burberry.neckline) || !/ivory|cream/i.test(burberry.color))
+    throw Error('SW009 check-detail crewneck');
+  if (lv.brand!=='Louis Vuitton' || lv.revision!==2 || !/ribbed crew/i.test(lv.neckline) ||
+      !/ivory|oatmeal/i.test(lv.color) || !/tonal/i.test(lv.dna.pattern) ||
+      !/monogram/i.test(lv.dna.pattern) ||
+      ![/raised/i,/sleeves/i].every(re=>re.test(lv.dna.pattern+' '+lv.dna.surface)))
+    throw Error('SW010 raised monogram crewneck');
+  for (const s of [burberry,lv])
+    if (s.dna.color!==s.color || s.dna.neckline!==s.neckline ||
+        s.dna.calibratedColor || s.dna.compositionPercent!=null)
+      throw Error('Photo-based DNA mismatch '+s.id);
   for (const sw of items.filter(s=>s.id>='SW007')) {
     if (sw.fitApproved || sw.material || sw.dna.material) throw Error('Unconfirmed fit or fiber '+sw.id);
     if (!sw.dna.brandNote || !sw.dna.styling) throw Error('Missing identification or styling '+sw.id);
@@ -95,6 +108,10 @@ MATCHING = """([shirts,standalone]) => {
     const first = generate({occasion,style}).slice(0,items.length);
     if (new Set(first.map(s=>s.sweaterId)).size!==items.length)
       throw Error('Incomplete first rotation '+occasion+' '+style);
+    for (const sweaterId of ['SW009','SW010']) {
+      if (generate({sweaterId,occasion,style}).some(r=>['B02','B04','B13'].includes(r.blazerId)))
+        throw Error('Competing automatic check pattern '+sweaterId);
+    }
   }
   for (const sweaterId of shirts)
     if (!generate({sweaterId,shirtId:'DS001'}).length) throw Error('Missing white shirt '+sweaterId);
@@ -125,6 +142,10 @@ MATCHING = """([shirts,standalone]) => {
     }
   }
   const b11 = generate({blazerId:'B11'}), ivory = generate({pantId:'PW003'});
+  const [lv] = generate({sweaterId:'SW010',occasion:'work',style:'AUTO'});
+  if (!lv || lv.blazerId || lv.shirtId || lv.pantId!=='PB002' || lv.state!=='NO_TIE' ||
+      lv.tieId || !/monogram|raised|texture/i.test(lv.reason))
+    throw Error('SW010 should lead with the monogram visible over navy trousers');
   if (!b11.length || b11.some(s=>s.blazerId!=='B11'||!allowedB11.includes(s.shoeId))) throw Error('B11');
   if (!ivory.length || ivory.some(s=>s.pantId!=='PW003')) throw Error('PW003 lock');
   const pair = {sweaterId:'SW001',blazerId:'B15',pantId:'PG002',shoeId:'shoe-8',shirtId:null};
@@ -190,6 +211,21 @@ MATRIX = """async states=>{
        collars.delete(key);
      }
      if(!shirtId && !blazerId){
+       if (['SW009','SW010'].includes(sweaterId)) {
+         // At row 950 the maximum V3 elbow shift is exactly 24 pixels.
+         // Both motifs and the outer silhouette must cross the pose boundary.
+         const knit=new Image();
+         knit.src=HEWRSWinterRenderer.layers[sweaterId].url;
+         await knit.decode();
+         compare.clearRect(0,0,W,H);
+         compare.drawImage(knit,0,0);
+         const row=new Uint32Array(compare.getImageData(0,950,W,1).data.buffer);
+         for (let x=0;x<95;x++) {
+           for (const [from,to] of [[x+24,x],[W-25-x,W-1-x]]) {
+             if ((row[from]>>>24)===255) check(row[from]===out[at(to,950)],'Elbow seam '+sweaterId+' '+to);
+           }
+         }
+       }
        const hash=await crypto.subtle.digest('SHA-256',frame.getImageData(335,412,330,600).data);
        bare.add(Array.from(new Uint8Array(hash)).join('.'));
      }
@@ -233,6 +269,10 @@ def exercise(page, url, matrix):
         expect(cards).to_have_count(len(expected))
         ids = cards.evaluate_all('rows => rows.map(r=>r.dataset.sweaterId)')
         assert sorted(ids) == sorted(expected), ids
+        for sw, brand in CORRECTED_BRANDS.items():
+            caption = dialog.locator(f'button[data-sweater-id="{sw}"] .wn-caption')
+            expect(caption.locator('strong')).to_have_text(brand)
+            expect(caption).to_contain_text('check' if sw == 'SW009' else 'monogram')
         cards.evaluate_all("""async rows => Promise.all(rows.map(async row => {
           const sw = row.dataset.sweaterId, img = row.querySelector('img');
           await img.decode();
@@ -279,6 +319,22 @@ def exercise(page, url, matrix):
         faces.add(face)
         dialog.locator(f'[data-garment-dna="{sweater}"] summary').click()
         expect(dialog.locator('#winter-dna')).to_contain_text(sweater)
+        if sweater in CORRECTED_BRANDS:
+            facts = dialog.locator('#winter-dna dt').evaluate_all(
+                'rows => Object.fromEntries(rows.map(r=>[r.innerText,r.nextElementSibling.innerText]))')
+            brand = CORRECTED_BRANDS[sweater]
+            assert brand in facts['Brand'] and facts['Material'] == 'Unconfirmed', facts
+            expect(dialog.locator(f'.wn-item[data-item-id="{sweater}"]')).to_contain_text(brand)
+            if sweater == 'SW009':
+                assert 'check' in facts['Pattern'].lower() and 'confirmed by owner' in facts['Brand'].lower(), facts
+            else:
+                assert 'Louis Vuitton Paris' in facts['Brand'], facts
+                assert 'monogram' in facts['Pattern'].lower() and 'ribbed crew' in facts['Neckline'].lower(), facts
+                assert re.search(r'ivory|oatmeal', facts['Color'], re.I), facts
+                expect(canvas).to_have_attribute('data-state', 'NO_TIE')
+                expect(canvas).to_have_attribute('data-shirt-id', '')
+                expect(canvas).to_have_attribute('data-blazer-id', '')
+                expect(dialog.locator('.wn-item[data-item-id="PB002"]')).to_be_visible()
         if sweater in ROSTER[6:]:
             expect(dialog.locator('.wn-result .wn-note')).to_contain_text(sweater)
         dialog.locator('.wn-item').evaluate_all("""async rows => Promise.all(rows.map(async row => {
@@ -376,6 +432,31 @@ def exercise(page, url, matrix):
     open_favorite('SW011')
     new_look.wait_for(state='visible')
     assert (new_look.get_attribute('aria-label'), new_look.evaluate(FRAME)) == saved_new, 'SW011 favorite changed'
+
+    # These were the first Work/AUTO looks in the previous release. Retain
+    # every locked garment and refresh stale copy only in the displayed look.
+    page.locator('#winter-close').click()
+    prior = page.evaluate("""() => {
+      const id = 'hewrs:winter:v1:'+HEWRS_INPUT_SHA256, data = JSON.parse(localStorage.getItem(id));
+      const base = {state:'NO_TIE',shirtId:null,watchId:null,style:'AUTO',occasion:'work',controlledRepetition:false};
+      data.favorites.push(
+        {...base,sweaterId:'SW009',blazerId:'B04',pantId:'PG002',shoeId:'shoe-11',
+          key:'SW009|B04|PG002|NONE|NO_TIE|shoe-11',reason:'Medium gray trousers frame the cream knit below the lapels.'},
+        {...base,sweaterId:'SW010',blazerId:'B13',pantId:'PT001',shoeId:'shoe-13',
+          key:'SW010|B13|PT001|NONE|NO_TIE|shoe-13',reason:'The solid beige crewneck softens the plum check.'}
+      );
+      localStorage.setItem(id,JSON.stringify(data));
+      return localStorage.getItem(id);
+    }""")
+    for sweater, outfit in [('SW009', 'B04 · PG002 · shoe-11'), ('SW010', 'B13 · PT001 · shoe-13')]:
+        page.locator('#winter-home').click()
+        page.locator('#winter-saved').click()
+        open_favorite(sweater)
+        expect(dialog.locator('#winter-avatar')).to_have_attribute('aria-label', f'{sweater} · {outfit}')
+        expect(page.locator('#winter-favorite')).to_have_text('Unsave')
+        expect(dialog.locator('.wn-reason')).to_contain_text('monogram' if sweater == 'SW010' else 'check')
+        page.locator('#winter-close').click()
+    assert page.evaluate("localStorage.getItem('hewrs:winter:v1:'+HEWRS_INPUT_SHA256)") == prior
 
 
 def run(browser, url, matrix):
