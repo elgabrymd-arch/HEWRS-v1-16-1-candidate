@@ -24,6 +24,7 @@
       fitApproved: ['SW001','SW002','SW003','SW004','SW006'].includes(id),
       canLayerShirt: ['SW001','SW002','SW005','SW009','SW010','SW011'].includes(id),
       canLayerBlazer: !['SW007','SW008'].includes(id),
+      canLayerSuit: !['SW007','SW008'].includes(id),
       dna: {color, neckline, pattern, surface, sleeves: 'Long', material,
         brandNote: details.brandNote || null, styling: details.styling || null,
         compositionPercent: null, calibratedColor: false}
@@ -74,7 +75,12 @@
       })
   ]);
   const get = id => items.find(x => x.id === id);
-  const key = s => [s.sweaterId, s.blazerId || 'NONE', s.pantId, s.shirtId || 'NONE', s.state, s.shoeId].join('|');
+  // Keep every historical separates key byte-identical. A suit is one physical
+  // anchor and its trousers cannot be replaced by a separate pair.
+  const key = s => [s.sweaterId, s.suitId || s.blazerId || 'NONE',
+    s.suitId ? 'SUIT_TROUSERS' : s.pantId, s.shirtId || 'NONE', s.state, s.shoeId].join('|');
+  const completeBase = s => s.suitId ? /^S\d{2}$/.test(s.suitId) && !s.blazerId && !s.pantId :
+    !!s.pantId && (!s.blazerId || /^B\d{2}$/.test(s.blazerId));
 
   // Ordered palettes. P codes are current colour profiles. Exact physical IDs
   // remain distinct even when two items share pixels. Linen stays out of this
@@ -99,6 +105,21 @@
     SW011: {pants:['P06','P02','P05','P08','P07'], jackets:['B11','B09','B03','B02','B12','B04','B13','B14'],
       footwear:['shoe-9','shoe-42','shoe-8','shoe-41','shoe-15','shoe-32']}
   };
+  // Styling order by the corrected V3 suit identities. Deep knits pair first
+  // with lighter cloth. High necks can balance stronger checks and stripes.
+  // Keep the zipped collars and raised motifs on quiet tailoring.
+  const suitOrder = freeze({
+    SW001: ['S10','S11','S03','S04','S07','S06','S02','S14','S05','S01','S08','S16'],
+    SW002: ['S13','S06','S01','S14','S04','S07','S02','S10','S11'],
+    SW003: ['S13','S17','S06','S14','S01','S04','S12','S09','S15','S05','S08','S02','S16','S18'],
+    SW004: ['S06','S11','S04','S14','S10','S13','S05','S03','S07','S08','S09','S16','S18','S12'],
+    SW005: ['S13','S01','S14','S03','S07','S02','S06','S04'],
+    SW006: ['S10','S07','S11','S03','S14','S02','S04','S01','S05','S09','S12','S16','S17','S15'],
+    SW007: [], SW008: [],
+    SW009: ['S13','S01','S06','S14','S04','S02','S07','S11','S10'],
+    SW010: ['S01','S14','S04','S13','S07','S06'],
+    SW011: ['S13','S01','S06','S14','S17','S04','S02','S07','S15','S08','S09','S18']
+  });
   const similar = {
     B02:['P06'], B04:['P06'], B07:['P01','P04'], B08:['P07','P08'],
     B09:['P02'], B14:['P05'], B15:['P07','P08']
@@ -112,6 +133,23 @@
   // Read the fully connected catalogue lazily, including the append-only
   // trouser and footwear overlays. No mapping for unresolved colour profiles.
   let choices;
+  // Read the registered blazer/pant matrix, including the B15 and PW003
+  // extensions. The existing foundation minimum is a gate, never a knit score.
+  function foundation(c, id, profiles) {
+    const matrix = root.HEWRS_INPUTS.logicData.blazerPant;
+    const top = c.engine.get(id), spec = c.engine.spec;
+    return Array.from(profiles).filter(profile => {
+      if (similar[id]?.includes(profile)) return false;
+      const row = matrix.find(x => x.blazer_id === id && x.pant_profile_id === profile) ||
+        root.HEWRSAdditionalBlazers.foundation(top,c.engine.get(profile),spec);
+      return Number.isFinite(row?.score) && row.score >= spec.new_choices.blazer_foundation_minimum;
+    });
+  }
+  function jacketOptions(id) {
+    const {blazers,suits} = options();
+    return id ? [...blazers.filter(b => palettes[id].jackets.includes(b.id)),
+      ...suits.filter(s => suitOrder[id].includes(s.id))] : [...blazers,...suits];
+  }
   function options() {
     if (choices) return choices;
     const c = root.HEWRSApp.connection, b = c.blazerConnection, r = root.HEWRSWinterRenderer;
@@ -120,21 +158,34 @@
       return {id, name:p.label, historyId:p.historyId, profile:c.trouserProfiles.record(id).profile_id,
         shade:p.record.shade, colorway:p.colorway, chino:/chino/i.test(p.record.shade)};
     });
+    const profiles = new Set(pants.map(p => p.profile));
+    const suits = c.suitSources.ids.filter(id => c.assemblies.supported(id) &&
+      items.some(sw => suitOrder[sw.id].includes(id) && r.supports(sw.id,null,null,id))
+    ).map(id => {
+      const historyId = c.aliases.get(id), item = c.catalogue.suits.find(x => x.id === historyId);
+      const photo = root.HEWRS_ISSUE22_PICKER_IMAGES?.items[id] || root.HEWRS_SUIT_PICKER_IMAGES.items[id];
+      const feature = c.engine.get(id);
+      if (!item || photo?.history_id !== historyId || !feature) throw Error('Unverified suit ' + id);
+      return {id, historyId, kind:'suit', name:[item.brand,photo.label].filter(Boolean).join(' · '),
+        photo:photo.src, family:feature.primary.family, quiet:feature.pattern.quiet,
+        _weatherText:feature.source_wording?.texture};
+    });
     const blazers = b.availableIds.filter(id => items.some(sw =>
       palettes[sw.id].jackets.includes(id) && r.supports(sw.id, id, null)
     )).map(id => {
       const blazer = b.knownBlazer(id);
-      return {id, name:blazer.label.replace(/; passed$/, ''), historyId:blazer.historyId};
+      return {id, name:blazer.label.replace(/; passed$/, ''), historyId:blazer.historyId,
+        kind:'blazer', profiles:foundation(c,id,profiles)};
     });
     const shirts = c.catalogue.shirts.filter(s => s.id === 'shirt-DS001' &&
       items.some(sw => sw.canLayerShirt && r.supports(sw.id, null, 'DS001'))
     ).map(s => ({id:'DS001', name:s.name, historyId:s.id}));
     const shoes = c.catalogue.shoes.filter(s => !s.disabled && Object.hasOwn(c.shoeLayers, s.id) &&
-      ['Loafers','Sneakers'].includes(s.subcategory)).map(s => ({
+      ['Dress Shoes','Loafers','Sneakers','Drivers'].includes(s.subcategory)).map(s => ({
         id:s.id, name:s.name, color:s.color, subcategory:s.subcategory,
         family:root.HEWRSLegacyAccessories.shoeFamily(s)
       }));
-    choices = freeze({pants, blazers, shirts, shoes});
+    choices = freeze({pants, blazers, suits, shirts, shoes});
     return choices;
   }
 
@@ -150,7 +201,7 @@
       if (h.controlledRepetition === true && h.localDate.startsWith(month)) incidents++;
       const days = (day - Date.parse(h.localDate)) / 86400000;
       const s = h.selection || h.canonical_selection;
-      const ids = s ? [s.sweaterId, s.blazerId, s.pantId, s.shirtId, s.shoeId] :
+      const ids = s ? [s.sweaterId, s.suitId, s.blazerId, s.pantId, s.shirtId, s.shoeId] :
         Object.values(h.items || {}).map(item => typeof item === 'string' ? item : item?.id);
       for (const id of ids) if (id && (!last.has(id) || last.get(id) > days)) last.set(id, days);
     }
@@ -159,7 +210,7 @@
       let burden = 0, recent = 0;
       for (const [role,item] of [['topwear',sw],['topwear',blazer],['pants',pant],['shirt',shirt],['shoes',shoe]]) {
         if (!item) continue;
-        const days = last.get(item.id) ?? last.get(item.historyId);
+        const days = Math.min(last.get(item.id) ?? Infinity, last.get(item.historyId) ?? Infinity);
         if (days <= 6) recent++;
         const band = policy.recencyBands.find(x => days <= x.maxDays);
         if (band) burden += band.weight * policy.categorySensitivity[role];
@@ -175,6 +226,26 @@
   const styles = ['AUTO','CLASSIC','HYBRID','MODERN'];
 
   function explain(sw, pant, shirt, shoe, jacket) {
+    const finish = {
+      'Dress Shoes': 'Dress shoes echo the tailoring.',
+      Loafers: 'Loafers give the knit a polished finish.',
+      Drivers: 'Drivers keep the weekend look relaxed.',
+      Sneakers: jacket ? 'Sneakers soften the tailoring.' : 'Sneakers keep it casual.'
+    }[shoe.subcategory];
+    if (jacket?.kind === 'suit') {
+      const contrast = {
+        SW001:'The navy crewneck gives the lapels a dark, plain backdrop.',
+        SW002:'The ivory zip collar stands out against the quiet weave.',
+        SW003:'The warm camel collar draws the eye up to the face.',
+        SW004:'The black high neck creates a clean line between the lapels.',
+        SW005:'The quiet suit lets the heathered knit and zipper stand out.',
+        SW006:'The folded charcoal collar adds depth at the neckline.',
+        SW009:'The ivory crewneck keeps the front of the suit simple.',
+        SW010:'Subtle tailoring keeps the tonal monogram visible between the lapels.',
+        SW011:'The shallow V follows the line of the lapels.'
+      };
+      return contrast[sw.id] + (shirt ? ' The white collar frames the knit. ' : ' ') + finish;
+    }
     const trousers = trouserNames[pant.profile] + ' trousers';
     const foundation = {
       SW001: 'Lighter trousers give the navy crewneck a clear contrast.',
@@ -182,7 +253,7 @@
       SW003: ['P08','P01'].includes(pant.profile)
         ? 'Light neutrals keep the focus on the camel collar.'
         : 'The dark trousers balance the warmth of the camel knit.',
-      SW004: 'The lighter trouser shade defines the hem of the black knit.',
+      SW004: 'The neutral trousers frame the black high neck.',
       SW005: ['P08','P07'].includes(pant.profile)
         ? 'Light trousers bring out the darker flecks in the gray knit.'
         : 'Dark trousers draw attention to the heather texture.',
@@ -199,122 +270,197 @@
         ? trousers + ' echo the pale yarn in the heathered knit.'
         : trousers + ' give the pale V-neck a darker base.'
     };
-    const finish = shoe.subcategory === 'Sneakers' ? 'Sneakers keep it casual.' : 'Loafers give it a tailored finish.';
     const layering = shirt ? 'The white collar frames the neckline.' :
       brownJackets.has(jacket?.id) ? 'The brown jacket adds warmth.' : finish;
     return foundation[sw.id] + ' ' + layering;
   }
 
+  // The knit itself is a deliberate no-tie choice. A crewneck is not a
+  // dress shirt, so do not ask the legacy shirt/tie scorer to classify it.
+  function layerOrder(sw, occasion, style) {
+    const neck = !sw.canLayerShirt;
+    if (!sw.canLayerBlazer || sw.id === 'SW010' || occasion === 'weekend')
+      return ['solo','blazer','suit'];
+    if (style === 'CLASSIC' || (neck && style !== 'HYBRID') ||
+        (occasion === 'dinner' && !['SW002','SW005'].includes(sw.id)))
+      return ['suit','blazer','solo'];
+    if (style === 'MODERN' && occasion === 'work') return ['blazer','solo','suit'];
+    return ['blazer','suit','solo'];
+  }
+
+  // Low-profile pairs for a full suit. This is a knit styling choice, separate
+  // from B11's explicit owner list. Other sneakers remain available on separates.
+  const suitSneakers = new Set(['shoe-32','shoe-34','shoe-36','shoe-37','shoe-41','shoe-42','shoe-43','shoe-44','shoe-50']);
+  const motif = /check|monogram|damier|oblique|GG |CD diamond/i;
+  function footwearOrder(style, occasion, kind, sw) {
+    const sneaker = 'Sneakers', dress = 'Dress Shoes', loafer = 'Loafers';
+    if (style === 'CLASSIC') {
+      const polished = kind === 'suit' || (occasion === 'dinner' && kind === 'blazer' && !sw.canLayerShirt);
+      return polished ? [dress,loafer] : [loafer,dress];
+    }
+    if (style === 'MODERN') return [sneaker,loafer,'Drivers',dress];
+    if (kind === 'solo' && occasion === 'weekend') {
+      if (style === 'HYBRID') return [loafer,'Drivers',sneaker];
+      if (['SW002','SW005','SW011'].includes(sw.id)) return [sneaker,loafer,'Drivers'];
+      if (['SW003','SW007','SW008','SW010'].includes(sw.id)) return [loafer,'Drivers',sneaker];
+      return ['Drivers',sneaker,loafer];
+    }
+    if (style === 'HYBRID') {
+      return kind === 'blazer' && occasion !== 'dinner' ?
+        [sneaker,loafer,dress] : [loafer,sneaker,dress];
+    }
+    if (kind === 'suit') return [dress,loafer,sneaker];
+    if (occasion === 'weekend' || (occasion === 'work' && ['SW001','SW005','SW011'].includes(sw.id)))
+      return [sneaker,loafer,dress];
+    return [loafer,dress,sneaker];
+  }
+  function compare(a,b) {
+    for (let i=0; i<a.rank.length; i++) if (a.rank[i] !== b.rank[i]) return a.rank[i]-b.rank[i];
+    return 0;
+  }
   function generate(q = {}) {
     const occasion = String(q.occasion || 'work').toLowerCase();
     const style = String(q.style || 'AUTO').toUpperCase();
     const requiredFormality = q.requiredFormality ?? q.formality ?? 'any';
+    if (q.shirtFamily && (q.shirtFamily !== 'white' || q.shirtId !== 'DS001')) return [];
     if (!occasions.includes(occasion) || !styles.includes(style) ||
-        !['any','open_collar_allowed'].includes(requiredFormality) ||
-        q.suitId || q.tieId || q.watchId || (q.state && q.state !== 'NO_TIE')) return [];
+        !['any','open_collar_allowed','suit_required'].includes(requiredFormality) ||
+        q.tieId || q.watchId || (q.state && q.state !== 'NO_TIE')) return [];
     const policy = root.HEWRSOptionSetPolicy;
     const limit = Math.min(q.limit ?? policy.target, policy.target);
     if (!Number.isInteger(limit) || limit <= 0) return [];
     if (q.history?.length && !root.HEWRSLocalState.date(q.localDate)) return [];
     const o = options(), rankRotation = rotation(q), context = {occasion,requiredFormality};
     const now = select(items, q.sweaterId ?? undefined);
-    const jackets = select([null,...o.blazers], q.blazerId);
+    const lock = id => id != null && !any(id);
+    const suitLock = lock(q.suitId), blazerLock = lock(q.blazerId);
     const shirts = select([null,...o.shirts], q.shirtId);
     const bottoms = select(o.pants, q.pantId ?? undefined);
-    const footwear = select(o.shoes, q.shoeId ?? undefined);
-    const anchors = new Set([q.sweaterId,q.blazerId,q.shirtId,q.pantId,q.shoeId]);
-    const weekend = occasion === 'weekend', dinner = occasion === 'dinner', modern = style === 'MODERN';
+    const footwear = select(o.shoes, q.shoeId ?? undefined).filter(x => any(q.shoeType) || x.subcategory === q.shoeType);
+    const anchors = new Set([q.sweaterId,q.suitId,q.blazerId,q.pantId,q.shoeId]);
+    if (!q.shirtFamily) anchors.add(q.shirtId);
+    const weekend = occasion === 'weekend', dinner = occasion === 'dinner';
     const dressy = new Set(root.HEWRSOutfitFeedback.ownerBatch().B11.allowed_shoe_ids);
-    const candidates = [];
+    const candidates = [], weather = new Map();
+    const jackets = [null,...o.blazers,...o.suits].filter(j => {
+      const kind = j?.kind || 'solo';
+      if (!any(q.jacketType) && q.jacketType !== kind) return false;
+      if (requiredFormality === 'suit_required' && kind !== 'suit') return false;
+      if (suitLock && j?.id !== q.suitId || blazerLock && j?.id !== q.blazerId) return false;
+      if (!suitLock && q.blazerId === null && j) return false;
+      return kind !== 'suit' || !lock(q.pantId);
+    });
+    if (!jackets.length || !footwear.length || !shirts.length) return [];
     for (const sw of now) {
-      const palette = palettes[sw.id];
+      const palette = palettes[sw.id], layers = layerOrder(sw,occasion,style);
+      const quietPairing = sw.id === 'SW009' || sw.id === 'SW010';
+      const collarFirst = sw.canLayerShirt && style === 'CLASSIC' && occasion === 'work';
       for (const jacket of jackets) for (const shirt of shirts) {
-        const blazerId = jacket?.id ?? null, shirtId = shirt?.id ?? null;
-        if (jacket && (!sw.canLayerBlazer || !palette.jackets.includes(blazerId))) continue;
+        const kind = jacket?.kind || 'solo', suit = kind === 'suit';
+        const blazerId = kind === 'blazer' ? jacket.id : null;
+        const suitId = suit ? jacket.id : null, shirtId = shirt?.id ?? null;
+        const order = suit ? suitOrder[sw.id] : palette.jackets;
+        if (jacket && !order.includes(jacket.id)) continue;
         if (shirt && !sw.canLayerShirt) continue;
-        if (!root.HEWRSWinterRenderer.supports(sw.id, blazerId, shirtId)) continue;
-        const jacketFirst = sw.id !== 'SW010' && (dinner || (!weekend && !modern));
-        // Leave checked jackets out of automatic pairings with the patch
-        // and monogram. Respect earlier favorites and explicit jacket locks.
-        const quietPairing = sw.id === 'SW009' || sw.id === 'SW010';
-        if (quietPairing && any(q.blazerId) && ['B02','B04','B13'].includes(blazerId)) continue;
-        const collarFirst = sw.canLayerShirt && style === 'CLASSIC' && occasion === 'work';
-        const layerRank = Number(!!jacket !== jacketFirst) + Number(!!shirt !== collarFirst);
-        for (const pant of bottoms) {
-          if (!palette.pants.includes(pant.profile) || similar[blazerId]?.includes(pant.profile)) continue;
-          const warm = brownJackets.has(blazerId) || pant.chino ||
+        if (!root.HEWRSWinterRenderer.supports(sw.id, blazerId, shirtId, suitId)) continue;
+        if (quietPairing && !blazerLock && ['B02','B04','B13'].includes(blazerId)) continue;
+        if (suit && quietPairing && !jacket.quiet) continue;
+        const footwearPreference = footwearOrder(style,occasion,kind,sw);
+        for (const pant of suit ? [null] : bottoms) {
+          const profile = pant?.profile;
+          if (!suit && (!palette.pants.includes(profile) || (jacket && !jacket.profiles.includes(profile)))) continue;
+          const warm = brownJackets.has(blazerId) || pant?.chino || jacket?.family === 'brown' ||
             ['SW002','SW003','SW007','SW008','SW009','SW010'].includes(sw.id);
-          const dark = pant.profile === 'P05' || sw.id === 'SW004' || blazerId === 'B14';
+          const dark = profile === 'P05' || sw.id === 'SW004' || blazerId === 'B14' || jacket?.family === 'black';
           for (const shoe of footwear) {
             const sneaker = shoe.subcategory === 'Sneakers';
-            if (style === 'CLASSIC' && sneaker) continue;
-            if (shoe.family === 'brown' && dark || shoe.family === 'navy' && pant.profile === 'P05') continue;
-            const s = {sweaterId:sw.id, blazerId, pantId:pant.id, shirtId, state:'NO_TIE',
-              shoeId:shoe.id, watchId:null, style, occasion};
+            const shoeRank = footwearPreference.indexOf(shoe.subcategory);
+            if (shoeRank < 0) continue;
+            if (shoe.subcategory === 'Dress Shoes' && (!jacket || pant?.chino)) continue;
+            if (shoe.subcategory === 'Drivers' && (!weekend || jacket)) continue;
+            if (suit && sneaker && !suitSneakers.has(shoe.id)) continue;
+            if (shoe.family === 'brown' && dark || shoe.family === 'navy' &&
+                (profile === 'P05' || jacket?.family === 'black')) continue;
+            const s = {sweaterId:sw.id, suitId, blazerId, pantId:pant?.id ?? null, shirtId,
+              state:'NO_TIE', shoeId:shoe.id, watchId:null, style, occasion};
             if (!root.HEWRSOutfitFeedback.ownerRuleCheck(s,{context}).allowed) continue;
-            if (q.environment && !root.HEWRSWeather.assess({topwear:jacket || sw, shirt, shoes:shoe},q.environment,context).eligible) continue;
+            if (q.environment) {
+              const k = [jacket?.id || sw.id,shirtId,shoe.id].join('|');
+              if (!weather.has(k)) weather.set(k,root.HEWRSWeather.assess(
+                {topwear:jacket || sw, shirt, shoes:shoe},q.environment,context).eligible);
+              if (!weather.get(k)) continue;
+            }
             const rotation = rankRotation(sw,jacket,pant,shirt,shoe);
             if (!rotation) continue;
             s.controlledRepetition = rotation.recent > 0;
             s.key = key(s);
             if (q.allow && q.allow(s) !== true) continue;
-            // Lexicographic styling priorities are local to this edit. No
-            // compatibility score or fitted preference is asserted or saved.
-            const sneakerFirst = modern || (style !== 'CLASSIC' && (weekend || (style === 'HYBRID' && !!jacket && !dinner)));
             const targetColor = sneaker ? (dark ? 'black' : sw.id === 'SW011' ? 'grey' : 'light')
               : (warm && !dark ? 'brown' : 'black');
             const finish = palette.footwear?.indexOf(shoe.id) ?? 0;
-            // At dinner prefer the clean line of a high neck and a deeper
-            // foundation. On workdays, prioritize dressier sneakers.
-            const shoePattern = quietPairing && /check|monogram|damier|oblique|GG |CD diamond/i.test(shoe.name);
-            const rank = [rotation.burden, Number(shoePattern),
-              layerRank, Number(sneaker !== sneakerFirst),
-              Number(dinner && sw.canLayerShirt), Number(dinner && !['P02','P05','P06'].includes(pant.profile)),
-              Number(!weekend && sneaker && !dressy.has(shoe.id)),
-              Number(weekend !== pant.chino), palette.pants.indexOf(pant.profile),
-              palette.jackets.indexOf(blazerId), Number(shoe.family !== targetColor),
+            const shoePattern = (quietPairing || sw.id === 'SW007' || suit && !jacket.quiet) && motif.test(shoe.name);
+            const rank = [rotation.burden, layers.indexOf(kind), Number(!!shirt !== collarFirst),
+              Number(shoePattern), shoeRank, Number(dinner && sw.canLayerShirt),
+              Number(dinner && !suit && !['P02','P05','P06'].includes(profile)),
+              Number(!weekend && sneaker && !suit && !dressy.has(shoe.id)),
+              Number(!!pant && weekend !== pant.chino), suit ? 0 : palette.pants.indexOf(profile),
+              jacket ? order.indexOf(jacket.id) : 0, Number(shoe.family !== targetColor),
               finish < 0 ? palette.footwear.length : finish];
-            candidates.push({s,rank,pant,shoe,jacket,shirt,sw});
+            candidates.push({s,rank,pant,shoe,jacket,shirt,sw,kind});
           }
         }
       }
     }
-    candidates.sort((a,b) => {
-      for (let i=0; i<a.rank.length; i++) if (a.rank[i] !== b.rank[i]) return a.rank[i]-b.rank[i];
-      return 0;
-    });
+    candidates.sort(compare);
 
-    // Give each eligible sweater a turn before repeating. Physical locks only
-    // exempt the corresponding garment. Shoe-only swaps are never new looks.
-    const used = new Map(), clothing = new Set(), layers = new Set(), out = [];
+    // One turn for each eligible knit before a second. With a locked knit,
+    // interleave its ranked suit, blazer and solo looks. Category filters do
+    // not remove item caps. Identical trousers cannot pad the list either.
+    const used = new Map(), clothing = new Set(), layers = new Map(), out = [];
     const count = id => used.get(id) || 0;
-    const unlocked = any(q.sweaterId) || q.sweaterId === null;
-    const passes = unlocked ? policy.itemLimit('SW001') : 1;
-    for (let pass=0; pass<passes; pass++) {
-      // Prefer a different way to wear the same knit before repeating a
-      // silhouette. Retain the ranked alternatives if locks prevent variety.
-      const round = [...layers];
-      const layer = x => [x.sw.id, !!x.jacket, !!x.shirt].join('|');
-      if (round.length) candidates.sort((a,b) => Number(round.includes(layer(a))) - Number(round.includes(layer(b))));
-      for (const {s,pant,shoe,jacket,shirt,sw} of candidates) {
-        if (!anchors.has(sw.id) && count(sw.id) > pass) continue;
-        const ids = [sw.id, s.pantId, s.blazerId, s.shirtId, s.shoeId].filter(Boolean);
-        if (ids.some(id => !anchors.has(id) && count(id) >= policy.itemLimit(id))) continue;
-        const look = [sw.id,s.blazerId,pant.colorway,s.shirtId].join('|');
-        if (clothing.has(look)) continue;
-        clothing.add(look);
-        layers.add(layer({sw,jacket,shirt}));
-        for (const id of ids) used.set(id, count(id)+1);
-        s.reason = explain(sw,pant,shirt,shoe,jacket);
-        out.push(s);
-        if (out.length >= limit) return out;
+    const single = lock(q.sweaterId);
+    function add({s,pant,shoe,jacket,shirt,sw,kind}) {
+      const ids = [sw.id, s.suitId, s.pantId, s.blazerId, s.shirtId, s.shoeId].filter(Boolean);
+      if (ids.some(id => !anchors.has(id) && count(id) >= policy.itemLimit(id))) return false;
+      const look = [sw.id,s.suitId || s.blazerId,pant?.colorway,s.shirtId].join('|');
+      if (clothing.has(look)) return false;
+      clothing.add(look);
+      layers.set(sw.id,kind);
+      for (const id of ids) used.set(id, count(id)+1);
+      s.reason = explain(sw,pant,shirt,shoe,jacket);
+      out.push(s);
+      return true;
+    }
+    if (single) {
+      const groups = new Map();
+      for (const x of candidates) {
+        if (!groups.has(x.kind)) groups.set(x.kind,[]);
+        groups.get(x.kind).push(x);
+      }
+      const streams = [...groups.values()].map(rows => rows.values());
+      while (streams.length && out.length < limit) {
+        for (const stream of [...streams]) {
+          let next;
+          do { next = stream.next(); } while (!next.done && !add(next.value));
+          if (next.done) streams.splice(streams.indexOf(stream),1);
+          if (out.length === limit) break;
+        }
+      }
+    } else {
+      for (let pass=0; pass<policy.itemLimit('SW001'); pass++) {
+        for (const repeat of pass ? [false,true] : [false]) {
+          for (const x of candidates) {
+            if (count(x.sw.id) > pass || !repeat && layers.get(x.sw.id) === x.kind) continue;
+            if (add(x) && out.length === limit) return out;
+          }
+        }
       }
     }
     return out;
   }
 
   function resolveSelection(s) {
-    if (!s || !s.sweaterId || !s.pantId || !s.shoeId || s.state !== 'NO_TIE' ||
+    if (!s || !s.sweaterId || !completeBase(s) || !s.shoeId || s.state !== 'NO_TIE' ||
         (s.key != null && s.key !== key(s))) return null;
     const [row] = generate({sweaterId:s.sweaterId, blazerId:s.blazerId ?? null,
       pantId:s.pantId, shirtId:s.shirtId ?? null, shoeId:s.shoeId, watchId:s.watchId,
@@ -324,6 +470,6 @@
   }
   const isValid = s => Boolean(resolveSelection(s));
 
-  root.HEWRSWinterMatching = Object.freeze({revision:'hewrs.winter.v1', items, get,
-    get options() { return options(); }, key, generate, resolveSelection, isValid});
+  root.HEWRSWinterMatching = Object.freeze({revision:'hewrs.winter.v2', items, get,
+    get options() { return options(); }, key, jacketOptions, completeBase, generate, resolveSelection, isValid});
 })(globalThis);

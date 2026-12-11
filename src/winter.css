@@ -42,14 +42,17 @@
 .wn-caption {display:grid; padding:8px 9px; gap:3px; line-height:1.25}
 .wn-caption strong {font:16px Georgia,serif}
 .wn-caption span {font-size:11px; color:var(--secondary)}
-.wn-full {width:100%}
-#winter-dialog .wn-grid .wn-full {min-height:46px; align-items:center; justify-content:center; gap:17px; background:linear-gradient(150deg,#22334a,#101e31); color:var(--gold-light); border:1px solid #9e8353; text-align:center}
-#winter-dialog .wn-grid .wn-full span {font:16px Georgia,serif}
-.wn-stack {width:100%; aspect-ratio:2; position:relative}
-.wn-stack img {position:absolute; left:30%; top:4%; width:40%; filter:drop-shadow(0 3px 4px #06101bb0)}
-.wn-stack img:first-child {left:12%; transform:rotate(-13deg); top:0}
-.wn-stack img:nth-child(2) {left:48%; transform:rotate(13deg); top:0}
-.wn-grid .wn-full:nth-child(odd) {grid-column:1/-1}
+#winter-dialog .wn-full {
+  width:100%; display:flex; align-items:center; gap:12px; padding:8px 15px 8px 4px;
+  background:linear-gradient(140deg,#22334a,#101e31); color:var(--gold-light);
+  border:1px solid #9e8353; border-radius:12px; margin:0 0 12px; text-align:left; font:18px Georgia,serif
+}
+.wn-full small {display:block; color:var(--secondary); margin-top:3px; font:12px system-ui}
+.wn-full .wn-go {margin-left:auto; font-size:24px}
+.wn-stack {width:30%; max-width:110px; aspect-ratio:2; position:relative}
+.wn-stack img {position:absolute; left:30%; top:3%; width:40%; filter:drop-shadow(0 3px 4px #06101bb0)}
+.wn-stack img:first-child {left:9%; transform:rotate(-13deg); top:0}
+.wn-stack img:nth-child(2) {left:51%; transform:rotate(13deg); top:0}
 .wn-result .wn-line {margin:8px 0}
 .wn-result .wn-line button,.wn-actions button,.wn-confirm button,.wn-fields~div button {font-size:13px}
 .wn-result .wn-line strong {font:18px Georgia,serif}
@@ -89,3 +92,6 @@
   .wn-item span,.wn-item small {font-size:10px}
   #winter-dialog section {padding-left:3%; padding-right:3%}
 }
+.wn-limit {font-size:12px; line-height:1.45; color:var(--secondary); margin:0 0 10px}
+#winter-dialog select:disabled {opacity:.85; color:var(--secondary)}
+.wn-item[data-item-id^="S"]:not([data-item-id^="SW"]) img {object-fit:cover; object-position:50% 28%}

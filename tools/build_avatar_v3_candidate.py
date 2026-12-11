@@ -100,7 +100,7 @@ def main(write=False):
     preview=preview.replace('</head>',style_tag+'\n</head>')
     preview=issue22_delivery.pin_html(preview,write=write)
     preview=ivory_trousers_delivery.pin_html(preview,write=write)
-    preview=winter_delivery.pin_html(preview)
+    preview=winter_delivery.pin_html(preview, write=write)
     evidence={
         'schema':'hewrs.avatar-v3-preview.v1',
         'preview_entrypoint':OUT,

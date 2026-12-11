@@ -80,19 +80,45 @@
     B15: cuffs('B15', 'e34e249bf344b0130e1f0b805285444758801a80a7c07b1c787687de7e36569a',
       'a0b97fc8bae3b1d16ae85e14a7989e60822fac6a072c0cb835371c232e1202a9'),
   });
-  function supports(id, blazerId = null, shirtId = null) {
+  function supports(id, blazerId = null, shirtId = null, suitId = null) {
     return typeof id === 'string' && Object.hasOwn(layers, id) &&
+      (suitId === null || (blazerId === null && typeof suitId === 'string' && /^S(?:0[1-9]|1[0-8])$/.test(suitId)
+        && !['SW007','SW008'].includes(id))) &&
       (blazerId === null || (typeof blazerId === 'string' && !['SW007','SW008'].includes(id) && Object.hasOwn(wrist, blazerId))) &&
       (shirtId === null || (shirtId === shirt.id && ['SW001','SW002','SW005','SW009','SW010','SW011'].includes(id)));
   }
 
+  // Use the same registered pair, display materials and neckline mask as
+  // the native suit renderer, including both corrected layers of S06/13/14.
+  function suitLayers(connection, s) {
+    const pair = connection.suitSources.resolveCanonical(s.suitId);
+    const parts = connection.assemblies.forSelection(s.suitId, s.shoeId).static;
+    const material = layer => {
+      const src = parts[layer], binding = connection.issue22Materials.bindings[src.sha256];
+      need(src.sha256 === pair[layer].sha256, 'Suit assembly and selected pair differ.');
+      if (!binding) {
+        need(!['S06','S13','S14'].includes(s.suitId), 'Missing corrected suit material.');
+        return src;
+      }
+      need(binding.garment_id === s.suitId && binding.layer === layer &&
+        binding.source_sha256 === src.sha256 && binding.source_url === src.url &&
+        connection.assetPaths[binding.display_sha256] === binding.display_url,
+        'Suit display material differs from its registered source.');
+      return {...src, sha256:binding.display_sha256, url:binding.display_url, material_origin_sha256:src.sha256};
+    };
+    need(parts.jacket.display_alpha_mask && root.HEWRSWinterCuffFit?.fitted &&
+      root.HEWRSAvatarV3CuffFit.spec.revision === 'AVATAR_V3_CONCEALED_CUFFS_3',
+      'Missing suit neckline or wrist registration.');
+    return {jacket:material('jacket'), pants:material('trousers'), template:pair.template};
+  }
+
   function plan(connection, input) {
     const s = structuredClone(input);
-    need(s && supports(s.sweaterId, s.blazerId, s.shirtId), 'Unsupported sweater, shirt or jacket.');
-    need(s.state === 'NO_TIE' && !s.suitId && !s.tieId && !s.tie && !s.watchId,
-      'Choose a no-tie knit with separate trousers.');
+    need(s && supports(s.sweaterId, s.blazerId, s.shirtId, s.suitId), 'Unsupported sweater, shirt or jacket.');
+    need(s.state === 'NO_TIE' && !s.tieId && !s.tie && !s.watchId, 'Choose a no-tie knit.');
     const b = connection.blazerConnection;
-    need(b.pantIds.includes(s.pantId), 'Unknown trousers.');
+    if (s.suitId) need(s.pantId == null, 'A suit always uses its matching trousers.');
+    else need(b.pantIds.includes(s.pantId), 'Unknown trousers.');
     need(connection.catalogue.shoes.some(x => x.id === s.shoeId && !x.disabled) &&
       Object.hasOwn(connection.shoeLayers, s.shoeId), 'Unknown footwear.');
     const rule = root.HEWRSOutfitFeedback.ownerRuleCheck(s);
@@ -103,7 +129,8 @@
     need(avatar.sha256 === profile.avatar && hands[0].sha256 === profile.left_hand &&
       hands[1].sha256 === profile.right_hand, 'Current V3 avatar and hands required.');
     const blazer = s.blazerId ? b.knownBlazer(s.blazerId) : null;
-    const jacket = blazer ? blazer.assembly?.jacket || blazer.checkpoint_layer : null;
+    const suit = s.suitId ? suitLayers(connection, s) : null;
+    const jacket = blazer ? blazer.assembly?.jacket || blazer.checkpoint_layer : suit?.jacket || null;
     const patch = blazer ? wrist[blazer.id] : null;
     if (blazer) {
       need(blazer.availability === 'CONNECTED' && jacket?.sha256 === patch.source &&
@@ -116,13 +143,15 @@
     if (s.shirtId) need(connection.continuousShirts.shirts.DS001.modes.no_tie.body.source.sha256 === shirt.source &&
       root.HEWRSAvatarV3ShirtCollarFit.spec.revision === 'AVATAR_V3_ALL_SHIRT_COLLAR_FIT_6',
       'Current open collar registration required.');
-    const pants = b.knownPant(s.pantId).layer, shoes = connection.shoeLayers[s.shoeId];
-    for (const source of [avatar, ...hands, pants, shoes, jacket].filter(Boolean)) {
+    const pants = suit ? suit.pants : b.knownPant(s.pantId).layer, shoes = connection.shoeLayers[s.shoeId];
+    const alpha = suit?.jacket.display_alpha_mask || null;
+    for (const source of [avatar, ...hands, pants, shoes, jacket, alpha].filter(Boolean)) {
       need(source.rect.join() === '0,0,996,2748' && Object.hasOwn(connection.assetPaths, source.sha256) &&
-        !source.display_alpha_mask, 'Unbound native layer.');
+        (!source.display_alpha_mask || (source === jacket && alpha)), 'Unbound native layer.');
     }
     return {selection:s, avatar, hands, pants, shoes, sweater:layers[s.sweaterId],
-      shirt:s.shirtId ? shirt : null, jacket, cuffs:patch, mask};
+      shirt:s.shirtId ? shirt : null, jacket, cuffs:patch, mask, alpha,
+      widenShoulder:suit?.template === 'S11' && !alpha.s06_contour_mask};
   }
 
   function surface() {
@@ -130,7 +159,7 @@
     c.width = W; c.height = H;
     return c.getContext('2d', {willReadFrequently:true});
   }
-  function pose(ctx, wideKnit = false) {
+  function pose(ctx, wideKnit = false, s06 = false) {
     const pixels = ctx.getImageData(0,0,W,H);
     const model = root.HEWRSAvatarV3ArmPose;
     model.apply(pixels);
@@ -163,13 +192,27 @@
         }
       }
     }
+    if (s06) root.HEWRSS06Contours.antialias(pixels);
     ctx.putImageData(pixels,0,0);
+  }
+  // Both jacket templates meet the neck slightly above the lapels.
+  // Taper the knit and its backing into that seam on each side.
+  function suitNeck(ctx) {
+    ctx.moveTo(356,442);
+    ctx.bezierCurveTo(378,422,380,401,410,401);
+    ctx.lineTo(585,401);
+    ctx.bezierCurveTo(614,401,616,422,640,444);
   }
   function backNeck(ctx, knit, s) {
     // V3 narrowed the neck after registration. The narrow lateral joins
     // receive same-knit backing behind the original unaltered neck.
     ctx.save(); ctx.beginPath();
-    if (s.blazerId && s.blazerId !== 'B15') {
+    if (s.suitId) {
+      suitNeck(ctx);
+      ctx.lineTo(640,478); ctx.lineTo(575,478);
+      ctx.lineTo(575,402); ctx.lineTo(412,402);
+      ctx.lineTo(412,478); ctx.lineTo(356,478);
+    } else if (s.blazerId && s.blazerId !== 'B15') {
       ctx.moveTo(398,381); ctx.lineTo(364,420);
       ctx.lineTo(364,478); ctx.lineTo(412,478);
       ctx.moveTo(604,380); ctx.lineTo(641,400);
@@ -188,16 +231,18 @@
       }
     }
     ctx.clip();
-    ctx.drawImage(knit,351,510,300,108,351,380,300,108);
+    ctx.drawImage(knit,351,s.suitId ? 680 : 510,300,108,351,380,300,108);
     ctx.restore();
   }
   function knitLayer(ctx, knit, shirtImage, s) {
     ctx.save();
-    if (s.blazerId) {
+    if (s.blazerId || s.suitId) {
       // Keep the neck, central V and natural hem behind the actual lapels.
       // The jacket owns both shoulders, sleeves and wrists.
       ctx.beginPath();
-      if (s.blazerId === 'B15') {
+      if (s.suitId) {
+        suitNeck(ctx);
+      } else if (s.blazerId === 'B15') {
         ctx.moveTo(356,435); ctx.lineTo(391,412); ctx.lineTo(609,406); ctx.lineTo(640,421);
       } else {
         ctx.moveTo(356,395); ctx.lineTo(640,395);
@@ -237,7 +282,7 @@
     ctx.drawImage(knit,0,0);
     ctx.restore();
   }
-  function drawJacket(ctx, image, mask, blazerId) {
+  function drawJacket(ctx, image, mask, blazerId, alpha, widenShoulder) {
     ctx.save();
     ctx.beginPath();
     ctx.rect(0,0,W,1180);
@@ -262,7 +307,25 @@
       ctx.drawImage(image,622,421,10,25,611,405,10,25);
       ctx.restore();
     }
-    ctx.drawImage(image,0,0);
+    if (alpha) {
+      // Apply only to the jacket. A masked lapel reveals the knit beneath.
+      const outer = surface();
+      try {
+        if (widenShoulder) {
+          // The shared S05 neckline mask stops at x687. On S11 cuts
+          // the uncovered shoulder starts five rows higher. Taper back
+          // to its own edge. S06 already has its dedicated mask.
+          ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(686,0); ctx.lineTo(686,460);
+          ctx.bezierCurveTo(695,463,710,465,720,469);
+          ctx.lineTo(720,0); ctx.lineTo(W,0); ctx.lineTo(W,H); ctx.lineTo(0,H);
+          ctx.closePath(); ctx.clip();
+        }
+        outer.drawImage(image,0,0);
+        outer.globalCompositeOperation = 'destination-in';
+        outer.drawImage(alpha,0,0);
+        ctx.drawImage(outer.canvas,0,0);
+      } finally { outer.canvas.width = outer.canvas.height = 1; }
+    } else ctx.drawImage(image,0,0);
     ctx.restore();
   }
 
@@ -285,6 +348,20 @@
       return loaders.get(key).load(d);
     }
     let epoch = 0, last = null, posedHands;
+    const wrists = new Map();
+    function suitWrists(ctx, p, jacket, hands, pants) {
+      // This fit already includes the posed hands and the exact trousers
+      // beneath the sleeve. Replace the two finished regions once, last.
+      const key = [p.jacket, ...p.hands, p.pants].map(d => d.sha256).join('|');
+      if (!wrists.has(key)) {
+        const source = p.jacket.material_origin_sha256 || p.jacket.sha256;
+        const patch = root.HEWRSWinterCuffFit.fitted(jacket, hands, source, pants);
+        wrists.set(key, patch.regions);
+        if (wrists.size > 3) wrists.delete(wrists.keys().next().value);
+      }
+      const bounds = root.HEWRSAvatarV3CuffFit.spec.bounds;
+      wrists.get(key).forEach((region,i) => ctx.putImageData(region, bounds[i][0], bounds[i][1]));
+    }
     function stop() { for (const loader of loaders.values()) loader.cancel(); }
     function cancel() {
       epoch++; stop();
@@ -295,8 +372,8 @@
       stop(); canvas.dataset.loading = 'true';
       try {
         const p = plan(connection, input), s = p.selection;
-        const [avatar, shoes, pants, knit, shirtImage, jacket, patch, left, right] =
-          await Promise.all([p.avatar, p.shoes, p.pants, p.sweater, p.shirt, p.jacket, p.cuffs, ...p.hands].map(load));
+        const [avatar, shoes, pants, knit, shirtImage, jacket, patch, left, right, alpha] =
+          await Promise.all([p.avatar, p.shoes, p.pants, p.sweater, p.shirt, p.jacket, p.cuffs, ...p.hands, p.alpha].map(load));
         if (token !== epoch) return {cancelled:true};
         const ctx = surface();
         try {
@@ -317,20 +394,21 @@
           ctx.drawImage(shoes,0,0);
           ctx.drawImage(pants,0,0);
           knitLayer(ctx, knit, shirtImage, s);
-          if (jacket) drawJacket(ctx, jacket, p.mask, s.blazerId);
-          pose(ctx, !jacket && ['SW009','SW010'].includes(s.sweaterId));
+          if (jacket) drawJacket(ctx, jacket, p.mask, s.blazerId, alpha, p.widenShoulder);
+          pose(ctx, !jacket && ['SW009','SW010'].includes(s.sweaterId), s.suitId === 'S06');
           if (patch) {
             ctx.drawImage(patch,0,0,240,246,20,1180,240,246);
             ctx.drawImage(patch,240,0,240,246,736,1180,240,246);
           }
           ctx.drawImage(posedHands,0,1300);
+          if (s.suitId) suitWrists(ctx, p, jacket, [left,right], pants);
           if (token !== epoch) return {cancelled:true};
           visible.globalCompositeOperation = 'copy';
           visible.drawImage(ctx.canvas,0,0);
           visible.globalCompositeOperation = 'source-over';
           Object.assign(canvas.dataset, {status:'ready', loading:'false', kind:'sweater',
             sweaterId:s.sweaterId, shirtId:s.shirtId || '', blazerId:s.blazerId || '',
-            pantId:s.pantId, shoeId:s.shoeId, state:s.state, avatarV3Pose:'active'});
+            suitId:s.suitId || '', pantId:s.pantId || '', shoeId:s.shoeId, state:s.state, avatarV3Pose:'active'});
           last = s;
           return {status:'ready', selection:structuredClone(s)};
         } finally {

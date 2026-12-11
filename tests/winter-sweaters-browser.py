@@ -20,8 +20,11 @@ CORRECTED_BRANDS = {'SW009': 'Burberry', 'SW010': 'Louis Vuitton'}
 SHIRT_COMPATIBLE = ['SW001', 'SW002', 'SW005', 'SW009', 'SW010', 'SW011']
 STANDALONE = ['SW007', 'SW008']
 JACKETS = [f'B{n:02d}' for n in range(1, 16) if n not in (1, 6, 10)]
+SUITS = [f'S{n:02d}' for n in range(1, 19)]
 CASES = [[s, b, t] for b in [None, *JACKETS] for t in [None, 'DS001'] for s in ROSTER
          if (not t or s in SHIRT_COMPATIBLE) and (not b or s not in STANDALONE)]
+SUIT_CASES = [[s, None, t, suit] for suit in SUITS for t in [None, 'DS001'] for s in ROSTER
+              if s not in STANDALONE and (not t or s in SHIRT_COMPATIBLE)]
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -42,11 +45,14 @@ SEED = """async () => {
 }"""
 PROTECTED = """() => ({
   wear:HEWRSApp.store.snapshot(), favorites:HEWRSApp.favorites.snapshot(),
-  feedback:HEWRSApp.ownerFeedback.snapshot().events, preferences:HEWRSApp.ui.snapshot(),
+  // In-memory inserts precede IndexedDB's primary-key sorting on reload.
+  // Compare every stored field by event ID without mutating the snapshot.
+  feedback:[...HEWRSApp.ownerFeedback.snapshot().events].sort((a,b)=>a.id.localeCompare(b.id)),
+  preferences:HEWRSApp.ui.snapshot(),
   home:Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith('hewrs:home-preferences:'))
     .map(k=>[k,localStorage.getItem(k)]))
 })"""
-REGISTRATION = """async ([expected,thumbnails,shirts,standalone,jackets]) => {
+REGISTRATION = """async ([expected,thumbnails,shirts,standalone,jackets,suits]) => {
   const {layers, supports} = HEWRSWinterRenderer;
   const {items, get} = HEWRSWinterMatching;
   if (!HEWRSApp.connection.avatarV3.production_integrated) throw Error('Missing V3 profile');
@@ -96,52 +102,112 @@ REGISTRATION = """async ([expected,thumbnails,shirts,standalone,jackets]) => {
       if (supports(id,jacket)!==blazer || supports(id,jacket,'DS001')!==(blazer && shirt))
         throw Error('Inconsistent blazer eligibility '+id+' '+jacket);
     }
+    for (const suit of suits) {
+      if (supports(id,null,null,suit)!==blazer || supports(id,null,'DS001',suit)!==(blazer && shirt)
+          || supports(id,'B03',null,suit)) throw Error('Inconsistent suit eligibility '+id+' '+suit);
+    }
     if (['B01','B06','B10'].some(b=>supports(id,b))) throw Error('Linen blazer '+id);
   }
   if (!supports('SW001','B15')) throw Error('Missing B15 layering');
 }"""
-MATCHING = """([shirts,standalone]) => {
+MATCHING = """([shirts,standalone,suits,blazers]) => {
   const {items, options, generate, isValid} = HEWRSWinterMatching;
   const c = HEWRSApp.connection, allowedB11 = HEWRSOutfitFeedback.ownerBatch().B11.allowed_shoe_ids;
   const occasions = ['work','dinner','weekend'], styles = ['AUTO','CLASSIC','HYBRID','MODERN'];
-  for (const occasion of occasions) for (const style of styles) {
-    const first = generate({occasion,style}).slice(0,items.length);
-    if (new Set(first.map(s=>s.sweaterId)).size!==items.length)
-      throw Error('Incomplete first rotation '+occasion+' '+style);
-    for (const sweaterId of ['SW009','SW010']) {
-      if (generate({sweaterId,occasion,style}).some(r=>['B02','B04','B13'].includes(r.blazerId)))
-        throw Error('Competing automatic check pattern '+sweaterId);
-    }
-  }
-  for (const sweaterId of shirts)
-    if (!generate({sweaterId,shirtId:'DS001'}).length) throw Error('Missing white shirt '+sweaterId);
-  for (const sweaterId of standalone) {
-    if (generate({sweaterId,shirtId:'DS001'}).length ||
-        generate({sweaterId,blazerId:'B02'}).length) throw Error('Ineligible layer '+sweaterId);
-  }
-  for (const {id:sweaterId} of items) for (const occasion of occasions) for (const style of styles) {
-    const rows = generate({sweaterId, style, occasion, limit:30});
-    if (!rows.length || rows.length>20) throw Error([sweaterId,style,occasion,'invalid count',rows.length]);
+  const registeredShoes = c.catalogue.shoes.filter(s=>!s.disabled && Object.hasOwn(c.shoeLayers,s.id));
+  if (options.suits.map(x=>x.id).sort().join()!==suits.join()) throw Error('Suit registry mismatch');
+  if (options.blazers.map(x=>x.id).sort().join()!==blazers.join()) throw Error('Blazer registry mismatch');
+  if (options.pants.map(x=>x.id).sort().join()!==[...c.trouserProfiles.boundIds].sort().join())
+    throw Error('Trouser registry mismatch');
+  if (options.shoes.map(x=>x.id).sort().join()!==registeredShoes.map(x=>x.id).sort().join())
+    throw Error('Footwear registry mismatch');
+  const roles = ['sweaterId','suitId','blazerId','pantId','shirtId','shoeId'];
+  function audit(q) {
+    const {occasion='work',style='AUTO'} = q;
+    const rows = generate({...q,limit:30});
+    if (!rows.length || rows.length>20) throw Error('Invalid count '+rows.length+' '+JSON.stringify(q));
     const clothing = new Set(), counts = new Map();
     for (const s of rows) {
-      const pant = c.blazerConnection.knownPant(s.pantId);
+      const jacket = s.suitId || s.blazerId;
+      if (s.suitId ? !suits.includes(s.suitId) || s.pantId || s.blazerId : !s.pantId)
+        throw Error('Mismatched suit and trousers '+s.key);
+      const pant = s.suitId ? null : c.blazerConnection.knownPant(s.pantId);
       const shoe = options.shoes.find(x=>x.id===s.shoeId);
-      if (!shoe || (style==='CLASSIC' && shoe.subcategory!=='Loafers') ||
-          s.sweaterId!==sweaterId || s.style!==style || s.occasion!==occasion || s.state!=='NO_TIE' ||
-          s.watchId || s.tieId || s.suitId || !isValid(s) || !s.reason || s.reason.includes('undefined') ||
-          !HEWRSWinterRenderer.supports(sweaterId,s.blazerId,s.shirtId) ||
+      if (!shoe || (style==='CLASSIC' && !['Loafers','Dress Shoes'].includes(shoe.subcategory)) ||
+          (shoe.subcategory==='Dress Shoes' && !jacket) ||
+          (shoe.subcategory==='Drivers' && (jacket || occasion!=='weekend')) ||
+          (standalone.includes(s.sweaterId) && (jacket || s.shirtId)) ||
+          (s.blazerId==='B11' && !allowedB11.includes(s.shoeId)) ||
+          (q.shoeType && q.shoeType!==shoe.subcategory) ||
+          (q.jacketType && q.jacketType!==(s.suitId?'suit':s.blazerId?'blazer':'solo')) ||
+          (q.requiredFormality==='suit_required' && !s.suitId) ||
+          s.style!==style || s.occasion!==occasion || s.state!=='NO_TIE' ||
+          s.watchId || s.tieId || !isValid(s) || !s.reason || s.reason.includes('undefined') ||
+          !HEWRSWinterRenderer.supports(s.sweaterId,s.blazerId,s.shirtId,s.suitId) ||
           !HEWRSOutfitFeedback.ownerRuleCheck(s,{context:{occasion}}).allowed)
         throw Error('Ineligible result '+s.key);
-      const look = [sweaterId, s.blazerId, pant.colorway, s.shirtId].join('|');
+      if (!q.blazerId && ['SW009','SW010'].includes(s.sweaterId) && ['B02','B04','B13'].includes(s.blazerId))
+        throw Error('Competing automatic check pattern '+s.key);
+      const look = [s.sweaterId, jacket, pant?.colorway, s.shirtId].join('|');
       if (clothing.has(look)) throw Error('Repeated clothing '+look);
       clothing.add(look);
-      for (const id of [s.blazerId,s.shirtId,s.pantId,s.shoeId].filter(Boolean)) {
+      for (const role of roles) {
+        const id=s[role];
+        if (role in q && id!==q[role]) throw Error('Lost '+role+' lock '+JSON.stringify(q));
+        if (!id || (id===q[role] && !(role==='shirtId' && q.shirtFamily))) continue;
         counts.set(id,(counts.get(id)||0)+1);
         if (counts.get(id)>2) throw Error('Unanchored item cap '+id);
       }
     }
+    return rows;
   }
-  const b11 = generate({blazerId:'B11'}), ivory = generate({pantId:'PW003'});
+  const coverage = [];
+  for (const occasion of occasions) for (const style of styles) {
+    const all = audit({occasion,style});
+    if (all.length!==20 || new Set(all.slice(0,items.length).map(s=>s.sweaterId)).size!==items.length)
+      throw Error('Incomplete first rotation or list '+occasion+' '+style+' '+all.length);
+    if (!all.some(s=>s.blazerId) || (occasion!=='weekend' && !all.some(s=>s.suitId)))
+      throw Error('Missing tailoring '+occasion+' '+style);
+    const sneakers = all.filter(s=>options.shoes.find(x=>x.id===s.shoeId).subcategory==='Sneakers').length;
+    if ((style==='MODERN' && !sneakers) ||
+        (style==='HYBRID' && occasion==='work' && (!sneakers || sneakers===all.length)))
+      throw Error('Footwear profile '+occasion+' '+style);
+    const tailored = audit({occasion,style,requiredFormality:'suit_required'});
+    if (tailored.length!==18) throw Error('Expected two turns for each of the nine eligible sweaters');
+    const single = items.map(({id:sweaterId})=>{
+      const rows = audit({sweaterId,occasion,style});
+      if (standalone.includes(sweaterId)) {
+        if (rows.length!==5) throw Error('Expected five distinct trouser choices for '+sweaterId);
+      } else if (rows.length!==20 || !rows.some(s=>s.suitId) || !rows.some(s=>s.blazerId)) {
+        throw Error('Incomplete single-sweater options '+[sweaterId,occasion,style,rows.length]);
+      }
+      return rows.length;
+    });
+    coverage.push({occasion,style,all:all.length,suits:tailored.length,single});
+  }
+  for (const sweaterId of shirts) audit({sweaterId,shirtId:'DS001'});
+  for (const sweaterId of standalone) {
+    if (generate({sweaterId,shirtId:'DS001'}).length || generate({sweaterId,blazerId:'B02'}).length ||
+        generate({sweaterId,requiredFormality:'suit_required'}).length)
+      throw Error('Ineligible layer '+sweaterId);
+  }
+  for (const suitId of suits) audit({suitId});
+  for (const blazerId of blazers) audit({blazerId});
+  for (const {id:pantId} of options.pants) audit({pantId});
+  for (const jacketType of ['suit','blazer']) {
+    for (const shoeType of ['Dress Shoes','Loafers','Sneakers']) audit({jacketType,shoeType});
+    if (generate({jacketType,shoeType:'Drivers',occasion:'weekend'}).length)
+      throw Error('Drivers with tailoring '+jacketType);
+  }
+  audit({jacketType:'solo',shoeType:'Drivers',occasion:'weekend'});
+  if (audit({shirtId:'DS001',shirtFamily:'white'}).length!==2 || audit({shirtId:'DS001'}).length<=2)
+    throw Error('White shirt family treated as an exact garment or vice versa');
+  for (const {id:shoeId,subcategory} of registeredShoes) {
+    const occasion = subcategory==='Drivers' ? 'weekend' : 'work';
+    const style = subcategory==='Sneakers' ? 'MODERN' : 'AUTO';
+    audit({shoeId,occasion,style});
+  }
+  const b11 = audit({blazerId:'B11'}), ivory = audit({pantId:'PW003'});
   const [lv] = generate({sweaterId:'SW010',occasion:'work',style:'AUTO'});
   if (!lv || lv.blazerId || lv.shirtId || lv.pantId!=='PB002' || lv.state!=='NO_TIE' ||
       lv.tieId || !/monogram|raised|texture/i.test(lv.reason))
@@ -154,10 +220,23 @@ MATCHING = """([shirts,standalone]) => {
   const recent = {localDate:'2026-12-01',confirmed:true,selection:pair};
   if (generate({...pair,history:[recent],localDate:'2026-12-02'}).length)
     throw Error('Confirmed wear did not protect rotation');
-  for (const q of [{requiredFormality:'suit_required'},{requiredFormality:'tie_required'},
+  const [suited] = generate({requiredFormality:'suit_required',style:'CLASSIC',shirtId:null});
+  const locked = {sweaterId:suited.sweaterId,suitId:suited.suitId,shirtId:null};
+  if (generate(locked).length!==1 || generate({...locked,allow:()=>false}).length)
+    throw Error('Shoe-only padding or ignored rejection');
+  const legacy = c.createHistoryEvent({suitId:suited.suitId,shirtId:'DS001',shoeId:suited.shoeId,
+    state:'NO_TIE',watchId:null},{id:'wear_suit_test',localDate:'2026-12-01',origin:'manual'});
+  if (generate({...locked,shoeId:suited.shoeId,history:[legacy],localDate:'2026-12-02'}).length)
+    throw Error('Recent suit and shoes reused across wardrobes');
+  for (const q of [{requiredFormality:'tie_required'},{tieId:'T001'},{state:'T017'},{watchId:'watch-P05'},
+                   {suitId:'S05',pantId:'PW003'},{suitId:'S01',blazerId:'B03'},{suitId:'S99'},
+                   {requiredFormality:'suit_required',pantId:'PG002'},{requiredFormality:'suit_required',blazerId:'B05'},
+                   {style:'CLASSIC',shoeId:'shoe-41'},{shoeId:'shoe-20',occasion:'work'},
+                   {shoeId:'shoe-20',occasion:'weekend',blazerId:'B04'},{sweaterId:'SW008',shoeId:'shoe-1'},
                    {blazerId:'B11',shoeId:'shoe-1'},{sweaterId:'SW006',shirtId:'DS001'},
                    {sweaterId:'SW012'},{sweaterId:'SW011',shirtId:'DS049'}])
     if (generate(q).length) throw Error('Relaxed request '+JSON.stringify(q));
+  return {coverage,suits:suits.length,blazers:blazers.length,trousers:options.pants.length,footwear:registeredShoes.length};
 }"""
 FRAME = """async canvas => {
   if (canvas.width!==996 || canvas.height!==2748) throw Error('Wrong native frame size');
@@ -173,8 +252,8 @@ FRAME = """async canvas => {
 }"""
 
 
-# Exercise layer geometry independently of palette ranking. All supported
-# sweater/underlayer/jacket states share the same trousers and shoes here.
+# Exercise layer geometry independently of palette ranking. Each suit must
+# use its own jacket and trousers, including the corrected display materials.
 MATRIX = """async states=>{
    const c=HEWRSApp.connection,W=996,H=2748,loader=HEWRSRenderImageLoader.create({width:W,height:H,limit:8,resolveUrl:d=>c.assetPaths[d.sha256]});
    const create=()=>{let a=document.createElement('canvas');a.width=W;a.height=H;return a.getContext('2d',{willReadFrequently:true});};
@@ -189,28 +268,59 @@ MATRIX = """async states=>{
    const avatar=new Uint32Array(compare.getImageData(0,0,W,H).data.buffer), face=[];
    for(let y=20;y<370;y++)for(let x=255;x<738;x++)if(avatar[at(x,y)]>>>24===255) face.push(at(x,y));
    const baseline={sweaterId:'SW001',blazerId:null,pantId:'PG002',shoeId:'shoe-8',shirtId:null,state:'NO_TIE',watchId:null};
-   const jackets=[...new Set(states.map(row=>row[1]))];
-   const cases=[], collars=new Map(), bare=new Set();
-   for(const [sweaterId,blazerId,shirtId] of states){
-     const selection={...baseline,sweaterId,blazerId,shirtId}, result=await renderer.render(selection);
+   const jackets=[...new Set(states.map(row=>row[1]||row[3]).filter(Boolean))];
+   const cases=[], collars=new Map(), bare=new Set(), underSuit=new Map();
+   let lower=avatar, cloth, sample, previousSuit;
+   for(const [sweaterId,blazerId,shirtId,suitId] of states){
+     const selection={...baseline,sweaterId,blazerId,shirtId};
+     if(suitId) {
+       const shoeId=['shoe-1','shoe-8','shoe-41'][(Number(suitId.slice(1))-1)%3];
+       Object.assign(selection,{suitId,pantId:null,shoeId});
+       const pair=c.suitSources.resolveCanonical(suitId), plan=renderer.plan(selection);
+       for (const [key,part] of [['jacket',pair.jacket],['pants',pair.trousers]]) {
+         const material=c.issue22Materials.bindings[part.sha256];
+         check(plan[key].sha256===(material?.display_sha256 || part.sha256),'Wrong '+key+' for '+suitId);
+         if(material)check(plan[key].material_origin_sha256===part.sha256,'Wrong material origin '+suitId);
+       }
+       check(plan.shoes.sha256===c.shoeLayers[shoeId].sha256,'Wrong footwear '+suitId);
+       if(previousSuit!==suitId) {
+         previousSuit=suitId;
+         const [coat,legs,feet]=await Promise.all([plan.jacket,plan.pants,c.shoeLayers[shoeId]].map(x=>loader.load(x)));
+         compare.clearRect(0,0,W,H);compare.drawImage(feet,0,0);compare.drawImage(legs,0,0);
+         lower=new Uint32Array(compare.getImageData(0,0,W,H).data.buffer);
+         compare.clearRect(0,0,W,H);compare.drawImage(coat,0,0);
+         cloth=new Uint32Array(compare.getImageData(0,0,W,H).data.buffer);
+         // Interior fabric is stationary under V3's arm pose and clear of the neckline mask.
+         sample=[];
+         for(let y=670;y<1130;y+=5)for(let x=350;x<645;x+=5)if((cloth[at(x,y)]>>>24)===255)sample.push(at(x,y));
+         check(sample.length>1000,'Missing jacket interior '+suitId);
+         underSuit.set(suitId,new Set());
+       }
+     }
+     const result=await renderer.render(selection);
      const label=JSON.stringify(selection);
      check(result.status==='ready'&&JSON.stringify(renderer.last())===label,'Last mismatch '+label);
      const out=new Uint32Array(frame.getImageData(0,0,W,H).data.buffer);
      for (let p of opaqueHands)check(source[p]===out[p],'Hand '+p+' '+label);
      for (let p of face)check(avatar[p]===out[p],'Face '+p+' '+label);
-     for(let p=at(0,1660);p<W*H;p+=7)if(avatar[p]!==out[p])throw Error('Lower body '+p+' '+label);
+     for(let p=at(0,1660);p<W*H;p+=7)if(lower[p]!==out[p])throw Error('Lower body '+p+' '+label);
+     if(suitId){
+       check(frame.canvas.dataset.suitId===suitId && !frame.canvas.dataset.pantId,'Suit state '+label);
+       for (let p of sample)if(cloth[p]!==out[p])throw Error('Wrong jacket pixel '+p+' '+label);
+     }
      let neckGap=0,chestGap=0;
      for(let y=412;y<600;y++)for(let x=394;x<609;x++)if(!(out[at(x,y)]>>>24))neckGap++;
      for(let y=600;y<1350;y+=3)for(let x=310;x<685;x+=3)if(!(out[at(x,y)]>>>24))chestGap++;
      const collar=new Uint8Array(await crypto.subtle.digest('SHA-256',frame.getImageData(386,392,230,228).data));
-     const key=[sweaterId,blazerId].join('|');
+     const key=[sweaterId,blazerId||suitId].join('|');
      if(!shirtId)collars.set(key,collar);
      else {
        const original=collars.get(key);
        check(original && collar.some((v,i)=>v!==original[i]),'Invisible DS001 '+label);
        collars.delete(key);
      }
-     if(!shirtId && !blazerId){
+     if(!shirtId && suitId)underSuit.get(suitId).add(collar.join('.'));
+     if(!shirtId && !blazerId && !suitId){
        if (['SW009','SW010'].includes(sweaterId)) {
          // At row 950 the maximum V3 elbow shift is exactly 24 pixels.
          // Both motifs and the outer silhouette must cross the pose boundary.
@@ -229,13 +339,16 @@ MATRIX = """async states=>{
        const hash=await crypto.subtle.digest('SHA-256',frame.getImageData(335,412,330,600).data);
        bare.add(Array.from(new Uint8Array(hash)).join('.'));
      }
-     cases.push([sweaterId,blazerId,shirtId,neckGap,chestGap]);
+     cases.push([sweaterId,blazerId||suitId,shirtId,neckGap,chestGap]);
    }
    check(bare.size===11,'Repeated standalone sweater render');
+   for (const [suit,knits] of underSuit) check(knits.size===9,'Repeated sweater render '+suit);
    const seq=await Promise.all([renderer.render({...baseline,sweaterId:'SW005'}),renderer.render({...baseline,sweaterId:'SW011'})]);
    check(seq[0].cancelled&&seq[1].status==='ready'&&renderer.last().sweaterId==='SW011','Race lost');
    for(const invalid of [{shirtId:'DS014'},{shirtId:'DS001',sweaterId:'SW003'},{blazerId:'B06'},{blazerId:'B11',shoeId:'shoe-1'},
        {sweaterId:'SW007',shirtId:'DS001'},{sweaterId:'SW008',blazerId:'B02'},
+       {suitId:'S01'},{suitId:'S01',blazerId:'B02',pantId:null},{suitId:'S19',pantId:null},
+       {sweaterId:'SW007',suitId:'S05',pantId:null},{sweaterId:'SW008',suitId:'S10',pantId:null},
        {sweaterId:'SW012'},{state:'T001'},{pantId:'P00'}, {shoeId:'shoe-404'}]){
      let rejected=false;try{await renderer.render({...baseline,...invalid});}catch(error){rejected=true;}
      check(rejected && renderer.last().sweaterId==='SW011'&&frame.canvas.dataset.status==='error-retained','Failed invalid '+JSON.stringify(invalid));
@@ -284,6 +397,83 @@ def exercise(page, url, matrix):
     def open_favorite(sweater):
         dialog.locator('.wn-saved').filter(has_text=sweater).get_by_role('button', name='View', exact=True).click()
 
+    def check_suit_favorite():
+        # Pick an actual eligible combination and exercise the same controls
+        # used on the phone. A full suit must never acquire separate trousers.
+        look = page.evaluate("""() => HEWRSWinterMatching.generate({style:'CLASSIC',occasion:'work',sweaterId:'SW001',
+          requiredFormality:'suit_required',shoeId:'shoe-1',shirtId:null})[0]""")
+        assert look and look['suitId'] and not look.get('pantId'), look
+        sweater, suit = look['sweaterId'], look['suitId']
+        page.locator('#winter-home').click()
+        dialog.locator(f'button[data-sweater-id="{sweater}"]').click()
+        canvas = dialog.locator('canvas#winter-avatar[data-sweater-id]')
+        canvas.wait_for(state='visible')
+        page.locator('#winter-filters summary').click()
+        page.locator('#winter-occasion').select_option('work')
+        page.locator('#winter-style').select_option('CLASSIC')
+        page.locator('#winter-blazerId').select_option(suit)
+        expect(page.locator('#winter-pantId')).to_be_disabled()
+        page.locator('#winter-shirtId').select_option('none')
+        page.locator('#winter-shoeId').select_option('shoe-1')
+        page.locator('#winter-apply').click()
+        expect(canvas).to_have_attribute('data-suit-id', suit)
+        expect(canvas).to_have_attribute('data-pant-id', '')
+        expect(canvas).to_have_attribute('data-blazer-id', '')
+        expect(canvas).to_have_attribute('data-shoe-id', 'shoe-1')
+        expect(dialog.locator('.wn-result strong').first).to_have_text('1 of 1')
+        for item in (sweater, suit, 'shoe-1'):
+            dialog.locator(f'.wn-item[data-item-id="{item}"] img').evaluate('img => img.decode()')
+        saved_frame = canvas.evaluate(FRAME)
+        page.locator('#winter-favorite').click()
+        expect(page.locator('#winter-favorite')).to_have_text('Unsave')
+        load('app.html#sweaters')
+        page.locator('#winter-saved').click()
+        open_favorite(sweater)
+        expect(canvas).to_have_attribute('data-suit-id', suit)
+        assert canvas.evaluate(FRAME) == saved_frame, 'Changed suit favorite'
+        page.locator('#winter-favorite').click()
+        expect(page.locator('#winter-favorite')).to_have_text('Save look')
+        page.locator('#winter-close').click()
+        page.wait_for_function("() => !location.hash")
+
+    def check_home_suit():
+        # Home retains an inactive trouser preference when a suit includes
+        # its own pair. Opening the sweater panel must leave Home unmodified.
+        home = page.evaluate("""() => {
+          const {ui,connection} = HEWRSApp;
+          ui.set('bottoms',{mode:'item',id:'PW003'});
+          ui.set('topwear',{mode:'item',id:connection.aliases.get('S13')});
+          ui.set('shirt',{mode:'item',id:'DS001'});
+          return ui.snapshot();
+        }""")
+        page.locator('#winter-home').click()
+        dialog.locator('button[data-sweater-id="SW009"]').click()
+        avatar = dialog.locator('canvas#winter-avatar[data-sweater-id="SW009"]')
+        expect(avatar).to_have_attribute('data-suit-id', 'S13')
+        expect(avatar).to_have_attribute('data-shirt-id', 'DS001')
+        expect(avatar).to_have_attribute('data-pant-id', '')
+        page.locator('#winter-close').click()
+        assert page.evaluate('HEWRSApp.ui.snapshot()') == home
+        page.evaluate("""async () => {
+          const {ownerFeedback} = HEWRSApp;
+          await ownerFeedback.hide({suitId:'S13',shirtId:'DS001',state:'NO_TIE',shoeId:'shoe-8',watchId:null},
+            {scope:'topwear_shirt',context:'all'});
+          await ownerFeedback.sync();
+        }""")
+        page.locator('#winter-home').click()
+        dialog.locator('button[data-sweater-id="SW009"]').click()
+        expect(page.locator('#winter-status')).to_contain_text('No matching outfit')
+        expect(avatar).not_to_be_visible()
+        page.locator('#winter-close').click()
+        # A different suit with the same shirt must remain available.
+        page.evaluate("HEWRSApp.ui.set('topwear',{mode:'item',id:HEWRSApp.connection.aliases.get('S14')})")
+        page.locator('#winter-home').click()
+        dialog.locator('button[data-sweater-id="SW009"]').click()
+        expect(avatar).to_have_attribute('data-suit-id', 'S14')
+        expect(avatar).to_have_attribute('data-shirt-id', 'DS001')
+        page.locator('#winter-close').click()
+        page.evaluate('HEWRSApp.ui.reset()')
+
     dialog = page.locator('#winter-dialog')
     load('index.html#sweaters')
     page.locator('#winter-dialog[open]').wait_for(state='visible')
@@ -291,13 +481,16 @@ def exercise(page, url, matrix):
     page.locator('#winter-close').click()
     assert sorted(LAYERS) == sorted(THUMBNAILS) == ROSTER
     assert len(set(LAYERS.values())) == len(set(THUMBNAILS.values())) == len(ROSTER)
-    page.evaluate(REGISTRATION, [LAYERS, THUMBNAILS, SHIRT_COMPATIBLE, STANDALONE, JACKETS])
-    page.evaluate(MATCHING, [SHIRT_COMPATIBLE, STANDALONE])
+    page.evaluate(REGISTRATION, [LAYERS, THUMBNAILS, SHIRT_COMPATIBLE, STANDALONE, JACKETS, SUITS])
+    print(json.dumps(page.evaluate(MATCHING, [SHIRT_COMPATIBLE, STANDALONE, SUITS, JACKETS])), flush=True)
     if matrix:
-        report = page.evaluate(MATRIX, CASES)
-        assert report['total'] == len(CASES) == 197 and not report['problems'], report
+        report = page.evaluate(MATRIX, CASES + SUIT_CASES)
+        assert len(CASES) == 197 and len(SUIT_CASES) == 270
+        assert report['total'] == len(CASES) + len(SUIT_CASES) and not report['problems'], report
         assert report['hands'] > 29000 and report['face'] > 73000, report
         print(json.dumps(report), flush=True)
+    check_suit_favorite()
+    check_home_suit()
     page.evaluate(SEED)
     saved = page.evaluate(PROTECTED)
     page.evaluate("HEWRSApp.showPage('wardrobe')")
@@ -345,6 +538,7 @@ def exercise(page, url, matrix):
         page.locator('#winter-back').click()
     page.locator('#winter-all').click()
     dialog.locator('canvas#winter-avatar[data-sweater-id]').wait_for(state='visible')
+    expect(dialog.locator('.wn-result strong').first).to_have_text('1 of 20')
     first = dialog.locator('#winter-avatar').get_attribute('data-sweater-id')
     page.locator('#winter-previous').click()
     expect(dialog.locator('.wn-result strong').first).to_have_text(re.compile(r'^(\d+) of \1$'))
