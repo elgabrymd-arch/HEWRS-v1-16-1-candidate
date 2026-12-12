@@ -7,8 +7,8 @@
   "baseline_manifest_sha256": "c2ebff6341b4c1b23eb08f3524f57d3640ad80e732c540b26f0ea0d189de6de8",
   "continuous_runtime": "runtime/continuous-shirts-4fae538c1847c9f7d1e9.js",
   "continuous_runtime_sha256": "4fae538c1847c9f7d1e9fd2a1c4e478a5f3d230b68b60ba2b7f69c2c543d6470",
-  "runtime": "runtime/avatar-v3-candidate-bf416fa3a60390494ff8.js",
-  "runtime_sha256": "bf416fa3a60390494ff883969df74c413ec8f24c452903be8c0e16c3cad5eeb8",
+  "runtime": "runtime/avatar-v3-candidate-9d3f660ebb1cef2cc5da.js",
+  "runtime_sha256": "9d3f660ebb1cef2cc5da055ef158e6917d746f76254a49a099f4d36abc3fccab",
   "source_specification": "data/avatar-v3-candidate.json",
   "source_specification_sha256": "9f0a135ab18ea14b467c44930068ff274cc70a573a83c9dac4a22b1a96b70c3e",
   "source_modules": {
@@ -50,8 +50,8 @@
     "right_hand": "3cd3d8ec5d3e66dcf9cd1e525e952e87a1057f968e846f453f314de65669d3d9"
   },
   "entrypoints": {
-    "index.html": "6aa12d18fc012f35078daac2498122a5c09985272cbb76d869e56af674d47bbc",
-    "app.html": "6aa12d18fc012f35078daac2498122a5c09985272cbb76d869e56af674d47bbc"
+    "index.html": "8b14f655cc572bf958dc1eb2d33801e526e4e8a446abb1e19ac44167d0c3d4bc",
+    "app.html": "8b14f655cc572bf958dc1eb2d33801e526e4e8a446abb1e19ac44167d0c3d4bc"
   },
   "rollback_entrypoint": "avatar-v2-reference.html",
   "garments_and_scoring": "original_sources_preserved_v3_all_shirt_collar_cuff_and_tie_display_registration",
@@ -188,7 +188,7 @@
     "files": {
       "src/winter.css": "58aa31e9e90f86f85565f30bc33a843173cbfc76fb74dcb57c42377053f78f2b",
       "src/winter-cuffs.js": "495a20f84f17092c3e231f6a9be3ba7802487fb180538224778515af8222657d",
-      "src/winter-matching.js": "f1162ae8e05583f2cbdf9ba4d44121895b256d71e8fa57c15afaaf118a87bc6e",
+      "src/winter-matching.js": "12379f6b01ef3eeeb5f50293db025440d1391d5f8ad8c79eeb57e0989cdf72a9",
       "src/winter-renderer.js": "620fe015d3b633b454f644584ba30ef0a34c5225e5200eccda2ae276b70f7e98",
       "src/winter-app.js": "11d242d5207a477326c65c040b1807438158f7aeacb8a6fd8af82afdf46d907c",
       "assets/winter/SW001.png": "ffbc22076f76e9b8de6bdef77ad825a3d806b783cf25b7ff1df3ebb4e3987a77",
@@ -255,24 +255,24 @@
       "PJ008",
       "PJ009"
     ],
-    "revision": "hewrs.denim-trousers.2026-12-11.v1",
+    "revision": "hewrs.denim-trousers.2026-12-11.v2",
     "storage_migration": "none",
     "original_photos_included": false,
     "matching_rows": 298620,
     "files": {
-      "data/denim-trousers.json": "788ed50f7900900ac3caf64772eeef234392a8ac3a6e2bac5e93d11f28f75b4d",
-      "data/denim-trousers.js": "12ca6511bce8f307706db7ccbf3d97d8f67847f89fdd750281824be1382c078c",
+      "data/denim-trousers.json": "02c5d85a4847e6a6480b317617a66e301c247253fa29a277c94fb32f67760069",
+      "data/denim-trousers.js": "5a19947d50db74d2557e618e3c6b72c15f6a9bb3099c7968d7e9c0b9be5fd87d",
       "src/denim-trousers.js": "5fac31d87202ba11306b251b7a7027c64528e27f75c06485487e5f22df3f2ce8",
-      "data/denim-trousers-index.js": "7dc9daa9ea9800b2e1e77731a3586a418d072e9a4f58dc21eddf8fd3540b23e2",
+      "data/denim-trousers-index.js": "49278b6e06aff250100d23dc6caba61dd6be2f8cd875b9a03b3717376a0d168a",
       "src/denim-wardrobe.js": "7c86f46d4a321bb3add1ffe37cdeea25c1f841c7473e55247c982338dd59e23f",
       "src/denim.css": "dd1169f818dfd66d1c5ef07cf6bdd75939aaf2cb452a5dc7b020989ebbef61a2",
       "src/denim-reviewed.js": "dab37a15c5403546f1a349b88dde6b7c3723e09a5ac26e8c7a288fe5d372cfdf",
-      "tools/register_denim.cjs": "595b509682681c78c90ab1b3279bfee94e3cb8aaa9655b22d6be25fb5e64b05e",
+      "tools/register_denim.cjs": "c6b3810ccef847a5259319ec36b59e696ffda48ee8dc039bf604fde3170bf8cd",
       "tools/build_denim_index.cjs": "25a122ce6d64b7dbf62547011519d90782266471ea3c7f699f0b88359bdadc10",
       "assets/denim/PJ001-render-bd311ce1d7077334.png": "bd311ce1d7077334c2bcdbb65230a9b113e0ef0e502f5009308932cf8032e0ea",
       "ui/option-cards/7b6c6554823b36f94974a669c3a04695650154e21e316fe1b6277179aae3b700.png": "7b6c6554823b36f94974a669c3a04695650154e21e316fe1b6277179aae3b700",
-      "assets/denim/PJ002-render-70230233f5ffd975.png": "70230233f5ffd975fa26106cddf69627bdc7b1805fc3ec0b1917bee5eaff87ca",
-      "ui/option-cards/e5182c5f519a997a1dd3989d4869fc8a2f980df4e47ad4b7314863131277f05d.png": "e5182c5f519a997a1dd3989d4869fc8a2f980df4e47ad4b7314863131277f05d",
+      "assets/denim/PJ002-render-0d95d0b40f7937b2.png": "0d95d0b40f7937b272c9756b5ac766c2fddffa86c586e55d4306ebb94e6e2d65",
+      "ui/option-cards/6765cec32ab853eb7c00a9325d0cd7281319e391ef487b36b0b8861491aa7149.png": "6765cec32ab853eb7c00a9325d0cd7281319e391ef487b36b0b8861491aa7149",
       "assets/denim/PJ003-render-1326ce70239794d6.png": "1326ce70239794d68d0847624333ea9dc2955e939c8979712b59c568647db58d",
       "ui/option-cards/1fffe4363c483ae430420978ff7efc16810fdd7d5ece48328e717132796b1392.png": "1fffe4363c483ae430420978ff7efc16810fdd7d5ece48328e717132796b1392",
       "assets/denim/PJ004-render-0ee93fc85519b414.png": "0ee93fc85519b4147c34af961e8f1018192a15ec9271dc9ee1b688e62fc00207",
@@ -286,7 +286,9 @@
       "assets/denim/PJ008-render-7cc4cead27891777.png": "7cc4cead278917773a76441a8e18b1033732475b9f61af44b53c0411a9514a52",
       "ui/option-cards/27a5de37bfc3f95cbf78dc9afa8e07c6372d3b7d6c5392d8617c2b937ff1b77e.png": "27a5de37bfc3f95cbf78dc9afa8e07c6372d3b7d6c5392d8617c2b937ff1b77e",
       "assets/denim/PJ009-render-815503691c84fa6f.png": "815503691c84fa6f93fb50eee2bbef10200209d77ffc4fbdafeea2a927e55840",
-      "ui/option-cards/5b707c8bbc8d0cafcdfffe11a9f3746d0471054e5bd6283dcde0655d9709d4bf.png": "5b707c8bbc8d0cafcdfffe11a9f3746d0471054e5bd6283dcde0655d9709d4bf"
+      "ui/option-cards/5b707c8bbc8d0cafcdfffe11a9f3746d0471054e5bd6283dcde0655d9709d4bf.png": "5b707c8bbc8d0cafcdfffe11a9f3746d0471054e5bd6283dcde0655d9709d4bf",
+      "assets/denim/PJ002-render-70230233f5ffd975.png": "70230233f5ffd975fa26106cddf69627bdc7b1805fc3ec0b1917bee5eaff87ca",
+      "ui/option-cards/e5182c5f519a997a1dd3989d4869fc8a2f980df4e47ad4b7314863131277f05d.png": "e5182c5f519a997a1dd3989d4869fc8a2f980df4e47ad4b7314863131277f05d"
     }
   }
 }

@@ -127,6 +127,17 @@ def run(engine, url, screenshots):
         p.locator('#generate-options').click()
         p.wait_for_function("()=>HEWRSApp.state().page==='outfits' && !HEWRSApp.state().busy")
         assert p.evaluate("HEWRSApp.state().optionCount===20 && HEWRSApp.state().report.options.every(o=>o._hewrsConnected.canonical_selection.pantId==='PJ002')")
+        assert 'Apricot tan jeans' in p.locator('#option-card-items').inner_text()
+        assert p.evaluate('HEWRSApp.renderer.last().pantId')=='PJ002'
+        shot('apricot-outfit')
+        p.locator('[data-page=home]').click()
+        p.locator('#jeans-home').click()
+        p.locator('[data-record-id=PJ002]').click()
+        p.locator('#jeans-sweater').click()
+        p.locator('#winter-avatar[data-pant-id="PJ002"][data-sweater-id]').wait_for()
+        assert p.evaluate("HEWRSWinterMatching.options.pants.find(p=>p.id==='PJ002').apricot")
+        shot('apricot-knit')
+        p.locator('#winter-close').click()
         # Render every pair on both registered paths without recording wear.
         for row in PAIRS:
             data = p.evaluate("""async id=>{

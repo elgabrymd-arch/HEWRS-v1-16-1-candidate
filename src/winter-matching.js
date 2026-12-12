@@ -134,7 +134,7 @@
   // The more casual finishes move down the list at work and at dinner.
   const jeans = {
     PJ001:{warm:true, note:'The dark olive jeans add an earthy tone beneath the knit.'},
-    PJ002:{warm:true, note:'The sand jeans bring a warm neutral tone to the outfit.'},
+    PJ002:{warm:true, note:'The apricot tan jeans add a soft orange tone.'},
     PJ003:{relaxed:true, note:'Wear the knit untucked over the drawstring waist.'},
     PJ004:{note:'The ivory jeans keep the lower half light.'},
     PJ005:{warm:true, relaxed:true, note:'The khaki utility pockets give the knit a relaxed finish.'},
@@ -158,6 +158,19 @@
     SW010:['PJ009','PJ001','PJ007','PJ008','PJ003','PJ005','PJ002','PJ004','PJ006'],
     SW011:['PJ001','PJ009','PJ008','PJ005','PJ003','PJ002','PJ007','PJ004','PJ006']
   };
+
+  // Insert light, muted orange denim according to the knit colour. Preserve
+  // the relative order of the other pairs and every exact selection.
+  function jeansRank(sw,pant) {
+    const order = jeansOrder[sw.id];
+    if (!pant.apricot) return order.indexOf(pant.id);
+    const colour = sw.dna.color;
+    if (/navy|slate blue/i.test(colour)) return 0;
+    if (/charcoal|black/i.test(colour)) return 1;
+    if (/heather gray/i.test(colour)) return 2;
+    if (/camel|caramel/i.test(colour)) return order.length-1;
+    return 4;
+  }
 
   // Read the fully connected catalogue lazily, including the append-only
   // trouser and footwear overlays. No mapping for unresolved colour profiles.
@@ -183,9 +196,11 @@
     if (choices) return choices;
     const c = root.HEWRSApp.connection, b = c.blazerConnection, r = root.HEWRSWinterRenderer;
     const pants = c.trouserProfiles.boundIds.map(id => {
-      const p = b.knownPant(id);
+      const p = b.knownPant(id), dna = p.record.dna;
       return {id, name:p.label, historyId:p.historyId, profile:c.trouserProfiles.record(id).profile_id,
         shade:p.record.shade, colorway:p.colorway, chino:/chino/i.test(p.record.shade),
+        apricot:!!(Object.hasOwn(jeans,id) && dna?.color_family==='orange' &&
+          dna.temperature==='warm' && dna.value==='light' && dna.saturation==='muted'),
         jeans:Object.hasOwn(jeans,id)};
     });
     const profiles = new Set(pants.map(p => p.profile));
@@ -275,6 +290,9 @@
         SW011:'The shallow V follows the line of the lapels.'
       };
       return contrast[sw.id] + (shirt ? ' The white collar frames the knit. ' : ' ') + finish;
+    }
+    if (pant.apricot && /navy|slate blue|charcoal|black/i.test(sw.color)) {
+      return 'The dark knit contrasts with the light orange undertone of the apricot tan jeans. ' + finish;
     }
     if (pant.jeans) return jeans[pant.id].note + ' ' + finish;
     const trousers = trouserNames[pant.profile] + ' trousers';
@@ -402,7 +420,7 @@
         for (const pant of suit ? [null] : bottoms) {
           const profile = pant?.profile;
           const pair = pant?.jeans ? jeans[pant.id] : null;
-          const pantRank = suit ? 0 : pair ? jeansOrder[sw.id].indexOf(pant.id) : palette.pants.indexOf(profile);
+          const pantRank = suit ? 0 : pair ? jeansRank(sw,pant) : palette.pants.indexOf(profile);
           if (pantRank < 0 || (blazerId && !jacket.profiles.includes(profile))) continue;
           const casual = pant?.chino || !!(pair && (weekend || pair.relaxed));
           const evening = ['P02','P05','P06'].includes(profile) || pant?.id === 'PJ009' || pant?.id === 'PJ001';

@@ -17,6 +17,19 @@ A.deepEqual(snapshot(),before);
 A.equal(sha('data/inputs.json'),g.HEWRS_INPUT_SHA256);
 A.deepEqual(plain(g.HEWRS_DENIM_TROUSERS_DATA),require('../data/denim-trousers.json'));
 A.equal(j.ids.length,9);
+// The two independent colour parsers group orange hues under "rust".
+// The lightness and low chroma distinguish this pair from dark rust.
+const apricot=j.record('PJ002'), orange=c.engine.get('P10').primary;
+A.equal(apricot.source_photo.sha256,'42a0b80e9a8487766ef38005db245d28519128042c9a74ceffad8150c675137b');
+A.equal(apricot.binding.record.dna.color_family,'orange');
+A.equal(apricot.binding.record.shade,apricot.feature.primary_text);
+A.equal(orange.family,'rust');
+A.equal(orange.value,4);
+A.equal(orange.temperature,'warm');
+const shade=c.hybrid.researchPreference.profile('pants-PJ002').primary;
+A.equal(shade.hue,orange.hue);
+A.ok(shade.value>=4 && shade.saturation<0.35);
+A.equal(j.record('PJ006').binding.label,'Stone taupe panel jeans');
 A.equal(c.blazerConnection.pantIds.length,34);
 A.equal(c.trouserProfiles.boundIds.length,25);
 A.deepEqual(plain(c.trouserProfiles.unboundIds),plain(old.connection.trouserProfiles.unboundIds));

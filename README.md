@@ -15,7 +15,7 @@ To start with a blazer, choose **Suit / Blazer** on Home and leave **Bottoms** o
 | ID | Pair | Visible detail |
 |---|---|---|
 | PJ001 | Dark olive brown | Tonal stitching and eagle patch |
-| PJ002 | Sand beige | Dark waist tabs and riveted pockets |
+| PJ002 | Apricot tan | Light muted orange undertone, dark waist tabs and riveted pockets |
 | PJ003 | Olive grey | Drawstring waist and welt pockets |
 | PJ004 | Ivory white | Medallion patch |
 | PJ005 | Khaki olive | Utility pocket |

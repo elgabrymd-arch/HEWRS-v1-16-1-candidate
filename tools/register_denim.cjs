@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 // Reproduce with sharp 0.35.6. The optional source directory holds three
-// external generated sheets, identified by file digest, in any filename order.
+// generated sheets and the approved apricot PJ002 front, identified by digest.
 //   node tools/register_denim.cjs <directory> --write > registrations.json
 //   node tools/register_denim.cjs <directory> --check
 // Without a directory, --check verifies the installed assets and their geometry.
@@ -16,6 +16,7 @@ const read = p => fs.readFileSync(path.join(ROOT, p));
 const template = 'assets/ivory-trousers/PW003-render-622b2fdb6a44ce71.png';
 const alphaHash = '4f8e3871f9d8f9a14cf1abaccd4723055bf4234f421180d0e22930ea43cd7d55';
 const dims = { width: 996, height: 2748, channels: 4 };
+const apricot = 'cfc02d76ebfc0748ebc6c602e38fb2f06a158d58f9d868239f038c79aa0bcc9b';
 const sheets = [
   // First and last continuous rows of cloth, keeping the hem stitching.
   ['c8923c892555f1712016a896aee6e67a4daff40ec406e2471cf8a07dfb901064', 31, 997],
@@ -89,8 +90,10 @@ async function thumbnail(source) {
   for (let i = 3; i < buffer.length; i += 4) {
     buffer[i] = buffer[i] < 12 ? 0 : Math.min(255, Math.round(buffer[i] * 255 / 252));
   }
-  return sharp(buffer, {raw: {width: 512, height: 1024, channels: 4}})
-    .resize(112, 224).extend({left: 40, right: 40, top: 0, bottom: 0, background: '#00000000'})
+  const width = source.width===1024 ? 150 : 112;
+  const margin = (192-width)/2;
+  return sharp(buffer, {raw: {width: source.width, height: source.height, channels: 4}})
+    .resize(width, 224).extend({left: margin, right: margin, top: 0, bottom: 0, background: '#00000000'})
     .png({compressionLevel: 9}).toBuffer();
 }
 
@@ -134,6 +137,9 @@ async function main() {
       const p = path.join(dir, filename);
       lookup.set(sha(fs.readFileSync(p)), p);
     }
+    assert(lookup.has(apricot),'Missing approved PJ002 apricot front');
+    const approved = await decode(fs.readFileSync(lookup.get(apricot)));
+    assert.deepEqual([approved.width, approved.height], [1024,1536]);
     const ref = await decode(read(template)), target = contours(ref, 1210, 2514, 1);
     assert.equal(target.split, 1397);
     if (write) fs.mkdirSync(path.join(ROOT,'assets/denim'), {recursive:true});
@@ -145,8 +151,8 @@ async function main() {
       for (let col = 0; col < 3; ++col) {
         const id = 'PJ00' + (row * 3 + col + 1);
         const cell = sheet.clone().extract({left: col * 512, top: 0, width: 512, height: 1024});
-        const source = {data: await cell.raw().toBuffer(), width: 512, height: 1024};
-        const from = contours(source, top, bottom, 220);
+        const source = id === 'PJ002' ? approved : {data: await cell.raw().toBuffer(), width: 512, height: 1024};
+        const from = id === 'PJ002' ? contours(source,42,1522,220) : contours(source, top, bottom, 220);
         const [layer, thumb] = await Promise.all([register(ref, target, source, from), thumbnail(source)]);
         await verify(id, layer, thumb);
         const m = result[id] = metadata(id, layer, thumb);

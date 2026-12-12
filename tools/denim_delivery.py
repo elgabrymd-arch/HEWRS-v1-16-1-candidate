@@ -11,6 +11,14 @@ MODULES = ('data/denim-trousers.js', 'src/denim-trousers.js', 'data/denim-trouse
 WARDROBE = 'src/denim-wardrobe.js'
 STYLE = 'src/denim.css'
 IDS = ['PJ00'+str(i) for i in range(1,10)]
+# Preserve the two files referenced by older cached versions. Neither can
+# stand in for the approved apricot pair in a new build.
+PREVIOUS_PJ002 = {
+    'assets/denim/PJ002-render-70230233f5ffd975.png': (
+        '70230233f5ffd975fa26106cddf69627bdc7b1805fc3ec0b1917bee5eaff87ca', (996,2748)),
+    'ui/option-cards/e5182c5f519a997a1dd3989d4869fc8a2f980df4e47ad4b7314863131277f05d.png': (
+        'e5182c5f519a997a1dd3989d4869fc8a2f980df4e47ad4b7314863131277f05d', (192,224)),
+}
 
 
 def replace_once(code, text, change):
@@ -93,6 +101,9 @@ def record(root=ROOT):
         png(root,layer['url'],layer['sha256'],(996,2748))
         png(root,thumb['src'],thumb['sha256'],(192,224))
         names.extend([layer['url'],thumb['src']])
+    for path, (digest, dimensions) in PREVIOUS_PJ002.items():
+        png(root,path,digest,dimensions)
+        names.append(path)
     if len(set(names)) != len(names):
         raise ValueError('Duplicate jeans source')
     return {'ids':IDS, 'revision':data['revision'], 'storage_migration':'none',

@@ -1,6 +1,6 @@
 {
   "schema": "hewrs.denim-trousers.v1",
-  "revision": "hewrs.denim-trousers.2026-12-11.v1",
+  "revision": "hewrs.denim-trousers.2026-12-11.v2",
   "source_lock": "3e60ce18a0295c6801983ce91dda296efec458b275f523523dee1e3915db7516",
   "records": [
     {
@@ -135,7 +135,7 @@
       "asset_status": "REGISTERED"
     },
     {
-      "revision": "hewrs.denim-trousers.2026-12-11.v1",
+      "revision": "hewrs.denim-trousers.2026-12-11.v2",
       "source_lock": "3e60ce18a0295c6801983ce91dda296efec458b275f523523dee1e3915db7516",
       "physical_id": "PJ002",
       "pant_profile_id": "P10",
@@ -148,8 +148,8 @@
       "feature": {
         "id": "P10",
         "category": "pant_color_profile",
-        "description": "Sand beige jeans",
-        "primary_text": "Light sand beige",
+        "description": "Apricot tan jeans",
+        "primary_text": "Light muted apricot-orange tan",
         "secondary_text": [],
         "pattern_text": "Solid",
         "texture_text": "Smooth with subtle seams",
@@ -165,7 +165,7 @@
           "authority": "owner_photo_visual_observation"
         },
         "authority_notes": [
-          "Indoor photograph, rear view. Shade is an estimate.",
+          "Owner confirmed the warmer orange undertone and approved the apricot-tan rendering. The precise shade is an estimate.",
           "The avatar uses the registered silhouette. Hidden details and length are inferred.",
           "Fit, fibre content, size and exact material remain unverified."
         ],
@@ -174,7 +174,7 @@
         },
         "asset_binding": {
           "source_photo_sha256": "42a0b80e9a8487766ef38005db245d28519128042c9a74ceffad8150c675137b",
-          "registered_layer_sha256": "70230233f5ffd975fa26106cddf69627bdc7b1805fc3ec0b1917bee5eaff87ca"
+          "registered_layer_sha256": "0d95d0b40f7937b272c9756b5ac766c2fddffa86c586e55d4306ebb94e6e2d65"
         },
         "normalization_status": "PHOTO_DESCRIPTION_NORMALIZATION_NOT_PHYSICAL_MEASUREMENT",
         "fibre_composition": null,
@@ -183,15 +183,15 @@
       "binding": {
         "id": "PJ002",
         "historyId": "pants-PJ002",
-        "label": "Sand beige jeans",
-        "colorway": "PJ002_LIGHT_SAND_BEIGE",
+        "label": "Apricot tan jeans",
+        "colorway": "PJ002_LIGHT_APRICOT_ORANGE_TAN",
         "identityPolicy": "APPEND_ONLY_NEW_PHYSICAL_GARMENT",
         "record": {
           "brand": null,
           "brand_confirmed": false,
-          "shade": "Light sand beige",
+          "shade": "Light muted apricot-orange tan",
           "details": "Belt loops, rear yoke, riveted patch pockets and dark woven tabs",
-          "color_code": "light_sand_beige",
+          "color_code": "light_apricot_orange_tan",
           "hem_module": "plain",
           "fibre_composition": null,
           "fit": null,
@@ -199,21 +199,22 @@
           "front_construction": null,
           "dna": {
             "type": "Jeans",
-            "color_family": "beige",
+            "color_family": "orange",
             "families": [
+              "orange",
               "beige"
             ],
             "temperature": "warm",
             "value": "light",
             "value_ordinal": 4,
-            "saturation": "low",
+            "saturation": "muted",
             "pattern": "Solid",
             "surface": "Smooth with subtle seams",
             "sheen": "low",
             "front_construction": null,
             "view": "rear",
             "mark": null,
-            "styling": "Dark knit or blue shirt, navy blazer and brown loafers",
+            "styling": "Navy or charcoal knit, or a light blue shirt with a navy blazer and brown loafers.",
             "exact_color_calibrated": false,
             "fabric_composition": null,
             "fit": null,
@@ -226,15 +227,21 @@
             ],
             "source_sha256": "42a0b80e9a8487766ef38005db245d28519128042c9a74ceffad8150c675137b",
             "notes": [
-              "Indoor photograph, rear view. Shade is an estimate.",
+              "Owner confirmed the warmer orange undertone and approved the apricot-tan rendering. The precise shade is an estimate.",
               "The avatar uses the registered silhouette. Hidden details and length are inferred.",
               "Fit, fibre content, size and exact material remain unverified."
-            ]
+            ],
+            "colour_correction": {
+              "source": "owner_confirmed_orange_undertone",
+              "render_source_sha256": "cfc02d76ebfc0748ebc6c602e38fb2f06a158d58f9d868239f038c79aa0bcc9b",
+              "colour_rendering_approved": true,
+              "calibrated": false
+            }
           }
         },
         "layer": {
-          "url": "assets/denim/PJ002-render-70230233f5ffd975.png",
-          "sha256": "70230233f5ffd975fa26106cddf69627bdc7b1805fc3ec0b1917bee5eaff87ca",
+          "url": "assets/denim/PJ002-render-0d95d0b40f7937b2.png",
+          "sha256": "0d95d0b40f7937b272c9756b5ac766c2fddffa86c586e55d4306ebb94e6e2d65",
           "rect": [
             0,
             0,
@@ -245,8 +252,8 @@
         }
       },
       "thumbnail": {
-        "src": "ui/option-cards/e5182c5f519a997a1dd3989d4869fc8a2f980df4e47ad4b7314863131277f05d.png",
-        "sha256": "e5182c5f519a997a1dd3989d4869fc8a2f980df4e47ad4b7314863131277f05d",
+        "src": "ui/option-cards/6765cec32ab853eb7c00a9325d0cd7281319e391ef487b36b0b8861491aa7149.png",
+        "sha256": "6765cec32ab853eb7c00a9325d0cd7281319e391ef487b36b0b8861491aa7149",
         "width": 192,
         "height": 224,
         "source_key": "pants/PJ002/generated_front",
