@@ -218,8 +218,8 @@ function decorateDetails(body,row,group) {
 // preference, Classic classification and explicit tie requirements intact.
 function preferences(config,p) {
   const fixedPair = p.bottoms.mode==='item' && records.has(p.bottoms.id);
-  const noTieBlazer = p.bottoms.mode==='any' && p.topwear.mode==='item' &&
-    ['blazer-source-B06','blazer-source-B10','blazer-source-B11'].includes(p.topwear.id);
+  const noTieBlazer = p.topwear.mode==='item' && (p.topwear.id==='blazer-source-B11' ||
+    (p.bottoms.mode==='any' && ['blazer-source-B06','blazer-source-B10'].includes(p.topwear.id)));
   if ((fixedPair || noTieBlazer) && p.tie.mode==='any' &&
       config.style!=='CLASSIC' && !['tie_required','suit_required'].includes(config.formality)) {
     return {...p,tie:{mode:'none'}};

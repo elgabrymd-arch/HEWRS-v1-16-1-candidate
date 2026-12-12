@@ -660,7 +660,7 @@
     const {d} = read(), allow = allowedBy(snapshot,d);
     const candidates = new Set();
     const pick = (limit,usedIds) => {
-      const rows = match.generateForBlazer({...filter,limit,usedIds,allow,history:[...history.events,...d.wear]});
+      const rows = match.generateForHome({...filter,limit,usedIds,allow,history:[...history.events,...d.wear]});
       for (const s of rows) candidates.add(s.key);
       return rows;
     };

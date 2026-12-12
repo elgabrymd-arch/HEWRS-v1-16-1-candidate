@@ -8,9 +8,9 @@
 
 The last row of Home preferences has **Sweaters** on the left and **Jeans** on the right, directly above **Generate Options**. Both open their existing pickers. Selecting an exact pair still uses the Bottoms preference.
 
-## Sweater outfits with a selected blazer
+## Sweaters in Random and selected blazer outfits
 
-Choose a blazer on Home and tap **Generate Options**. A single list of up to 20 outfits includes compatible sweater looks alongside conventional outfits. Swipe through the cards or tap the **Sweaters** count to jump to the next one. The **Jeans** count includes jeans worn with sweaters.
+Leave **Suit / Blazer** on **Engine** and tap **Generate Options**. Random results now include sweaters worn alone and under eligible blazers. Selecting a blazer keeps that jacket in every look. The first recommendation stays in place. Swipe through up to 20 outfits or tap **Sweaters** or **Jeans** to jump to the next match. The jeans count includes sweaters with and without a blazer.
 
 | Feels-like temperature | Eligible automatic sweater combinations |
 |---|---|
@@ -19,11 +19,14 @@ Choose a blazer on Home and tap **Generate Options**. A single list of up to 20 
 
 B01, B06, B08 and B10 keep their normal blazer results without automatic sweater additions. The dedicated Sweaters picker retains its own layering rules. The app uses the current feels-like reading, the forecast feels-like high for a future date, or the manual weather choice. Older manual 40–54°F entries remain unchanged and count as unknown for this cutoff.
 
-Exact selections, applicable exclusions, wardrobe compatibility and history can reduce the number of matches. Shared shoes, shirts and bottoms count toward their existing unlocked limits across the whole list. Knits remain tie-free and watch-free. Save, hide and confirm sweater wear through the same records used by **Sweaters → My looks**.
+Exact selections, exclusions, compatibility and history can reduce the number of matches. Shared blazers, shoes, shirts and bottoms count toward their existing unlocked limits across the whole list, including when replacing a rejected outfit. Knits remain tie-free and watch-free. Save, hide and confirm sweater wear through **Sweaters → My looks**.
+
+**B11 in Hybrid.** The safari jacket works with an understated, non-lustrous open-collar shirt and approved loafers. For shirt outfits, approved dressy sneakers still count as Modern. Sweater outfits follow the knitwear rules. All B11 options exclude ties and formal dress shoes. An exact pair of trousers keeps the same B11 no-tie rule. The app leaves saved preferences unchanged.
 
 ```bash
 node tests/blazer-weather.cjs
 node tests/blazer-knits.cjs
+node tests/b11-hybrid.cjs
 python3 tests/blazer-sweaters-browser.py --browser chromium
 python3 tests/blazer-sweaters-browser.py --browser webkit
 ```

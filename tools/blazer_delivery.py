@@ -5,13 +5,24 @@ from ivory_trousers_delivery import read
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = 'src/blazer-results.js'
-SOURCES = (MODULE, blazer_weather_delivery.MODULE)
+STYLE = 'src/blazer-style.js'
+SOURCES = (MODULE, blazer_weather_delivery.MODULE, STYLE)
 
 
 def install(code):
     code = blazer_weather_delivery.install(code)
     jeans = read(ROOT, 'src/denim-wardrobe.js').decode()
     changes = (
+        # Keep the frozen vendor file and V2 intact. Share the same evidence
+        # for feasibility, complete selections, verification and display.
+        ('function classifyStyle(top,shirt,tie,compatibility,accessories){',
+         read(ROOT, STYLE).decode()+'\nfunction classifyBaseStyle(top,shirt,tie,compatibility,accessories){'),
+        ('conflicts,classifyStyle,contextCheck,weights}', 'conflicts,footwearStyle,classifyStyle,contextCheck,weights}'),
+        *((shoe+".subcategory==='Sneakers'?'sneaker':'other'",
+           'globalThis.HEWRSEnsembleCompletion.footwearStyle('+shoe+')')
+          for shoe in ('items.shoes','shoes','shoe','x')),
+        ("connection.catalogue.shoes.find(x=>x.id===current.shoeId)?.subcategory==='Sneakers'?'sneaker':'other'",
+         'globalThis.HEWRSEnsembleCompletion.footwearStyle(connection.catalogue.shoes.find(x=>x.id===current.shoeId))'),
         (jeans, read(ROOT, MODULE).decode()+'\n'+jeans),
         ('installJeansHome();','installJeansHome();installBlazerResults();'),
         ('root.HEWRSApp=Object.freeze({version:APP_VERSION,', 'root.HEWRSApp=Object.freeze({exposeKnitState,refreshBlazerRecords,version:APP_VERSION,'),
@@ -23,10 +34,41 @@ def install(code):
           if(regular.length===shown.length)return r;
           $('outfit-summary').textContent=shown.length+' options · '+(shown.length-regular.length)+' sweater looks · '+weatherSummary(q.environment);
           return {...r,options:shown,returned_options:shown.length};"""),
-        ('rejectionRemoved=null;\n  rejectionSummary(reason);refreshHistory();',
-         'rejectionRemoved=null;\n  tryBlazerList(q);rejectionSummary(reason);refreshHistory();'),
-        ("recordTieSuggestions(q,next.slice(kept),exposureId,'refill');",
-         "recordTieSuggestions(q,next.slice(kept).filter(o=>visibleList().includes(o)),exposureId,'refill');"),
+        # A rejected conventional look frees one slot. Retained sweaters
+        # reserve shared physical items without creating fake shirt outfits.
+        ('function create(q){const p=prefs(q),exempt=new Set(exactLocks(q)),counts=new Map(),seen=new Set(),clothing=new Set();',
+         '''function create(q,reserved=[]){const p=prefs(q),exempt=new Set(exactLocks(q)),counts=new Map(),seen=new Set(),clothing=new Set();
+ for(const ids of reserved)for(const id of ids)counts.set(id,(counts.get(id)||0)+1);'''),
+        ('function* steps(q,catalogue,history,retainedOptions=null,replaceFor=null,replaceParts=null){',
+         'function* steps(q,catalogue,history,retainedOptions=null,replaceFor=null,replaceParts=null,reserved=[]){'),
+        ('retained=[],capacity=root.HEWRSOptionSetPolicy.create(q);',
+         'retained=[],capacity=root.HEWRSOptionSetPolicy.create(q,reserved);'),
+        ('const refillLimit=replacing?Math.min(q.limit,retainedRows.length+1):q.limit;',
+         'const slots=q.limit-reserved.length,refillLimit=replacing?Math.min(slots,retainedRows.length+1):slots;'),
+        ('it=steps(v.q,cat,v.h,v.retainedOptions,v.replaceFor,v.replaceParts);',
+         'it=steps(v.q,cat,v.h,v.retainedOptions,v.replaceFor,v.replaceParts,copy(opts.reservedKnits||[]));'),
+        ('const previous=options,priorIndex=optionIndex;',
+         'const previous=visibleList().filter(o=>!knitOf(o)),priorIndex=previous.indexOf(currentOption);'),
+        ('options=previous.filter(o=>gate.allowed(connection.selectionFromOption(o,lastRequest).selection,lastRequest.context));',
+         'options=retainShown(options,previous.filter(o=>gate.allowed(connection.selectionFromOption(o,lastRequest).selection,lastRequest.context)));'),
+        ('const target=root.HEWRSOptionSetPolicy.target,count=options.length;',
+         'const target=root.HEWRSOptionSetPolicy.target,count=visibleList().length;'),
+        ('const retained=options.slice(),retainedValues=retained.map(stable),',
+         'const reservedKnits=knitReservations(),regularTarget=target-reservedKnits.length;\n const retained=options.slice(),retainedValues=retained.map(stable),'),
+        ('if(kept<target){','if(kept<regularTarget){'),
+        ("'Keeping '+kept+' choices and finding '+(target-kept)+' replacement'+(target-kept===1",
+         "'Keeping '+(kept+reservedKnits.length)+' choices and finding '+(regularTarget-kept)+' replacement'+(regularTarget-kept===1"),
+        ('if(generated.options.length>=target)break;', 'if(generated.options.length>=regularTarget)break;'),
+        ('retainedOptions:priorRows,replaceFor:source,', 'reservedKnits,retainedOptions:priorRows,replaceFor:source,'),
+        ('next.length>=kept&&next.length<=target,', 'next.length>=kept&&next.length<=regularTarget,'),
+        ("+next.length+' of '+target+' outfits are available.')", "+(next.length+reservedKnits.length)+' of '+target+' outfits are available.')"),
+        ("next.length<target?'Only '+next.length+' eligible,", "next.length<regularTarget?'Only '+(next.length+reservedKnits.length)+' eligible,"),
+        ('options=next;optionIndex=index;currentOption=index>=0?options[index]:null;',
+         'commitRefill(next,kept);optionIndex=index;currentOption=index>=0?options[index]:null;'),
+        ('refill:{target,count:options.length,retained:kept,added,pending:false,',
+         'refill:{target,count:visibleList().length,retained:kept+reservedKnits.length,added,pending:false,'),
+        ('return {added,retained:kept,count:options.length,target,reason};',
+         'return {added,retained:kept+reservedKnits.length,count:visibleList().length,target,reason};'),
         ("current=copy(s);pendingInitialOutfit=null;", "clearKnit();current=copy(s);pendingInitialOutfit=null;"),
         ("function displayCurrent(){updateJeansResults();", """function displayCurrent(){
           if(blazerList && blazerList.base!==options){clearKnit();blazerList=null;}
@@ -47,7 +89,7 @@ def install(code):
         ('function startLog(){if(!canLog()', 'function startLog(){if(activeKnit)return logBlazerKnit();if(!canLog()'),
         ('function canFavoriteCurrent(){return !!current', 'function canFavoriteCurrent(){return !activeKnit&&!!current'),
         ("if(current)body.append(el('p','Current: '+ids(current)", "if(current&&!activeKnit)body.append(el('p','Current: '+ids(current)"),
-        ("body.append(el('p',ids(current)+' · Display zoom", "body.append(el('p',(activeKnit?[activeKnit.blazerId,activeKnit.sweaterId,activeKnit.pantId,activeKnit.shoeId].join(' · '):ids(current))+' · Display zoom"),
+        ("body.append(el('p',ids(current)+' · Display zoom", "body.append(el('p',(activeKnit?[activeKnit.blazerId,activeKnit.sweaterId,activeKnit.pantId,activeKnit.shoeId].filter(Boolean).join(' · '):ids(current))+' · Display zoom"),
         ("canvas.getContext('2d').drawImage($('avatar'),0,0);wrap.dataset.fit=", "canvas.getContext('2d').drawImage($(activeKnit?'blazer-knit-display':'avatar'),0,0);wrap.dataset.fit="),
         ("source.getContext('2d').drawImage($('avatar'),0,0);", "source.getContext('2d').drawImage($(activeKnit?'blazer-knit-display':'avatar'),0,0);"),
         ("const models=options.length?options.map((o,i)=>cardModel(connection.selectionFromOption(o,lastRequest).selection,o,i+1,options.length)):",

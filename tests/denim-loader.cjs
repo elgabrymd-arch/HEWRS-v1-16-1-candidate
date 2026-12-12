@@ -12,8 +12,17 @@ function load({index=true,storage=memoryStorage()}={}) {
     .match(/SCRIPTS=(\[[^\n]+\])/)[1].replaceAll("'",'"'));
   function run(name) {
     let source = fs.readFileSync(path.join(root,name),'utf8');
-    if (name==='vendor/ensemble-completion.js') source = source.replace('map.set(r.id,normalize(r));',
-      'map.set(r.id,globalThis.HEWRSIssue22Matching.normalizeProfile(r,normalize(r)));');
+    if (name==='vendor/ensemble-completion.js') {
+      const style = fs.readFileSync(path.join(root,'src/blazer-style.js'),'utf8');
+      source = source.replace('map.set(r.id,normalize(r));',
+          'map.set(r.id,globalThis.HEWRSIssue22Matching.normalizeProfile(r,normalize(r)));')
+        .replace('function classifyStyle(',style+'\nfunction classifyBaseStyle(')
+        .replace('conflicts,classifyStyle,contextCheck,weights}', 'conflicts,footwearStyle,classifyStyle,contextCheck,weights}');
+    }
+    if (['src/connection.js','src/outfit-refill-engine.js','src/hybrid-stylist.js'].includes(name)) {
+      source = source.replace(/(items\.shoes|shoes|shoe|x)\.subcategory==='Sneakers'\?'sneaker':'other'/g,
+        'globalThis.HEWRSEnsembleCompletion.footwearStyle($1)');
+    }
     if (name==='src/owner-feedback.js') source = source.replace('!B01_CHINOS.has(pants)',
       '!B01_CHINOS.has(pants)&&!globalThis.HEWRSDenimTrousers?.isJeans(pants)');
     if (name==='src/outfit-refill-engine.js') {

@@ -89,7 +89,7 @@ function jeansOptionIndexes(){
  const indexes=[];
  for(const [i,o] of visibleList().entries()){
    const s=o._hewrsConnected?.canonical_selection;
-   if(s?.blazerId && root.HEWRSDenimTrousers.has(s.pantId))indexes.push(i);
+   if(root.HEWRSDenimTrousers.has(s?.pantId))indexes.push(i);
  }
  return indexes;
 }

@@ -1,4 +1,4 @@
-// A blazer selection presents a single ordered list. The conventional engine
+// Home presents one ordered list with or without a blazer anchor. The conventional engine
 // retains its own validated rows for rejection/refill. Sweater identities stay
 // in the knit ledger, never in the historical dress-shirt schema.
 let blazerList = null, activeKnit = null, knitCanvas = null, knitRenderer = null;
@@ -13,11 +13,11 @@ function visiblePosition() {
 function buildBlazerList(q,avoid=currentOption) {
  blazerList=null;
  const p=q?.prefs, top=p && ui.selectedTop(p);
- if(!q?.automatic || !options.length || top?.kind!=='blazer' ||
+ if(!q?.automatic || !options.length || (p?.topwear.mode!=='any' && top?.kind!=='blazer') ||
      (q.stylist && !['research','heuristic'].includes(q.stylist.mode)) ||
      !winter()?.blazerMatches || ['item','family'].includes(p.tie.mode) || p.watch.mode==='item')return;
  const cold=root.HEWRSWeather.below50(q.environment);
- const filter={blazerId:top.sourceId,occasion:q.context.occasion,style:q.executiveStyle,localDate:q.localDate,
+ const filter={blazerId:top?.sourceId,occasion:q.context.occasion,style:q.executiveStyle,localDate:q.localDate,
   requiredFormality:q.context.requiredFormality,below50:cold,
   environment:q.environment?.source==='not_assessed'?null:q.environment};
  for(const [role,key] of [['shirt','shirtId'],['shoes','shoeId'],['bottoms','pantId']]){
@@ -38,7 +38,7 @@ function buildBlazerList(q,avoid=currentOption) {
    if(avoid && options.includes(avoid) && !base.includes(avoid))base[base.length-1]=avoid;
    const usedIds=base.flatMap(o=>{
      const s=o._hewrsConnected.canonical_selection;
-     return [s.shirtId,s.shoeId,s.pantId].filter(Boolean);
+     return [s.blazerId,s.shirtId,s.shoeId,s.pantId].filter(Boolean);
    });
    const knits=match.pick(capacity,usedIds);
    if(knits.length<capacity){capacity=knits.length;continue;}
@@ -57,6 +57,34 @@ function tryBlazerList(q,avoid) {
 }
 function currentKnitAllowed(s){
  return !!(s && blazerList?.base===options && blazerList.match.allowed(s));
+}
+// Refill the visible list. Conventional candidates displaced by knits were
+// never shown. They neither occupy replacement slots nor count as approvals.
+function retainShown(previous,regular){
+ if(!blazerList || blazerList.base!==previous)return regular;
+ const retained=new Set(regular);
+ const rows=blazerList.rows.filter(row=>row.knit?currentKnitAllowed(knitOf(row)):retained.has(row));
+ const base=rows.filter(row=>!row.knit);
+ blazerList=rows.length>base.length?{...blazerList,base,rows}:null;
+ return base;
+}
+function knitReservations(){
+ const b=connection.blazerConnection;
+ return visibleList().filter(knitOf).map(row=>{
+   const s=knitOf(row);
+   return [s.blazerId && b.knownBlazer(s.blazerId).historyId,
+     b.knownPant(s.pantId).historyId,s.shirtId && 'shirt-'+s.shirtId,s.shoeId].filter(Boolean);
+ });
+}
+function commitRefill(next,kept){
+ if(blazerList?.base===options){
+   // The engine returns validated copies of the retained rows in order.
+   let i=0;
+   const rows=blazerList.rows.map(row=>row.knit?row:next[i++]);
+   need(i===kept,'The displayed list changed during replacement.');
+   blazerList={...blazerList,base:next,rows:rows.concat(next.slice(kept))};
+ }
+ options=next;
 }
 function publicBlazerState(state){
  const rows=visibleList();
@@ -77,14 +105,14 @@ function knitCard(s,index,total){
  const shoe=root.HEWRS_FINAL_SHOE_BINDINGS?.entries.find(r=>r.id===s.shoeId);
  const item=(role,id,label,image)=>({role,id,name:label,image:image?.src?{...image,source_key:image.source_key||id,sha256:image.sha256||id}:null});
  const items=[
-  item('Blazer',s.blazerId,name('blazers',s.blazerId),photo),
+  ...(s.blazerId?[item('Blazer',s.blazerId,name('blazers',s.blazerId),photo)]:[]),
   item('Sweater',sw.id,sw.name,{src:thumb.url+'?v='+thumb.sha256.slice(0,16),sha256:thumb.sha256}),
   ...(s.shirtId?[item('Shirt',s.shirtId,name('shirts',s.shirtId),(root.HEWRS_NON_SUIT_CARD_THUMBNAILS?.[s.shirtId]||thumbs.shirts[s.shirtId])?.no_tie)]:[]),
   item('Trousers',s.pantId,name('pants',s.pantId),pair?.thumbnail||thumbs.pants[s.pantId]),
   item('Shoes',s.shoeId,name('shoes',s.shoeId),shoe?.thumbnail||thumbs.shoes[s.shoeId])
  ];
  return {schema:'hewrs.blazer-knit.v1',selection:copy(s),key:s.key,title:'Option '+String(index+1).padStart(2,'0'),
-  position:index+1,total,date:ctx.localDate,origin:'Blazer with sweater',scoreLabel:'Sweater · No tie',scoreValue:'',items};
+  position:index+1,total,date:ctx.localDate,origin:s.blazerId?'Blazer with sweater':'Sweater',scoreLabel:'Sweater · No tie',scoreValue:'',items};
 }
 function clearKnit(){
  if(!activeKnit)return;
@@ -155,8 +183,9 @@ async function presentKnit(s){
      need(currentKnitAllowed(s),'The sweater or outfit history changed. Generate again.');
      const canv=$('blazer-knit-display');
      canv.getContext('2d').clearRect(0,0,996,2748);canv.getContext('2d').drawImage(knitCanvas,0,0);
-     canv.dataset.sweaterId=s.sweaterId;canv.dataset.pantId=s.pantId;canv.dataset.blazerId=s.blazerId;
-     canv.setAttribute('aria-label',[s.blazerId,s.sweaterId,s.pantId,s.shoeId].join(' · '));
+     canv.dataset.sweaterId=s.sweaterId;canv.dataset.pantId=s.pantId;
+     if(s.blazerId)canv.dataset.blazerId=s.blazerId;else delete canv.dataset.blazerId;
+     canv.setAttribute('aria-label',[s.blazerId,s.sweaterId,s.pantId,s.shoeId].filter(Boolean).join(' · '));
      activeKnit=s;presentFrame();displayCurrent();status('Sweater outfit ready.');return frame;
    };
    const gate=rejectionGate();
@@ -172,7 +201,7 @@ function chooseShown(i){
 function knitResultRow(s,i){
  const b=button('',async()=>{dismissSheet();const frame=await chooseShown(i);if(!frame?.cancelled)showPage('outfits');});
  b.className='fx-choice';b.dataset.sweaterId=s.sweaterId;
- b.append(el('span',(i+1)+' · '+[s.blazerId,s.sweaterId,s.pantId,s.shoeId].join(' · '),'fx-choice-id'),
+ b.append(el('span',(i+1)+' · '+[s.blazerId,s.sweaterId,s.pantId,s.shoeId].filter(Boolean).join(' · '),'fx-choice-id'),
   el('span',root.HEWRSWinterMatching.get(s.sweaterId).name,'fx-choice-name'),
   el('span','Sweater + '+(root.HEWRSDenimTrousers.has(s.pantId)?'jeans':'trousers'),'fx-option-score'));
  return b;

@@ -1,4 +1,4 @@
-"""Exercise the ordinary Home blazer flow in a disposable phone browser."""
+"""Exercise unanchored and blazer Home results in a disposable phone browser."""
 import argparse
 import functools
 import json
@@ -104,17 +104,41 @@ def run(engine, url, screenshots):
             rows = page.evaluate('HEWRSApp.state().report?.options?.map(o=>o._hewrsConnected.canonical_selection)')
             assert rows and len(rows) == 20, (name, page.locator('#outfit-empty').inner_text(), len(rows or []))
             assert page.evaluate('HEWRSApp.state().optionCount') == len(rows)
-            assert all(s['blazerId'] == blazer for s in rows), (name, rows)
+            if blazer:
+                assert all(s['blazerId'] == blazer for s in rows), (name, rows)
+            else:
+                assert all(p['mode'] == 'any' for p in prefs.values()), prefs
             if pants:
                 assert prefs['bottoms'] == {'mode':'item', 'id':pants}
                 assert all(s['pantId'] == pants for s in rows), (name, rows)
             else:
-                assert {s['pantId'] in JEANS for s in rows} == {True, False}, name
+                assert {s.get('pantId') in JEANS for s in rows} == {True, False}, name
             knit = [i for i, s in enumerate(rows) if s.get('sweaterId')]
             assert len(knit) < len(rows), name
             assert all(rows[i]['state'] == 'NO_TIE' for i in knit)
             kinds = {('jeans' if rows[i]['pantId'] in JEANS else 'trousers') for i in knit}
             assert kinds == expected, (name, kinds, rows)
+            if not blazer or blazer == 'B11':
+                assert len(knit) == (6 if 'trousers' in expected else 4), (name, knit)
+                assert 0 not in knit
+                assert all(rows[i].get('blazerId') not in ('B01','B06','B08','B10') for i in knit)
+                for role in ('sweaterId','blazerId','shirtId','pantId','shoeId','watchId'):
+                    if role == 'blazerId' and blazer:
+                        continue
+                    ids = [s[role] for s in rows if s.get(role)]
+                    assert all(ids.count(item) <= 2 for item in set(ids)), (name, role, ids)
+                if blazer == 'B11':
+                    allowed = page.evaluate('HEWRSOutfitFeedback.ownerBatch().B11.allowed_shoe_ids')
+                    assert all(s['state'] == 'NO_TIE' and s['shoeId'] in allowed for s in rows)
+                    assert page.evaluate("""HEWRSApp.state().report.options.every(o =>
+                        o.knit ? o._hewrsConnected.canonical_selection.style === 'HYBRID' :
+                        o._hewrsConnected.compatibility.style.classification === 'HYBRID' &&
+                        o.items.shoes.subcategory === 'Loafers')""")
+                    shot(name+'-shirt')
+                else:
+                    assert {bool(rows[i].get('blazerId')) for i in knit} == {True, False}
+                    jeans = [i for i,s in enumerate(rows) if s.get('pantId') in JEANS]
+                    assert page.locator('#jeans-next').inner_text() == 'Jeans · '+str(len(jeans))
             shortcut = page.locator('#blazer-knit-next')
             assert shortcut.is_visible() == bool(knit), name
             index = page.evaluate('HEWRSApp.state().optionIndex')
@@ -126,17 +150,26 @@ def run(engine, url, screenshots):
                     index = next((i for i in knit if i > index), knit[0])
                     shortcut.click()
                     visible(rows, index)
+                    if not rows[index].get('blazerId'):
+                        assert 'Blazer' not in page.locator('#option-card-items').inner_text()
+                        shot(name+'-solo')
                     kind = 'jeans' if rows[index]['pantId'] in JEANS else 'trousers'
                     if kind not in seen:
                         shot(name+'-'+kind)
                         seen.add(kind)
-                    if seen == expected:
+                    if seen == expected and blazer:
                         break
                 assert seen == expected
                 page.locator('#next-option').click()
                 visible(rows, (index+1) % len(rows))
                 page.locator('#prev-option').click()
                 visible(rows, index)
+                if not blazer:
+                    # Visit every jeans card, including knits with no jacket.
+                    for _ in jeans:
+                        index = next((i for i in jeans if i > index), jeans[0])
+                        page.locator('#jeans-next').click()
+                        visible(rows, index)
             else:
                 shot(name)
             assert page.evaluate('HEWRSApp.ui.snapshot()') == prefs
@@ -144,6 +177,7 @@ def run(engine, url, screenshots):
                            'knit_trousers':sum(rows[i]['pantId'] not in JEANS for i in knit)}
             home()
 
+        check('random', None, {'jeans'})
         choose('topwear', 'B03')
         assert page.evaluate("HEWRSApp.weather.request(HEWRSApp.state().context.localDate).source") == 'not_assessed'
         check('unassessed', 'B03', {'jeans'})
@@ -159,6 +193,13 @@ def run(engine, url, screenshots):
         choose('bottoms', None)
         choose('topwear', 'B08')
         check('cold-exempt', 'B08', set())
+        choose('topwear', None)
+        check('random-cold', None, {'jeans','trousers'})
+        page.locator('#style-button').click()
+        page.locator('#style-select').select_option('HYBRID')
+        page.locator('#fx-sheet-actions').get_by_text('Apply',exact=True).click()
+        choose('topwear', 'B11')
+        check('B11-hybrid', 'B11', {'jeans','trousers'})
         assert page.evaluate(RECORDS) == initial
         assert not errors, errors
         print(json.dumps({'browser':engine, 'cases':cases, 'records_unchanged':True, 'errors':errors}))

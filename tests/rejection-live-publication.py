@@ -148,7 +148,46 @@ def main():
     def rows(page):
         return page.evaluate('''()=>HEWRSApp.state().report.options.map(o=>({
             selection:o._hewrsConnected.canonical_selection,value:HEWRSOutfitFeedback.stable(o),
-            clothingKey:HEWRSOutfitFeedback.key(o._hewrsConnected.canonical_selection,'clothing')}))''')
+            clothingKey:o.knit ? HEWRSWinterMatching.key(o._hewrsConnected.canonical_selection)
+                : HEWRSOutfitFeedback.key(o._hewrsConnected.canonical_selection,'clothing')}))''')
+
+    def wait_for_card(page):
+        # The avatar and the sidebar images finish independently. Wait for
+        # the current card before another action can unmount its thumbnails.
+        page.wait_for_function('''()=>{
+            const images=[...document.querySelectorAll('#option-card-items img')];
+            return images.length>0 && images.every(i=>i.complete && i.naturalWidth>0);
+        }''',timeout=60000)
+
+    def valid_list(page, removed):
+        # The two ledgers have different garment keys. Verify the full visible
+        # list, including shared physical limits in this unanchored request.
+        return page.evaluate('''removed=>{
+            const a=HEWRSApp, s=a.state(), rows=s.report.options;
+            const regular=rows.filter(o=>!o.knit), knits=rows.filter(o=>o.knit);
+            if(!regular.length || knits.length!==4 ||
+               !a.connection.controller.verifyOptionSet(regular,s.request))return false;
+            const rejected=new Set(removed.map(x=>HEWRSOutfitFeedback.key(x,'clothing')));
+            const used=new Map(), clothing=new Set();
+            for(const o of rows){
+                const x=o._hewrsConnected.canonical_selection;
+                if(o.knit){
+                    if(!HEWRSWinterMatching.isValid(x) || x.state!=='NO_TIE' || x.watchId ||
+                       !HEWRSDenimTrousers.has(x.pantId) || ['B01','B06','B08','B10'].includes(x.blazerId) ||
+                       !HEWRSOutfitFeedback.ownerRuleCheck(x,{context:s.request.context}).allowed)return false;
+                    const key=[x.sweaterId,x.blazerId,x.pantId,x.shirtId].join('|');
+                    if(clothing.has(key))return false;
+                    clothing.add(key);
+                } else if(!a.ownerFeedback.allowed(x,s.request.context) ||
+                          rejected.has(HEWRSOutfitFeedback.key(x,'clothing')))return false;
+                for(const id of [x.sweaterId,x.suitId,x.blazerId,x.shirtId,x.pantId,x.shoeId,x.watchId,
+                                 x.state==='NO_TIE'?null:x.state].filter(Boolean)){
+                    used.set(id,(used.get(id)||0)+1);
+                    if(used.get(id)>HEWRSOptionSetPolicy.itemLimit(id))return false;
+                }
+            }
+            return true;
+        }''', removed)
 
     page = None
     browser = None
@@ -201,7 +240,7 @@ def main():
                 && s.optionCount>0 && Array.isArray(s.report?.options) && document.getElementById('avatar').dataset.status==='ready';}''', timeout=360000)
             current = rows(page)
             original_request = page.evaluate('()=>HEWRSOutfitFeedback.stable(HEWRSApp.state().request)')
-            check('Live generation returns 20 valid outfits with a ready avatar', len(current) == 20 and page.evaluate('()=>{const a=HEWRSApp,s=a.state();return a.connection.controller.verifyOptionSet(s.report.options,s.request) && s.report.options.every(o=>a.ownerFeedback.allowed(o._hewrsConnected.canonical_selection,s.request.context));}'))
+            check('Live generation returns 20 valid outfits including four sweater and jeans looks', len(current) == 20 and valid_list(page, []))
             page.wait_for_load_state('networkidle', timeout=90000)
             # Avatar readiness belongs to the composited canvas. Sidebar image
             # nodes are mounted separately with decoding='async'; a previously
@@ -245,13 +284,11 @@ def main():
                     return a.ownerFeedback.status().ready && a.ownerFeedback.snapshot().active.length>count && !s.busy
                     && !d.open && !document.getElementById('reject-outfit').disabled && s.optionCount===20;}''', arg=before_count, timeout=180000)
                 current = rows(page)
+                wait_for_card(page)
                 page.wait_for_load_state('networkidle', timeout=90000)
                 check('Live refill ' + str(number + 1) + ': 20 valid choices, accepted rows unchanged, all prior rejections excluded',
                       len(current) == 20 and [row['value'] for row in current[:len(kept)]] == [row['value'] for row in kept]
-                      and page.evaluate('''removed=>{const a=HEWRSApp,s=a.state(),k=x=>HEWRSOutfitFeedback.key(x,'clothing');
-                        return a.connection.controller.verifyOptionSet(s.report.options,s.request)
-                          && s.report.options.every(o=>a.ownerFeedback.allowed(o._hewrsConnected.canonical_selection,s.request.context)
-                            && removed.every(x=>k(x)!==k(o._hewrsConnected.canonical_selection)));}''', removed)
+                      and valid_list(page, removed)
                       and page.evaluate('()=>HEWRSOutfitFeedback.stable(HEWRSApp.state().request)') == original_request)
             result['observations']['twenty_ui_refills_seconds'] = round(time.perf_counter() - refill_started, 4)
             result['observations']['generation_button_clicks'] = 1
@@ -268,6 +305,43 @@ def main():
             page.wait_for_selector('#rejection-records')
             check('Live rejection manager displays all twenty stored records', page.locator('#rejection-records article').count() == 20)
             page.locator('#outfit-rejection-dialog').screenshot(path=str(evidence / 'live-rejection-manager-390x844.png'))
+            page.wait_for_load_state('networkidle', timeout=90000)
+            # Use a fresh context for the B11 check, isolated from the
+            # preceding 20 synthetic permanent rejections.
+            context.close()
+            context = browser.new_context(viewport={'width': 390, 'height': 844}, accept_downloads=False)
+            context.route('**/*', route)
+            page = context.new_page()
+            page.on('pageerror', lambda error: errors.append(str(error)))
+            page.on('requestfailed', lambda request: failed_requests.append({'url': request.url, 'failure': request.failure}))
+            page.on('response', response_finished)
+            page.goto(page_url, wait_until='domcontentloaded', timeout=120000)
+            ready(page)
+            page.click('#style-button')
+            page.select_option('#style-select', 'HYBRID')
+            page.locator('#fx-sheet-actions').get_by_text('Apply', exact=True).click()
+            page.click('#pref-topwear')
+            page.wait_for_load_state('networkidle', timeout=90000)
+            page.click('#fx-sheet [data-item-id="B11"]')
+            page.click('#picker-apply')
+            page.click('#generate-options')
+            page.wait_for_function("""()=>!HEWRSApp.state().busy && HEWRSApp.state().page==='outfits'""", timeout=180000)
+            check('B11 Hybrid returns 20 tie-free options with approved footwear',
+                  page.evaluate("""()=>{
+                    const a=HEWRSApp, s=a.state(), list=s.report.options;
+                    const approved=new Set(HEWRSOutfitFeedback.ownerBatch().B11.allowed_shoe_ids);
+                    return s.context.style==='HYBRID' && list.length===20 && list.some(o=>!o.knit) &&
+                      a.connection.controller.verifyOptionSet(list.filter(o=>!o.knit),s.request) &&
+                      list.every(o=>{
+                        const x=o._hewrsConnected.canonical_selection;
+                        return x.blazerId==='B11' && x.state==='NO_TIE' && approved.has(x.shoeId) &&
+                          (o.knit ? x.style==='HYBRID' && HEWRSWinterMatching.isValid(x) :
+                            o._hewrsConnected.compatibility.style.classification==='HYBRID' &&
+                            o.items.shoes.subcategory==='Loafers');
+                      });
+                  }"""))
+            wait_for_card(page)
+            page.screenshot(path=str(evidence / 'live-b11-hybrid-390x844.png'))
             page.wait_for_load_state('networkidle', timeout=90000)
             check('No external or paid-provider request was made', not external)
             check('No application request failed or returned an HTTP error', not failed_requests and not bad_responses)

@@ -64,6 +64,45 @@ for (const blazerId of connection.blazerConnection.availableIds) {
   }
 }
 assert.equal(exclusions,96);
+let unlockedChecks=0, unlockedLooks=0;
+for (const occasion of ['work','dinner','weekend']) {
+  for (const style of ['AUTO','CLASSIC','HYBRID','MODERN']) {
+    for (const feelsF of [50,49.9]) {
+      const environment=reading(feelsF), below50=g.HEWRSWeather.below50(environment);
+      const q={occasion,style,environment,below50,localDate:date};
+      const rows=match.generateForHome(q), tag=[occasion,style,feelsF].join('/');
+      assert.equal(rows.map(s=>jeans(s.pantId)?'J':'T').join(''),below50?'JTJTJT':'JJJJ',tag);
+      assert.equal(new Set(rows.map(s=>s.sweaterId)).size,rows.length,tag);
+      for (const denim of below50?[true,false]:[true]) {
+        const layers=rows.filter(s=>jeans(s.pantId)===denim).map(s=>!!s.blazerId);
+        assert.equal(new Set(layers).size,2,tag);
+      }
+      for (const s of rows) {
+        assert.ok(!s.suitId && !excluded.has(s.blazerId) && match.isValid(s),tag);
+        assert.ok(!s.tieId && !s.watchId && s.state==='NO_TIE',tag);
+        assert.equal(s.occasion,occasion);
+        assert.equal(s.style,style);
+      }
+      unlockedChecks++;
+      unlockedLooks+=rows.length;
+    }
+  }
+}
+const unlocked = details=>match.generateForHome({localDate:date,...details});
+for (const bad of [{requiredFormality:'tie_required'},{requiredFormality:'suit_required'},
+    {suitId:'S05'},{shirtId:'DS002'},{tieId:'T022'},{watchId:'watch-AP06'},
+    {blazerId:'B08'},{pantId:'PW003'},{allow:()=>false}]) {
+  assert.equal(unlocked(bad).length,0,JSON.stringify(bad));
+}
+const layered=unlocked({}).find(s=>s.blazerId);
+const full=[layered.blazerId,layered.shoeId,layered.pantId];
+const alternatives=unlocked({usedIds:[...full,...full]});
+assert.equal(alternatives.length,4);
+assert.ok(alternatives.every(s=>!full.some(id=>[s.blazerId,s.shoeId,s.pantId].includes(id))));
+for (const sweaterId of ['SW007','SW008']) {
+  const solo=unlocked({sweaterId});
+  assert.ok(solo.length && solo.every(s=>s.sweaterId===sweaterId && !s.blazerId));
+}
 const home = (details = {}) => match.generateForBlazer({blazerId:'B03',localDate:date,...details});
 const cold = details => home({below50:true,...details});
 for (const bad of [{blazerId:undefined},{blazerId:'ANY'},{blazerId:'S01'},{blazerId:'B99'},
@@ -113,4 +152,4 @@ assert.ok(match.generate({blazerId:'B08',pantId:'PJ002'}).length);
 assert.ok(match.generate({blazerId:'B03',pantId:'PW003'}).length);
 assert.equal(match.generate({pantId:'PJ002'}).length,20);
 assert.deepEqual(snapshot(),original);
-console.log(JSON.stringify({passed:true,checks,exclusions,total,storageUnchanged:true}));
+console.log(JSON.stringify({passed:true,checks,exclusions,total,unlockedChecks,unlockedLooks,storageUnchanged:true}));

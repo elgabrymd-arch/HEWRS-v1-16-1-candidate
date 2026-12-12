@@ -367,18 +367,21 @@
     for (let i=0; i<a.rank.length; i++) if (a.rank[i] !== b.rank[i]) return a.rank[i]-b.rank[i];
     return 0;
   }
-  // A Home blazer selection mixes knitwear into the ordinary results. The
-  // explicit Sweaters and Jeans screens keep their own layering choices.
+  // Home can choose a standalone knit or an eligible blazer when topwear
+  // is unlocked. The dedicated Sweaters picker keeps its full layer menu.
   const excludedBlazers = new Set(['B01','B06','B08','B10']);
   function generateForBlazer(q = {}) {
-    if (!/^B\d{2}$/.test(q.blazerId) || excludedBlazers.has(q.blazerId)) return [];
+    return q.blazerId === undefined ? [] : generateForHome(q);
+  }
+  function generateForHome(q = {}) {
+    if (q.blazerId !== undefined && !/^B\d{2}$/.test(q.blazerId)) return [];
     const cold = q.below50 === true;
     if (!cold && !any(q.pantType) && q.pantType !== 'jeans') return [];
     return build({...q, pantType:cold ? q.pantType : 'jeans',
       limit:q.limit ?? (cold ? 6 : 4)}, true);
   }
   function generate(q = {}) { return build(q, false); }
-  function build(q, blazerFirst) {
+  function build(q, home) {
     const occasion = String(q.occasion || 'work').toLowerCase();
     const style = String(q.style || 'AUTO').toUpperCase();
     const requiredFormality = q.requiredFormality ?? q.formality ?? 'any';
@@ -395,7 +398,7 @@
     const lock = id => id != null && !any(id);
     const suitLock = lock(q.suitId), blazerLock = lock(q.blazerId);
     const shirts = select([null,...o.shirts], q.shirtId);
-    const trousersOnly = blazerFirst && q.pantType === 'trousers';
+    const trousersOnly = home && q.pantType === 'trousers';
     if (!any(q.pantType) && q.pantType !== 'jeans' && !trousersOnly) return [];
     const jeansOnly = q.pantType === 'jeans';
     const bottoms = select(o.pants, q.pantId ?? undefined).filter(p =>
@@ -408,6 +411,7 @@
     const candidates = [], weather = new Map();
     const jackets = [null,...o.blazers,...o.suits].filter(j => {
       const kind = j?.kind || 'solo';
+      if (home && (kind === 'suit' || excludedBlazers.has(j?.id))) return false;
       if (!any(q.jacketType) && q.jacketType !== kind) return false;
       if (requiredFormality === 'suit_required' && kind !== 'suit') return false;
       if (suitLock && j?.id !== q.suitId || blazerLock && j?.id !== q.blazerId) return false;
@@ -500,7 +504,7 @@
       out.push(s);
       return true;
     }
-    if (blazerFirst) {
+    if (home) {
       // Count the other displayed options against the same physical item
       // caps. Exact selections are exempt, whereas colour families are not.
       for (const id of q.usedIds || []) used.set(id,count(id)+1);
@@ -509,9 +513,18 @@
       // exact trouser lock) leaves all remaining slots for the other pool.
       const denim = candidates.filter(x => x.pant.jeans);
       const trousers = candidates.filter(x => !x.pant.jeans);
+      // Vary the layer independently for each kind of bottom. A locked
+      // blazer or a depleted pool still uses every remaining valid match.
+      const lastLayer = new Map();
       function take(rows) {
         for (let pass=0; pass<(single ? 1 : policy.itemLimit('SW001')); pass++) {
-          for (const x of rows) if ((single || count(x.sw.id) === pass) && add(x)) return true;
+          const previous = lastLayer.get(rows);
+          for (const vary of previous && !blazerLock ? [true,false] : [false]) {
+            for (const x of rows) {
+              if (vary && x.kind === previous || !single && count(x.sw.id) !== pass) continue;
+              if (add(x)) { lastLayer.set(rows,x.kind); return true; }
+            }
+          }
         }
         return false;
       }
@@ -559,6 +572,6 @@
   const isValid = s => Boolean(resolveSelection(s));
 
   root.HEWRSWinterMatching = Object.freeze({revision:'hewrs.winter.v2', items, get,
-    get options() { return options(); }, key, jacketOptions, completeBase, generate, generateForBlazer,
+    get options() { return options(); }, key, jacketOptions, completeBase, generate, generateForBlazer, generateForHome,
     resolveSelection, isValid});
 })(globalThis);
