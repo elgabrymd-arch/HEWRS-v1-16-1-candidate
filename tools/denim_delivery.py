@@ -39,6 +39,8 @@ def install(code):
          "if(root.HEWRSDenimTrousers.has(r.id)){jeansActions(r,body,actions);actions.append(button('Back to Jeans',jeansList));return;}\n actions.append(button('Back to category',()=>browseCategory(group)));"),
         ("$('fx-sheet-body').replaceChildren();","delete $('fx-sheet-body').dataset.denim;$('fx-sheet-body').replaceChildren();"),
         ("root.HEWRSRuntimeLoader?.ready();","root.HEWRSRuntimeLoader?.ready();\ninstallJeansHome();"),
+        ("$('lock-count').textContent=ui.lockCount()", "updateJeansHome();\n $('lock-count').textContent=ui.lockCount()"),
+        ('function displayCurrent(){','function displayCurrent(){updateJeansResults();'),
         ('!B01_CHINOS.has(pants)','!B01_CHINOS.has(pants)&&!globalThis.HEWRSDenimTrousers?.isJeans(pants)'),
         ('B01 requires chinos or jeans, not dress trousers. This connected trouser ID is not documented as a chino; no jeans were invented or reactivated.',
          'B01 requires chinos or jeans. Choose a registered pair.'),
@@ -50,6 +52,12 @@ def install(code):
          'const p=HEWRSDenimTrousers.preferences(config,normalizePrefs(config.preferences)),context='),
         ('for(const row of group.rows){if(!clothingFits(group,row,q))',
          'if(!ps.length)continue;for(const row of group.rows){if(!clothingFits(group,row,q))'),
+        ('while(selected.length<refillLimit){',
+         'const mixBottoms=HEWRSDenimTrousers.blazerMix(q,rawCandidates,replacing);\n  while(selected.length<refillLimit){'),
+        ('let strongest=-Infinity,pool=[];\n   for(let i=0;i<candidates.length;i++){const e=candidates[i];',
+         'let strongest=-Infinity,pool=[];\n   for(const rows of mixBottoms?mixBottoms(selected,allCandidates,candidates):[candidates]){\n    for(let i=0;i<rows.length;i++){const e=rows[i];'),
+        ('pool=pool.filter(x=>x.preference.score>=strongest-personal.curationBand-1e-9);',
+         ' if(pool.length)break;\n   }\n   pool=pool.filter(x=>x.preference.score>=strongest-personal.curationBand-1e-9);'),
     ]
     for old, new in changes:
         code = replace_once(code,old,new)

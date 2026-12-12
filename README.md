@@ -8,7 +8,9 @@
 
 ## Jeans
 
-[Open Jeans](https://elgabrymd-arch.github.io/HEWRS-v1-16-1-candidate/#jeans) on Home or in Wardrobe. Only the nine pairs in the December 11 photographs are active in Jeans. Select a pair to see the garment details and styling notes. **Generate Outfits** uses that pair with the local blazer matcher. **With a sweater** opens the knitwear matcher. Each shortcut uses a temporary pair selection. **Use exact item** saves the pair in Home → Bottoms.
+[Open Jeans](https://elgabrymd-arch.github.io/HEWRS-v1-16-1-candidate/#jeans) above **Generate Options** on Home or in Wardrobe. Only the nine pairs in the December 11 photographs are active in Jeans. Tap **Generate** under a pair to create outfits with that pair and your current Home filters. Tap the photo for details, **With a sweater** or **Use exact item**. Generating directly uses a temporary selection. **Use exact item** saves the pair in Home → Bottoms.
+
+To start with a blazer, choose **Suit / Blazer** on Home and leave **Bottoms** on **Engine**. Tap **Generate Options**. When both jeans and regular trousers qualify, the local matcher mixes them in the same list. Tap the **Jeans** count to jump to the next jeans outfit. The mix follows the share of eligible physical pairs and leaves the top recommendation and exact approvals in place. Exact bottoms and targeted replacements keep their own constraints. For B06, B10 or B11 with automatic bottoms and tie, the blazer rule supplies No Tie when style and formality allow it. This leaves the saved tie preference unchanged.
 
 | ID | Pair | Visible detail |
 |---|---|---|
@@ -33,6 +35,7 @@ node tools/register_denim.cjs --check
 node tools/build_denim_index.cjs --check
 node tests/denim-trousers.cjs
 node tests/denim-matrix.cjs
+node tests/denim-blazer-matrix.cjs
 node tests/denim-reviewed.cjs
 python3 tests/denim-browser.py --browser chromium
 python3 tests/denim-browser.py --browser webkit

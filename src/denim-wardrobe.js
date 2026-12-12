@@ -16,10 +16,17 @@ function jeansList() {
   for(const row of items){
    const d=root.HEWRSDenimTrousers.record(row.id), t=d.thumbnail;
    if(!(row.id+' '+row.label+' '+d.binding.record.details).toLowerCase().includes(query))continue;
+   const card=el('div',undefined,'denim-pair');
    const b=button('',()=>itemDetails(row,'jeans'));b.dataset.recordId=row.id;
    const img=el('img');img.alt='';img.src=t.src;img.width=t.width;img.height=t.height;
-   b.append(img,el('small',row.id),el('strong',row.label));
-   list.append(b);
+   b.setAttribute('aria-label',row.id+' · '+row.label);
+   b.append(img,el('small',row.id),el('strong',row.label.replace(/ (jeans|trousers)$/i,'')));
+   const selected=ui.label('bottoms').id===row.id;
+   if(selected)b.setAttribute('aria-current','true');
+   const go=button('Generate',()=>generateJeans(row.id),true);
+   go.dataset.generateJeans=row.id;
+   go.setAttribute('aria-label','Generate outfits with '+row.id+' · '+row.label);
+   card.append(b,go);list.append(card);
   }
   if(!list.children.length)list.append(el('p','No matching pair.','fx-caption'));
  }
@@ -27,13 +34,12 @@ function jeansList() {
  body.append(search,list);
  actions.append(button('Close',()=>dismissSheet()));
 }
-function jeansActions(row,body,actions) {
- const id=row.id;
- body.dataset.denim=id;
- const pick=()=>{if(ui.included())throw Error('A suit includes its own trousers. Change the suit selection on Home to use this pair.');
-   if(ctx.formality==='suit_required')throw Error('Home requires a suit. Change formality to use separate trousers.');};
- const go=button('Generate Outfits',async()=>{
-   pick();
+function checkJeansChoice(){
+   if(ui.included())throw Error('A suit includes its own trousers. Change the suit selection on Home to use this pair.');
+   if(ctx.formality==='suit_required')throw Error('Home requires a suit. Change formality to use separate trousers.');
+}
+async function generateJeans(id){
+   checkJeansChoice();
    if(ui.selectedTop()?.kind==='shirt-only')throw Error('Shirt-only is a manual selection. Choose Use exact item to finish that outfit.');
    if(busy)throw Error('An outfit is already being generated.');
    const home=ui.snapshot(), preferences=copy(home);
@@ -46,7 +52,11 @@ function jeansActions(row,body,actions) {
     await generate({automatic:true,stylistMode:'research',preferences,localDate:ctx.localDate,
       occasion:ctx.occasion,formality:ctx.formality,style:ctx.style,environment:weather.request(ctx.localDate)},{prefs:home,jeansShortcut:true});
    }catch(error){if(turn===generation)showGenerationFailure(error);}
- },true);
+}
+function jeansActions(row,body,actions) {
+ const id=row.id;
+ body.dataset.denim=id;
+ const go=button('Generate Outfits',()=>generateJeans(id),true);
  go.id='jeans-generate';
  const knits=button('With a sweater',async()=>{dismissSheet(false);await root.HEWRSWinter.openJeans(id);});
  knits.id='jeans-sweater';
@@ -54,7 +64,7 @@ function jeansActions(row,body,actions) {
  if(use){
    use.classList.remove('fx-primary');
    const original=use.onclick;
-   use.onclick=e=>{try{pick();return original(e);}catch(error){sheetError(error);}};
+   use.onclick=e=>{try{checkJeansChoice();return original(e);}catch(error){sheetError(error);}};
  }
  actions.prepend(go,knits);
  // The two direct actions never change the saved Home locks.
@@ -62,16 +72,57 @@ function jeansActions(row,body,actions) {
    ' · Generate with this pair and your other Home filters. Use exact item to save the pair on Home.','fx-caption');
  body.append(note);
 }
+function updateJeansHome(){
+ const b=$('jeans-home');
+ if(!b)return;
+ const pants=ui.label('bottoms'),top=ui.selectedTop();
+ const denim=root.HEWRSDenimTrousers;
+ const id=denim.has(pants.id)?pants.id:null;
+ const mixed=top?.kind==='blazer' && pants.mode==='any';
+ if(mixed)$('pref-bottoms-value').textContent='Trousers + jeans';
+ const note=id?id+' · '+pants.name:mixed?'Choose a pair for '+top.sourceId:'Choose from 9 pairs';
+ b.querySelector('small').textContent=note;
+ b.dataset.choice=id?'item':'any';
+ const strip=b.querySelector('.denim-preview');
+ if(strip.dataset.pair===(id||'all'))return;
+ strip.dataset.pair=id||'all';
+ strip.replaceChildren(...(id?[id]:['PJ002','PJ008','PJ009']).map(pair=>{
+   const img=el('img');img.src=denim.record(pair).thumbnail.src;img.alt='';return img;
+ }));
+}
+function jeansOptionIndexes(){
+ const indexes=[];
+ for(const [i,o] of options.entries()){
+   const s=o._hewrsConnected?.canonical_selection;
+   if(s?.blazerId && root.HEWRSDenimTrousers.has(s.pantId))indexes.push(i);
+ }
+ return indexes;
+}
+function updateJeansResults(){
+ const b=$('jeans-next');
+ if(!b)return;
+ const indexes=jeansOptionIndexes();
+ b.hidden=!indexes.length||indexes.length===options.length||optionIndex<0||!current;
+ if(b.hidden)return;
+ b.textContent='Jeans · '+indexes.length;
+ b.setAttribute('aria-label','Next jeans outfit · '+indexes.length+' in this list');
+ b.disabled=busy;
+}
 function installJeansHome(){
  const b=button('',jeansList);
  b.className='wn-entry';b.id='jeans-home';
- const label=el('span');label.append(el('strong','Jeans'),el('small','Generate outfits with 9 pairs'));
- const samples=el('div',undefined,'wn-colors');
- for(const color of ['#50402d','#cdb088','#eee7d7','#9b9588','#64676d','#323438']){
-  const mark=el('i');mark.style.backgroundColor=color;samples.append(mark);
- }
- b.append(label,samples,el('span','›'));
- $('generate-options').after(b);
+ const label=el('span');label.append(el('strong','Jeans'),el('small'));
+ b.append(label,el('div',undefined,'denim-preview'),el('span','›'));
+ $('generate-options').before(b);updateJeansHome();
+ const next=button('',async()=>{
+   if(busy||$('outfit-output').hidden)return;
+   const indexes=jeansOptionIndexes();
+   if(!indexes.length)return;
+   const i=indexes.find(n=>n>optionIndex)??indexes[0];
+   try{await selectOption(i);}catch(e){status(e.message,true);}
+ });
+ next.id='jeans-next';next.hidden=true;
+ $('open-results').before(next);updateJeansResults();
  function linked(){
   if(location.hash!=='#jeans')return;
   history.replaceState(null,'',location.pathname+location.search);

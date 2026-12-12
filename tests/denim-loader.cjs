@@ -20,7 +20,13 @@ function load({index=true,storage=memoryStorage()}={}) {
       source = source.replace('const p=normalizePrefs(config.preferences),context=',
         'const p=HEWRSDenimTrousers.preferences(config,normalizePrefs(config.preferences)),context=')
         .replace('for(const row of group.rows){if(!clothingFits(group,row,q))',
-          'if(!ps.length)continue;for(const row of group.rows){if(!clothingFits(group,row,q))');
+          'if(!ps.length)continue;for(const row of group.rows){if(!clothingFits(group,row,q))')
+        .replace('while(selected.length<refillLimit){',
+          'const mixBottoms=HEWRSDenimTrousers.blazerMix(q,rawCandidates,replacing);\n  while(selected.length<refillLimit){')
+        .replace('let strongest=-Infinity,pool=[];\n   for(let i=0;i<candidates.length;i++){const e=candidates[i];',
+          'let strongest=-Infinity,pool=[];\n   for(const rows of mixBottoms?mixBottoms(selected,allCandidates,candidates):[candidates]){\n    for(let i=0;i<rows.length;i++){const e=rows[i];')
+        .replace('pool=pool.filter(x=>x.preference.score>=strongest-personal.curationBand-1e-9);',
+          ' if(pool.length)break;\n   }\n   pool=pool.filter(x=>x.preference.score>=strongest-personal.curationBand-1e-9);');
     }
     vm.runInContext(source,g,{filename:name});
   }

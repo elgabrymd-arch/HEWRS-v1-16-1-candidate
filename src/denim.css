@@ -1,12 +1,21 @@
 #wardrobe-list.denim-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;overflow:auto;min-height:0;align-content:start;padding:5px 1px 10px}
-.hewrs-ui #wardrobe-list.denim-grid button{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:6px 6px 10px;background:var(--panel);border:1px solid var(--strong);border-radius:12px}
-.denim-grid img{width:100%;height:auto;max-height:11.5dvh;object-fit:contain;border-radius:7px;background:#e8e6e2}
+#jeans-home{margin:0 0 12px;min-height:57px;padding:8px 12px}
+#jeans-home[data-choice=item],.denim-pair:has([aria-current=true]){border-color:var(--gold-light)}
+#jeans-home .denim-preview{display:flex;gap:4px}
+#jeans-home img{width:32px;height:38px;object-fit:contain;border-radius:5px;background:#e8e6e2}
+.denim-pair{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--strong);border-radius:12px;min-width:0;padding:5px}
+.hewrs-ui #wardrobe-list.denim-grid [data-record-id]{display:flex;flex:1;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;padding:0 0 6px;background:transparent;border:none;border-radius:7px}
+.hewrs-ui .denim-pair [data-generate-jeans]{font-size:12px;min-height:38px;padding:6px 1px;border-radius:8px}
+.denim-grid img{width:100%;height:clamp(60px,calc(25dvh - 142px),114px);object-fit:contain;border-radius:7px;background:#e8e6e2}
 .denim-grid small{color:var(--gold-light);letter-spacing:.07em;font-size:11px;margin-top:3px}
-.denim-grid strong{font-size:12px;line-height:1.25;font-weight:500}
+.denim-grid strong{font-size:12px;line-height:1.15;font-weight:500}
 #fx-sheet-body[data-denim] .lb-detail-picture{height:21dvh;max-width:100%;width:100%;border-radius:12px;object-fit:contain;background:#e8e6e2}
 #fx-sheet-body [data-garment-dna^="PJ"]{display:grid;grid-template-columns:86px 1fr;gap:7px;line-height:1.36;font-size:13px}
 #fx-sheet-body [data-garment-dna^="PJ"] dt{color:var(--gold-light)}
 #fx-sheet-body [data-garment-dna^="PJ"] dd{margin:0}
 #fx-sheet-actions:has(#jeans-generate){display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #fx-sheet-actions:has(#jeans-generate) button{min-width:0;font-size:13px;padding:9px 5px}
-@media(max-width:350px){#wardrobe-list.denim-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hewrs-ui #jeans-next{min-height:38px;color:var(--gold-light);border:1px solid var(--strong);font-size:12px;padding:4px 9px;border-radius:10px;white-space:nowrap}
+#page-outfits:has(#outfit-output[hidden]) #jeans-next{display:none}
+@media(max-width:380px){.fx-outfit-heading:has(#jeans-next:not([hidden])){flex-wrap:wrap;row-gap:2px}.fx-outfit-heading:has(#jeans-next:not([hidden])) h1{font-size:16px}.hewrs-ui #jeans-next{padding:4px 6px;font-size:11px}}
+@media(max-width:350px){#wardrobe-list.denim-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fx-outfit-heading:has(#jeans-next:not([hidden])) h1{flex-basis:100%}}

@@ -213,15 +213,41 @@ function decorateDetails(body,row,group) {
   body.append(image,heading,table,note);
   return true;
 }
-// This changes only a free tie choice for an explicitly anchored pair. A
-// Classic request needs a tie under the existing classifier. Explicit locks,
-// required formality, and the original no-tie limits take precedence.
+// An explicitly selected no-tie blazer leaves no tie decision to make.
+// Treat it like the No Tie selection for a mixed list. Keep the stored
+// preference, Classic classification and explicit tie requirements intact.
 function preferences(config,p) {
-  if (p.bottoms?.mode==='item' && records.has(p.bottoms.id) && p.tie.mode==='any' &&
+  const fixedPair = p.bottoms.mode==='item' && records.has(p.bottoms.id);
+  const noTieBlazer = p.bottoms.mode==='any' && p.topwear.mode==='item' &&
+    ['blazer-source-B06','blazer-source-B10','blazer-source-B11'].includes(p.topwear.id);
+  if ((fixedPair || noTieBlazer) && p.tie.mode==='any' &&
       config.style!=='CLASSIC' && !['tie_required','suit_required'].includes(config.formality)) {
     return {...p,tie:{mode:'none'}};
   }
   return p;
+}
+// Mix separate trousers in proportion to physical pairs in the eligible
+// source, not the number of shirt/tie variants. The first recommendation,
+// approvals and retained rows are already in place. This only orders the
+// pools for the existing selection loop. Every row is still checked against
+// its real style, weather, accessories, exclusions and remaining capacity.
+function blazerMix(q,source,replacing) {
+  if (replacing || q.prefs.topwear.mode!=='item' || q.prefs.bottoms.mode!=='any' ||
+      !source.length || !source[0].group.topwearId.startsWith('B')) return null;
+  const pants = new Set(source.map(e=>e.pantId));
+  const count = [...pants].filter(id=>records.has(id)).length;
+  if (!count || count===pants.size) return null;
+  return function pools(chosen,all,normal) {
+    const used = new Set(chosen.map(o=>o.selection.pantId));
+    const seen = chosen.filter(o=>records.has(o.selection.pantId)).length;
+    const n = chosen.length + 1;
+    const target = Math.max(1,Math.min(n-1,Math.round(n*count/pants.size)));
+    const wantJeans = seen < target;
+    if (!wantJeans && seen!==chosen.length) return [normal];
+    const group = all.filter(e=>records.has(e.pantId)===wantJeans);
+    const fresh = group.filter(e=>!used.has(e.pantId));
+    return fresh.length && fresh.length!==group.length ? [fresh,group,normal] : [group,normal];
+  };
 }
 // Ordinal compatibility with the requested setting and form of tailoring,
 // kept separate from the ensemble score. Lower values demote utility details
@@ -293,5 +319,5 @@ root.HEWRSTrouserProfiles = Object.freeze({...profiles,create:createProfiles});
 root.HEWRSDenimTrousers = Object.freeze({ids,has:id=>records.has(id),revision:intake.revision,
   isJeans:id=>/jeans/i.test(records.get(id)?.binding.record.dna.type || ''),
   record:id=>copy(get(id)),profileId:id=>get(id).pant_profile_id,registered:id=>copy(get(id).binding.layer),
-  installThumbnails,decorateDetails,installStyling,configurations,preferences});
+  installThumbnails,decorateDetails,installStyling,configurations,preferences,blazerMix});
 })(globalThis);

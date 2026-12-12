@@ -343,6 +343,7 @@ def run(args):
                 return page
 
             before, after = open_page(BASELINE, 'baseline'), open_page('index.html', 'candidate')
+            baseline_pants = set(before.evaluate('HEWRSApp.connection.blazerConnection.pantIds'))
             inventories = [page.evaluate(FIT.INVENTORY) for page in [before, after]]
             check('Wardrobe inventory and historical source lock unchanged', inventories[0] == inventories[1])
             check('50 active shirts, 18 suits and 15 blazers remain', len(inventories[1]['shirts']) == 50
@@ -543,8 +544,30 @@ def run(args):
                 if query['id'] == 'B01':
                     check('/'.join(query.values()) + ': B01 Home use-case restriction retained', result['returned'] == 0 and not result['direct_owner']['allowed'], result['direct_owner'])
                 if result['first_selection']:
-                    capture({'name': 'context-' + '-'.join(query.values()), 'garment': query['id'],
-                             'purpose': 'actual-style-occasion-engine-option', 'selection': result['first_selection']}, result['request']['context'])
+                    name = 'context-' + '-'.join(query.values())
+                    context = result['request']['context']
+                    selected = result['first_selection']
+                    # The November checkpoint predates the nine PJ pairs and PW003.
+                    # Verify today's winning outfit on the current renderer, then
+                    # compare an exact, unmodified shared result on both renderers.
+                    if selected.get('pantId') and selected['pantId'] not in baseline_pants:
+                        check(name + ': registered later addition', selected['pantId'] in
+                              {'PW003', *(f'PJ00{i}' for i in range(1, 10))})
+                        frame = after.evaluate(FRAME, {'selected': selected, 'ignoredHashes': [], 'context': context})
+                        check(name + ': current first outfit renders with its exact physical trousers',
+                              frame['selection'] == frame['last'] == selected and frame['status'] == 'ready'
+                              and frame['dimensions'] == [996, 2748] and frame['state_unchanged'] and frame['photos_decoded'])
+                        raw = base64.b64decode(frame.pop('png').split(',', 1)[1])
+                        check(name + ': current first outfit pixels', digest(Image.open(io.BytesIO(raw)).convert('RGBA').tobytes()) == frame['full_sha256'])
+                        frame['path'] = 'native/' + name + '-first.png'
+                        (output / frame['path']).write_bytes(raw)
+                        result['current_first_frame'] = frame
+                        selected = next((item['selection'] for item in result['options']
+                                         if item['selection'].get('pantId') in baseline_pants), None)
+                        check(name + ': real generated outfit shared with the baseline', selected is not None)
+                    result['compared_selection'] = selected
+                    capture({'name': name, 'garment': query['id'],
+                             'purpose': 'actual-style-occasion-engine-option', 'selection': selected}, context)
                 else:
                     check('/'.join(query.values()) + ': ineligible context explicitly explained', bool(result['reason'] or result['no_match'] or result['direct_owner']['reasons']))
                 check('/'.join(query.values()) + ': generation did not persist synthetic requests', after.evaluate(PROTECTED) == protected['candidate'])

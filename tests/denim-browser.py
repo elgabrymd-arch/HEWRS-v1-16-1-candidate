@@ -40,6 +40,7 @@ def run(engine, url, screenshots):
         def grid():
             p.locator('#wardrobe-list.denim-grid').wait_for()
             assert p.locator('#wardrobe-list [data-record-id]').evaluate_all('(rows)=>rows.map(el=>el.dataset.recordId)') == ids
+            assert p.locator('#wardrobe-list [data-generate-jeans]').evaluate_all('(rows)=>rows.map(el=>el.dataset.generateJeans)') == ids
             assert p.locator('#wardrobe-list img').evaluate_all('async imgs=>{await Promise.all(imgs.map(i=>i.decode()));return imgs.every(i=>i.naturalWidth===192)}')
         def shot(name):
             if screenshots:
@@ -61,6 +62,45 @@ def run(engine, url, screenshots):
         shot('knit')
         p.locator('#winter-close').click()
         assert p.evaluate(STATE) == old
+        # Start on Home, keep Bottoms automatic, and use the ordinary button.
+        p.locator('#jeans-home').wait_for()
+        assert p.evaluate("!!document.querySelector('#jeans-home + #generate-options')")
+        shot('home')
+        p.locator('#pref-topwear').click()
+        p.locator('[data-item-id="B03"]').click()
+        p.locator('#picker-apply').click()
+        assert p.locator('#pref-bottoms-value').inner_text()=='Trousers + jeans'
+        shot('blazer-choice')
+        locked=p.evaluate(STATE)
+        p.locator('#generate-options').click()
+        p.locator('#jeans-next').wait_for()
+        p.wait_for_function("()=>!HEWRSApp.state().busy")
+        mixed=p.evaluate("HEWRSApp.state().report.options.map(o=>o._hewrsConnected.canonical_selection)")
+        assert len(mixed)==20 and all(o['blazerId']=='B03' for o in mixed)
+        jeans=[i for i,o in enumerate(mixed) if o['pantId'] in ids]
+        assert 0<len(jeans)<20 and jeans[0]<3, jeans
+        assert p.locator('#jeans-next').inner_text()=='Jeans · '+str(len(jeans))
+        shot('mixed')
+        for _ in range(2):
+            before=p.evaluate('HEWRSApp.state().optionIndex')
+            target=next((i for i in jeans if i>before),jeans[0])
+            p.locator('#jeans-next').click()
+            p.wait_for_function("i=>!HEWRSApp.state().busy && HEWRSApp.state().optionIndex===i",arg=target)
+            assert p.evaluate('HEWRSApp.state().selection.pantId')==mixed[target]['pantId']
+        shot('mixed-jeans')
+        assert p.evaluate(STATE)==locked
+        p.locator('[data-page=home]').click()
+        p.locator('#jeans-home').click()
+        p.locator('[data-generate-jeans=PJ008]').click()
+        p.wait_for_function("()=>HEWRSApp.state().page==='outfits' && !HEWRSApp.state().busy")
+        assert p.evaluate("HEWRSApp.state().report.options.every(o=>o._hewrsConnected.canonical_selection.pantId==='PJ008' && o._hewrsConnected.canonical_selection.blazerId==='B03')")
+        assert p.evaluate('HEWRSApp.state().optionCount')==20
+        assert p.locator('#jeans-next').is_hidden()
+        assert p.evaluate(STATE)==locked
+        p.locator('[data-page=home]').click()
+        p.locator('#reset-preferences').click()
+        p.get_by_role('button',name='Confirm reset').click()
+        assert p.evaluate(STATE)==old
         p.evaluate("HEWRSApp.showPage('wardrobe')")
         p.locator('[data-category=jeans]').click()
         grid()
@@ -82,6 +122,11 @@ def run(engine, url, screenshots):
         p.reload(wait_until='domcontentloaded')
         p.wait_for_function('()=>globalThis.HEWRS_READY && HEWRSApp.rejection')
         assert p.evaluate('HEWRSApp.ui.snapshot().bottoms') == {'mode':'item','id':'PJ002'}
+        assert 'PJ002' in p.locator('#jeans-home').inner_text()
+        shot('pinned')
+        p.locator('#generate-options').click()
+        p.wait_for_function("()=>HEWRSApp.state().page==='outfits' && !HEWRSApp.state().busy")
+        assert p.evaluate("HEWRSApp.state().optionCount===20 && HEWRSApp.state().report.options.every(o=>o._hewrsConnected.canonical_selection.pantId==='PJ002')")
         # Render every pair on both registered paths without recording wear.
         for row in PAIRS:
             data = p.evaluate("""async id=>{
@@ -98,7 +143,8 @@ def run(engine, url, screenshots):
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
         assert not errors, errors
         print(json.dumps({'browser':engine,'jeans':len(ids),'legacy_listings':0,'render_paths':2*len(ids),
-                          'exact_blazer_options':20,'sweater_shortcut':True,'saved_lock':True,'errors':errors}))
+                          'exact_blazer_options':20,'mixed_jeans':len(jeans),'mixed_trousers':20-len(jeans),
+                          'next_jeans':True,'quick_generate':True,'sweater_shortcut':True,'saved_lock':True,'errors':errors}))
         browser.close()
 
 
