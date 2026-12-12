@@ -19,6 +19,7 @@ ROSTER = [f'SW{n:03d}' for n in range(1, 12)]
 CORRECTED_BRANDS = {'SW009': 'Burberry', 'SW010': 'Louis Vuitton'}
 SHIRT_COMPATIBLE = ['SW001', 'SW002', 'SW005', 'SW009', 'SW010', 'SW011']
 STANDALONE = ['SW007', 'SW008']
+JEANS = [f'PJ{n:03d}' for n in range(1, 10)]
 JACKETS = [f'B{n:02d}' for n in range(1, 16) if n not in (1, 6, 10)]
 SUITS = [f'S{n:02d}' for n in range(1, 19)]
 CASES = [[s, b, t] for b in [None, *JACKETS] for t in [None, 'DS001'] for s in ROSTER
@@ -110,7 +111,7 @@ REGISTRATION = """async ([expected,thumbnails,shirts,standalone,jackets,suits]) 
   }
   if (!supports('SW001','B15')) throw Error('Missing B15 layering');
 }"""
-MATCHING = """([shirts,standalone,suits,blazers]) => {
+MATCHING = """([shirts,standalone,suits,blazers,jeans]) => {
   const {items, options, generate, isValid} = HEWRSWinterMatching;
   const c = HEWRSApp.connection, allowedB11 = HEWRSOutfitFeedback.ownerBatch().B11.allowed_shoe_ids;
   const occasions = ['work','dinner','weekend'], styles = ['AUTO','CLASSIC','HYBRID','MODERN'];
@@ -119,6 +120,8 @@ MATCHING = """([shirts,standalone,suits,blazers]) => {
   if (options.blazers.map(x=>x.id).sort().join()!==blazers.join()) throw Error('Blazer registry mismatch');
   if (options.pants.map(x=>x.id).sort().join()!==[...c.trouserProfiles.boundIds].sort().join())
     throw Error('Trouser registry mismatch');
+  if (options.pants.filter(x=>x.jeans).map(x=>x.id).sort().join()!==jeans.join())
+    throw Error('Jeans registry mismatch');
   if (options.shoes.map(x=>x.id).sort().join()!==registeredShoes.map(x=>x.id).sort().join())
     throw Error('Footwear registry mismatch');
   const roles = ['sweaterId','suitId','blazerId','pantId','shirtId','shoeId'];
@@ -134,7 +137,8 @@ MATCHING = """([shirts,standalone,suits,blazers]) => {
       const pant = s.suitId ? null : c.blazerConnection.knownPant(s.pantId);
       const shoe = options.shoes.find(x=>x.id===s.shoeId);
       if (!shoe || (style==='CLASSIC' && !['Loafers','Dress Shoes'].includes(shoe.subcategory)) ||
-          (shoe.subcategory==='Dress Shoes' && !jacket) ||
+          (shoe.subcategory==='Dress Shoes' && (!jacket || jeans.includes(s.pantId))) ||
+          (q.pantType==='jeans' && !jeans.includes(s.pantId)) ||
           (shoe.subcategory==='Drivers' && (jacket || occasion!=='weekend')) ||
           (standalone.includes(s.sweaterId) && (jacket || s.shirtId)) ||
           (s.blazerId==='B11' && !allowedB11.includes(s.shoeId)) ||
@@ -174,16 +178,23 @@ MATCHING = """([shirts,standalone,suits,blazers]) => {
       throw Error('Footwear profile '+occasion+' '+style);
     const tailored = audit({occasion,style,requiredFormality:'suit_required'});
     if (tailored.length!==18) throw Error('Expected two turns for each of the nine eligible sweaters');
+    const casual = audit({occasion,style,pantType:'jeans'});
+    if (casual.length!==jeans.length*2 || new Set(casual.map(s=>s.pantId)).size!==jeans.length)
+      throw Error('Missing jeans, or category treated as an exact lock '+occasion+' '+style);
     const single = items.map(({id:sweaterId})=>{
+      const solo = audit({sweaterId,occasion,style,pantType:'jeans',blazerId:null,shirtId:null});
+      if (solo.map(s=>s.pantId).sort().join()!==jeans.join())
+        throw Error('Missing solo jeans option '+sweaterId+' '+occasion+' '+style);
       const rows = audit({sweaterId,occasion,style});
       if (standalone.includes(sweaterId)) {
-        if (rows.length!==5) throw Error('Expected five distinct trouser choices for '+sweaterId);
+        if (rows.length!==5+jeans.length || rows.filter(s=>!jeans.includes(s.pantId)).length!==5)
+          throw Error('Expected the five original trouser colors and all nine new pairs for '+sweaterId);
       } else if (rows.length!==20 || !rows.some(s=>s.suitId) || !rows.some(s=>s.blazerId)) {
         throw Error('Incomplete single-sweater options '+[sweaterId,occasion,style,rows.length]);
       }
       return rows.length;
     });
-    coverage.push({occasion,style,all:all.length,suits:tailored.length,single});
+    coverage.push({occasion,style,all:all.length,suits:tailored.length,jeans:casual.length,single});
   }
   for (const sweaterId of shirts) audit({sweaterId,shirtId:'DS001'});
   for (const sweaterId of standalone) {
@@ -229,6 +240,9 @@ MATCHING = """([shirts,standalone,suits,blazers]) => {
   if (generate({...locked,shoeId:suited.shoeId,history:[legacy],localDate:'2026-12-02'}).length)
     throw Error('Recent suit and shoes reused across wardrobes');
   for (const q of [{requiredFormality:'tie_required'},{tieId:'T001'},{state:'T017'},{watchId:'watch-P05'},
+                   {pantType:'jeans',suitId:'S13'},{pantType:'jeans',requiredFormality:'suit_required'},
+                   {pantType:'jeans',pantId:'PG001'},{pantType:'jeans',shoeType:'Dress Shoes'},
+                   {pantId:'PJ009',suitId:'S13'},{pantId:'PJ001',blazerId:'B11',shoeId:'shoe-1'},
                    {suitId:'S05',pantId:'PW003'},{suitId:'S01',blazerId:'B03'},{suitId:'S99'},
                    {requiredFormality:'suit_required',pantId:'PG002'},{requiredFormality:'suit_required',blazerId:'B05'},
                    {style:'CLASSIC',shoeId:'shoe-41'},{shoeId:'shoe-20',occasion:'work'},
@@ -458,6 +472,76 @@ def exercise(page, url, matrix):
         assert page.evaluate('HEWRSApp.ui.snapshot()') == home
         page.evaluate('HEWRSApp.ui.reset()')
 
+    def check_jeans():
+        home = page.evaluate("""() => {
+          HEWRSApp.ui.set('bottoms',{mode:'item',id:'PJ009'});
+          return HEWRSApp.ui.snapshot();
+        }""")
+        page.locator('#winter-home').click()
+        dialog.locator('button[data-sweater-id="SW008"]').click()
+        avatar = dialog.locator('canvas#winter-avatar[data-sweater-id="SW008"]')
+        expect(avatar).to_have_attribute('data-pant-id', 'PJ009')
+        frames = set()
+        for choice in ['jeans', *JEANS]:
+            dialog.locator('#winter-filters summary').click()
+            dialog.locator('#winter-pantId').select_option(choice)
+            dialog.locator('#winter-style').select_option('MODERN')
+            dialog.locator('#winter-shoeId').select_option('shoe-41')
+            dialog.locator('#winter-apply').click()
+            if choice == 'jeans':
+                expect(dialog.locator('.wn-result strong').first).to_have_text('1 of 9')
+                expect(dialog.locator('#winter-pantId')).to_have_value('jeans')
+                continue
+            expect(avatar).to_have_attribute('data-pant-id', choice)
+            expect(avatar).to_have_attribute('data-shoe-id', 'shoe-41')
+            expect(dialog.locator('.wn-result strong').first).to_have_text('1 of 1')
+            dialog.locator(f'.wn-item[data-item-id="{choice}"] img').evaluate("""async img => {
+              await img.decode();
+              if (img.hidden || !img.naturalWidth) throw Error('Missing jeans thumbnail');
+            }""")
+            frames.add(avatar.evaluate("""async canvas => {
+              const legs=canvas.getContext('2d').getImageData(180,1660,650,680).data;
+              return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',legs))).join('.');
+            }"""))
+        assert len(frames) == len(JEANS), 'Repeated jeans layers'
+        page.locator('#winter-close').click()
+        assert page.evaluate('HEWRSApp.ui.snapshot()') == home
+        page.evaluate('HEWRSApp.ui.reset()')
+
+    def check_jeans_shortcut():
+        assert page.evaluate("""async () => {
+          try { await HEWRSWinter.openJeans('PW003'); }
+          catch (e) { return e instanceof RangeError; }
+          return false;
+        }""")
+        expect(dialog).not_to_be_visible()
+        protected = page.evaluate(PROTECTED)
+        for pair in JEANS:
+            page.evaluate('id => HEWRSWinter.openJeans(id)', pair)
+            expect(dialog.locator('#winter-avatar')).to_have_attribute('data-pant-id',pair)
+            expect(dialog.locator('#winter-pantId')).to_have_value(pair)
+            dialog.locator('#winter-close').click()
+        assert page.evaluate(PROTECTED) == protected
+        page.evaluate("""() => {
+          const {ui,connection}=HEWRSApp;
+          ui.set('bottoms',{mode:'item',id:'PW003'});
+          ui.set('topwear',{mode:'item',id:connection.aliases.get('S13')});
+          ui.set('tie',{mode:'item',id:'T022'});
+          ui.set('shoes',{mode:'item',id:'shoe-1'});
+        }""")
+        protected = page.evaluate(PROTECTED)
+        page.evaluate("() => HEWRSWinter.openJeans('PJ001')")
+        expect(dialog.locator('#winter-avatar')).to_have_count(0)
+        for conflict in ('S13','tie','shoe-1'):
+            expect(dialog.locator('#winter-status')).to_contain_text(conflict)
+        expect(dialog.locator('#winter-pantId')).to_have_value('PJ001')
+        dialog.get_by_role('button', name='Clear conflicts & generate').click()
+        expect(dialog.locator('#winter-avatar')).to_have_attribute('data-pant-id','PJ001')
+        expect(dialog.locator('#winter-avatar')).to_have_attribute('data-suit-id','')
+        dialog.locator('#winter-close').click()
+        assert page.evaluate(PROTECTED) == protected
+        page.evaluate('HEWRSApp.ui.reset()')
+
     def check_formality_recovery():
         page.locator('#work-button').click()
         for requirement, sweater in [('tie_required', 'SW001'), ('suit_required', 'SW007')]:
@@ -556,7 +640,7 @@ def exercise(page, url, matrix):
     assert sorted(LAYERS) == sorted(THUMBNAILS) == ROSTER
     assert len(set(LAYERS.values())) == len(set(THUMBNAILS.values())) == len(ROSTER)
     page.evaluate(REGISTRATION, [LAYERS, THUMBNAILS, SHIRT_COMPATIBLE, STANDALONE, JACKETS, SUITS])
-    print(json.dumps(page.evaluate(MATCHING, [SHIRT_COMPATIBLE, STANDALONE, SUITS, JACKETS])), flush=True)
+    print(json.dumps(page.evaluate(MATCHING, [SHIRT_COMPATIBLE, STANDALONE, SUITS, JACKETS, JEANS])), flush=True)
     if matrix:
         report = page.evaluate(MATRIX, CASES + SUIT_CASES)
         assert len(CASES) == 197 and len(SUIT_CASES) == 270
@@ -566,6 +650,8 @@ def exercise(page, url, matrix):
     check_formality_recovery()
     check_generate_control()
     check_home_conflict()
+    check_jeans()
+    check_jeans_shortcut()
     check_suit_favorite()
     check_home_suit()
     page.evaluate(SEED)

@@ -1,0 +1,82 @@
+// Installed inside the current V3 app. An exact shortcut uses the same
+// generator, rejection checks, rotation, weather and render path as Home.
+function jeansRows() {
+ const picks=ui.rows.bottoms.filter(row=>root.HEWRSDenimTrousers.has(row.id));
+ return picks.map(row=>({...row,historyId:connection.blazerConnection.knownPant(row.id).historyId,
+    category:'bottoms',choiceId:row.id}));
+}
+function jeansList() {
+ const {body,actions}=openSheet('Jeans',{list:true}), items=jeansRows();
+ const search=el('input',undefined,'fx-search'), list=el('div',undefined,'denim-grid');
+ search.id='wardrobe-search';search.type='search';search.placeholder='Search by colour or ID';
+ search.setAttribute('aria-label','Search jeans');list.id='wardrobe-list';
+ function draw(){
+  list.replaceChildren();
+  const query=search.value.trim().toLowerCase();
+  for(const row of items){
+   const d=root.HEWRSDenimTrousers.record(row.id), t=d.thumbnail;
+   if(!(row.id+' '+row.label+' '+d.binding.record.details).toLowerCase().includes(query))continue;
+   const b=button('',()=>itemDetails(row,'jeans'));b.dataset.recordId=row.id;
+   const img=el('img');img.alt='';img.src=t.src;img.width=t.width;img.height=t.height;
+   b.append(img,el('small',row.id),el('strong',row.label));
+   list.append(b);
+  }
+  if(!list.children.length)list.append(el('p','No matching pair.','fx-caption'));
+ }
+ search.oninput=draw;draw();
+ body.append(search,list);
+ actions.append(button('Close',()=>dismissSheet()));
+}
+function jeansActions(row,body,actions) {
+ const id=row.id;
+ body.dataset.denim=id;
+ const pick=()=>{if(ui.included())throw Error('A suit includes its own trousers. Change the suit selection on Home to use this pair.');
+   if(ctx.formality==='suit_required')throw Error('Home requires a suit. Change formality to use separate trousers.');};
+ const go=button('Generate Outfits',async()=>{
+   pick();
+   if(ui.selectedTop()?.kind==='shirt-only')throw Error('Shirt-only is a manual selection. Choose Use exact item to finish that outfit.');
+   if(busy)throw Error('An outfit is already being generated.');
+   const home=ui.snapshot(), preferences=copy(home);
+   preferences.bottoms={mode:'item',id};
+   dismissSheet(false);showPage('home');status('Matching '+id+'…');
+   const epoch=modalEpoch,turn=++generation;
+   try{
+    const weatherResult=await refreshAutomaticWeather('generate');
+    if(turn!==generation||epoch!==modalEpoch||weatherResult?.status==='cancelled'||pageName!=='home')return;
+    await generate({automatic:true,stylistMode:'research',preferences,localDate:ctx.localDate,
+      occasion:ctx.occasion,formality:ctx.formality,style:ctx.style,environment:weather.request(ctx.localDate)},{prefs:home,jeansShortcut:true});
+   }catch(error){if(turn===generation)showGenerationFailure(error);}
+ },true);
+ go.id='jeans-generate';
+ const knits=button('With a sweater',async()=>{dismissSheet(false);await root.HEWRSWinter.openJeans(id);});
+ knits.id='jeans-sweater';
+ const use=actions.firstElementChild;
+ if(use){
+   use.classList.remove('fx-primary');
+   const original=use.onclick;
+   use.onclick=e=>{try{pick();return original(e);}catch(error){sheetError(error);}};
+ }
+ actions.prepend(go,knits);
+ // The two direct actions never change the saved Home locks.
+ const note=el('p',root.HEWRSStyleOccasions.labels[ctx.occasion]+' · '+styleLabels[ctx.style]+
+   ' · Generate with this pair and your other Home filters. Use exact item to save the pair on Home.','fx-caption');
+ body.append(note);
+}
+function installJeansHome(){
+ const b=button('',jeansList);
+ b.className='wn-entry';b.id='jeans-home';
+ const label=el('span');label.append(el('strong','Jeans'),el('small','Generate outfits with 9 pairs'));
+ const samples=el('div',undefined,'wn-colors');
+ for(const color of ['#50402d','#cdb088','#eee7d7','#9b9588','#64676d','#323438']){
+  const mark=el('i');mark.style.backgroundColor=color;samples.append(mark);
+ }
+ b.append(label,samples,el('span','›'));
+ $('generate-options').after(b);
+ function linked(){
+  if(location.hash!=='#jeans')return;
+  history.replaceState(null,'',location.pathname+location.search);
+  jeansList();
+ }
+ root.addEventListener('hashchange',linked);
+ linked();
+}

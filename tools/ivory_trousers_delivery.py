@@ -120,6 +120,7 @@ def reviewed_panel(root=ROOT):
     prefix = ''.join('/* V3 ISSUE 22 REVIEWED SOURCE: ' + name + ' */\n' +
                      read(root, name).decode() + '\n;\n' for name in issue22_reviewed.MODULES)
     addition = '/* V3 PW003 REVIEWED SOURCE: ' + REVIEWED_MODULE + ' */\n' + read(root, REVIEWED_MODULE).decode() + '\n;\n'
+    addition += '/* V3 JEANS SOURCE: src/denim-reviewed.js */\n' + read(root,'src/denim-reviewed.js').decode() + '\n;\n'
     raw = (prefix + addition + code[code.index(marker):]).encode()
     return {'path': 'src/ivory-trousers-reviewed-panel-' + sha(raw)[:20] + '.js', 'sha256': sha(raw)}, raw
 

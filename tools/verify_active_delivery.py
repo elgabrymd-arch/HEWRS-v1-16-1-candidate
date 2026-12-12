@@ -162,12 +162,17 @@ def describe_avatar_v3(root):
         from ivory_trousers_delivery import verify_html_bindings as verify_ivory_html
         verify_ivory_html(ivory_trousers, root)
         files += list(ivory_trousers['files'])
+    denim = release.get('denim')
+    if denim is not None or 'denim' in preview or (root / 'src/denim-trousers.js').exists():
+        from denim_delivery import verify as verify_denim
+        denim = verify_denim(root, release, preview)
+        files += list(denim['files'])
     winter = release.get('winter')
     if winter is not None or 'winter' in preview or (root / 'src/winter-app.js').exists():
         from winter_delivery import verify as verify_winter
         winter = verify_winter(root, release, preview)
         files += list(winter['files'])
-    return {**base, **({'winter': winter} if winter else {}), 'kind': 'avatar-v3', 'manifest': release_name,
+    return {**base, **({'denim': denim} if denim else {}), **({'winter': winter} if winter else {}), 'kind': 'avatar-v3', 'manifest': release_name,
             'runtime': runtime, 'runtime_sha256': runtime_sha,
             'continuous_runtime': base['runtime'], 'continuous_runtime_sha256': base['runtime_sha256'],
             'avatar_sha256': V3_LAYERS['avatar'], 'avatar_profile': 'AVATAR_V3',

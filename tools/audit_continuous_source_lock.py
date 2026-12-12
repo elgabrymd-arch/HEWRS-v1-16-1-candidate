@@ -528,7 +528,8 @@ def audit(base, root=ROOT):
     ivory_additions = verify_ivory_trouser_sources(root, active)
     # Only exact images whose hashes were checked by describe() above.
     winter_additions = {p for p in active.get('winter', {}).get('files', {}) if p.startswith('assets/winter/')}
-    allowed = {MAP_JSON: 'M', MAP_JS: 'M', **{name: 'A' for name in DATA_ADDITIONS | images | avatar_additions | issue22_additions | ivory_additions | winter_additions}}
+    denim_additions = {p for p in active.get('denim', {}).get('files', {}) if p.startswith(('assets/denim/', 'data/denim-', 'ui/option-cards/'))}
+    allowed = {MAP_JSON: 'M', MAP_JS: 'M', **{name: 'A' for name in DATA_ADDITIONS | images | avatar_additions | issue22_additions | ivory_additions | winter_additions | denim_additions}}
     validate_protected_changes(differences, allowed)
     for name in allowed:
         file_bytes(root, name)
@@ -536,6 +537,7 @@ def audit(base, root=ROOT):
     report.update(authorized_thumbnail_descriptors=len(changes), added_thumbnail_images=sorted(images),
                   isolated_avatar_v3_additions=sorted(avatar_additions),
                   issue22_source_bound_additions=sorted(issue22_additions),
+                  denim_source_bound_additions=sorted(denim_additions),
                   winter_source_bound_additions=sorted(winter_additions),
                   ivory_trouser_source_bound_additions=sorted(ivory_additions),
                   continuous_photographs_verified=source_count,

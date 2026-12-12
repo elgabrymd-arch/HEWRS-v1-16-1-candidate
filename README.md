@@ -6,19 +6,51 @@
 
 [The original V3 release handoff](release/avatar-v3/HANDOFF.md) records its November 21, 2026 publication and verification. [PR 17](https://github.com/elgabrymd-arch/HEWRS-v1-16-1-candidate/pull/17) integrated the approved V3 head, neck and arm/hand pose, the B15 collar fit and the saved-rejection readiness message. Those approved sources and the eight-shirt corrections from PR 16 remain included.
 
+## Jeans
+
+[Open Jeans](https://elgabrymd-arch.github.io/HEWRS-v1-16-1-candidate/#jeans) on Home or in Wardrobe. Only the nine pairs in the December 11 photographs are active in Jeans. Select a pair to see the garment details and styling notes. **Generate Outfits** uses that pair with the local blazer matcher. **With a sweater** opens the knitwear matcher. Each shortcut uses a temporary pair selection. **Use exact item** saves the pair in Home → Bottoms.
+
+| ID | Pair | Visible detail |
+|---|---|---|
+| PJ001 | Dark olive brown | Tonal stitching and eagle patch |
+| PJ002 | Sand beige | Dark waist tabs and riveted pockets |
+| PJ003 | Olive grey | Drawstring waist and welt pockets |
+| PJ004 | Ivory white | Medallion patch |
+| PJ005 | Khaki olive | Utility pocket |
+| PJ006 | Stone taupe | Diamond-stitched panels |
+| PJ007 | Washed grey | Intersecting pocket stitching |
+| PJ008 | Faded blue grey | Contrasting ochre thread |
+| PJ009 | Charcoal | Subtle edge fading |
+
+Work, Dinner and Weekend each support Automatic, Classic, Hybrid and Modern. For a specific pair, the blazer matcher defaults to an open collar when the tie is unrestricted, except in Classic or when formality requires a tie. An explicit tie choice stays binding. Existing jacket rules apply. B01 is reserved for summer weekend dinners with eligible jeans or chinos. PJ003 and PJ005 are classified as drawstring and utility trousers. A full suit always requires its matching trousers.
+
+Each pair uses a separate history identity, a photo-based profile and a registered front rendering. Colours are estimates from indoor photos. Unseen construction, actual fit and fabric composition remain unverified. The [intake](data/denim-trousers.json) records photo hashes. Original photos are excluded. The original 21 unconnected listings are excluded from the active catalogue, with their historical source preserved. Matching uses new estimates. Explore keeps these options unreviewed. The separate remote AI Five service and the rotation proposal are outside this release.
+
+Run the following checks in addition to the delivery and sweater tests. The asset check uses sharp 0.35.6 and the browser tests use disposable Playwright profiles.
+
+```bash
+node tools/register_denim.cjs --check
+node tools/build_denim_index.cjs --check
+node tests/denim-trousers.cjs
+node tests/denim-matrix.cjs
+node tests/denim-reviewed.cjs
+python3 tests/denim-browser.py --browser chromium
+python3 tests/denim-browser.py --browser webkit
+```
+
 ## Winter sweaters
 
 [Open Sweaters](https://elgabrymd-arch.github.io/HEWRS-v1-16-1-candidate/#sweaters) from Home or Wardrobe. Tap **Generate Outfits** on a sweater to see looks with that knit. Open **Layers & filters** to choose the occasion, style, jacket, shirt, trousers or footwear. Tap the gold **Generate Outfits** button at the bottom to apply your choices. The button stays visible while you scroll. A suit includes its matching trousers. Choose **No jacket** and **No visible shirt** to wear the sweater alone. Swipe to browse or tap the avatar to enlarge it.
 
 The **Generate Outfits** button above the grid uses the whole collection. **All 11** gives each eligible sweater a turn before repeating one. [Latest five](https://elgabrymd-arch.github.io/HEWRS-v1-16-1-candidate/#sweaters-new) limits the selection to SW007–SW011. If the setting requires a tie, or requires a suit with a standalone sweater, **Change Home formality** opens the setting for review.
 
-**Matching.** SW001–SW006 and SW009–SW011 have individual suit and blazer palettes. Across the collection, 18 suits, 12 non-linen blazers, 16 separately registered trousers with color profiles and all 51 connected shoe pairs participate. The winter matcher checks blazer/trouser compatibility against the existing foundation minimum, including B15 and PW003. Suit choices use the registered V3 pair and current S06, S13 and S14 corrections. The V3 build derives the winter cuff helper from the approved fitter. The original fitted runtime and clothing scores stay unchanged.
+**Matching.** SW001–SW006 and SW009–SW011 have individual suit and blazer palettes. Across the collection, 18 suits, 12 non-linen blazers, 25 separately registered trousers with color profiles (including the nine pairs in Jeans) and all 51 connected shoe pairs participate. The winter matcher checks blazer/trouser compatibility against the existing foundation minimum, including B15 and PW003. Suit choices use the registered V3 pair and current S06, S13 and S14 corrections. The V3 build derives the winter cuff helper from the approved fitter. The original fitted runtime and clothing scores stay unchanged.
 
 **Layers.** SW002 uses the corrected warm ivory wool quarter-zip. DS001 can show under SW001, SW002, SW005 and SW009–SW011. High necks conceal shirt collars. SW007 is worn alone to keep the monogram visible. SW008 is worn alone to accommodate the heavy cables. Sweaters have no tie or watch. A suit requirement restricts the results to full suits. A tie requirement precludes sweater outfits.
 
 **Style.** Work, Dinner and Weekend support Automatic, Classic, Hybrid and Modern. Classic uses dress shoes and loafers. Hybrid pairs tailoring with relaxed footwear. Modern favors sneakers. Automatic varies the choice by sweater and occasion. Dress shoes require tailoring, drivers are reserved for jacket-free weekends, and suits use a low-profile sneaker selection. B11 keeps its exact owner footwear list. These are local knitwear styling decisions. They never create shirt/tie scores or new owner ratings.
 
-**Up to 20.** Exact garment selections exempt only that item from the two-use limit. Category or color filters grant no exemption. Changing only shoes or swapping separate trousers of the same colorway cannot fill another slot. With no locks or exclusions, the full collection returns 20, the nine layerable knits yield 18 in suit-only mode, and the latest five yield 10. Each of SW007 and SW008 has five distinct solo trouser choices. Weather, rotation, saved exclusions or exact selections can shorten the list.
+**Up to 20.** Exact garment selections exempt only that item from the two-use limit. Category or color filters grant no exemption. Changing only shoes or swapping separate trousers of the same colorway cannot fill another slot. With no locks or exclusions, the full collection returns 20, the nine layerable knits yield 18 in suit-only mode, and the latest five yield 10. Each of SW007 and SW008 has 14 distinct solo trouser choices. The jeans category supports up to 18 looks because each of its nine pairs can appear twice. Selecting an exact pair allows up to 20 looks with that pair. Weather, rotation, saved exclusions or exact selections can shorten the list.
 
 SW007–SW011 are photographic interpretations. The cable-knit label appears to read Loro Piana. The owner confirmed SW009 as Burberry. Its warm ivory crewneck has a small check patch at the left hem. The clearer SW010 photograph shows a Louis Vuitton Paris label and a raised, tonal monogram across the body and sleeves. Its warm ivory and light oatmeal tones are estimates from the photo. SW010 now favors a clear view of the monogram with navy trousers. Saved looks keep their original garment IDs. None of the five has a verified fiber composition. Their fit is pending owner review, as are the previous SW005 fit and SW001 with B15. The [render prompts and output paths](provenance/winter/batch-02.json) record garment order and input hashes. The owner photographs are excluded. The registered layers and thumbnails are ready to use. For registration checks with the external transparent source renders, run `node tools/register_winter_knits.cjs <directory>` with sharp 0.35.5 for the original renders. For the corrected SW010, use `node tools/register_winter_knits.cjs <directory> --id=SW010` with sharp 0.35.6.
 

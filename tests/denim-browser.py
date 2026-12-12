@@ -1,0 +1,119 @@
+"""Exercise the shipped #jeans screen and exact locks in disposable profiles."""
+import argparse
+import functools
+import json
+import os
+from pathlib import Path
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+PAIRS = json.loads((ROOT/'data/denim-trousers.json').read_text())['records']
+STATE = """()=>JSON.stringify([HEWRSApp.ui.snapshot(), HEWRSApp.store.snapshot().events,
+HEWRSApp.favorites.snapshot().items,HEWRSApp.ownerFeedback.snapshot().events,
+localStorage.getItem('hewrs:winter:v1:'+HEWRS_INPUT_SHA256)])"""
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def run(engine, url, screenshots):
+    with sync_playwright() as pw:
+        opts = {}
+        if engine == 'chromium' and os.getenv('PW003_BROWSER_EXECUTABLE'):
+            opts = dict(executable_path=os.environ['PW003_BROWSER_EXECUTABLE'], args=['--no-sandbox','--disable-gpu'])
+        browser = getattr(pw,engine).launch(**opts)
+        p = browser.new_page(viewport={'width':390,'height':844})
+        errors = []
+        p.on('pageerror',lambda e: errors.append(str(e)))
+        p.route('https://hewrs-ai-service.onrender.com/**',lambda r:r.abort())
+        p.set_default_timeout(90000)
+        p.goto(url.rstrip('/')+'/#jeans',wait_until='domcontentloaded')
+        p.wait_for_function('()=>globalThis.HEWRS_READY && HEWRSApp.rejection && globalThis.HEWRSWinter')
+        p.evaluate('async()=>{await HEWRSApp.rejection.ready;await HEWRSApp.ownerFeedback.sync()}')
+        assert p.evaluate('HEWRSApp.connection.catalogue.jeans.length') == 0
+        ids = [row['physical_id'] for row in PAIRS]
+        old = p.evaluate(STATE)
+        def grid():
+            p.locator('#wardrobe-list.denim-grid').wait_for()
+            assert p.locator('#wardrobe-list [data-record-id]').evaluate_all('(rows)=>rows.map(el=>el.dataset.recordId)') == ids
+            assert p.locator('#wardrobe-list img').evaluate_all('async imgs=>{await Promise.all(imgs.map(i=>i.decode()));return imgs.every(i=>i.naturalWidth===192)}')
+        def shot(name):
+            if screenshots:
+                screenshots.mkdir(exist_ok=True,parents=True)
+                p.screenshot(path=str(screenshots/(name+'.png')))
+        grid()
+        shot('jeans')
+        for row in PAIRS:
+            id = row['physical_id']
+            p.locator('[data-record-id="'+id+'"]').click()
+            assert row['binding']['record']['shade'] in p.locator('[data-garment-dna="'+id+'"]').inner_text()
+            assert p.locator('img[data-source-id="'+id+'"]').get_attribute('src') == row['thumbnail']['src']
+            p.get_by_role('button',name='Back to Jeans',exact=True).click()
+            grid()
+        p.locator('[data-record-id=PJ009]').click()
+        p.locator('#jeans-sweater').click()
+        p.locator('#winter-avatar[data-pant-id="PJ009"][data-sweater-id]').wait_for()
+        p.locator('#winter-dialog img[src*="'+PAIRS[8]['thumbnail']['sha256']+'"]').first.wait_for()
+        shot('knit')
+        p.locator('#winter-close').click()
+        assert p.evaluate(STATE) == old
+        p.evaluate("HEWRSApp.showPage('wardrobe')")
+        p.locator('[data-category=jeans]').click()
+        grid()
+        p.locator('[data-record-id=PJ006]').click()
+        shot('details')
+        p.locator('#jeans-generate').click()
+        p.wait_for_function("()=>HEWRSApp.state().page==='outfits' && !HEWRSApp.state().busy")
+        assert p.evaluate('HEWRSApp.state().optionCount') == 20
+        assert p.evaluate('HEWRSApp.state().selection.pantId') == 'PJ006'
+        assert p.evaluate('HEWRSApp.cardSnapshot().items.find(x=>x.role==="Trousers").image.src') == PAIRS[5]['thumbnail']['src']
+        shot('blazer')
+        p.locator('#regenerate').click()
+        p.wait_for_function("()=>!HEWRSApp.state().busy && HEWRSApp.state().selection?.pantId==='PJ006'")
+        assert p.evaluate(STATE) == old
+        p.evaluate("HEWRSApp.showPage('home')")
+        p.locator('#jeans-home').click()
+        p.locator('[data-record-id=PJ002]').click()
+        p.get_by_role('button',name='Use exact item',exact=True).click()
+        p.reload(wait_until='domcontentloaded')
+        p.wait_for_function('()=>globalThis.HEWRS_READY && HEWRSApp.rejection')
+        assert p.evaluate('HEWRSApp.ui.snapshot().bottoms') == {'mode':'item','id':'PJ002'}
+        # Render every pair on both registered paths without recording wear.
+        for row in PAIRS:
+            data = p.evaluate("""async id=>{
+              const app = HEWRSApp, result = [];
+              for(const mode of [{blazerId:'B03'},{shirtOnly:true}]){
+                const s={...mode,pantId:id,shirtId:'DS001',state:'NO_TIE',shoeId:'shoe-8',watchId:null};
+                const frame=await app.apply(s,{origin:'manual',save:false,keepPreferences:true});
+                if(frame?.cancelled || app.state().selection.pantId!==id)throw Error('Mismatched selection '+id);
+                const card=app.cardSnapshot().items.find(i=>i.role==='Trousers');
+                result.push([card.id,card.image.sha256,app.renderer.last().pantId===id && performance.getEntriesByType('resource').some(r=>r.name.includes(HEWRSDenimTrousers.registered(id).url))]);
+              } return result;
+            }""", row['physical_id'])
+            assert data == [[row['physical_id'],row['thumbnail']['sha256'],True]]*2, data
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+        assert not errors, errors
+        print(json.dumps({'browser':engine,'jeans':len(ids),'legacy_listings':0,'render_paths':2*len(ids),
+                          'exact_blazer_options':20,'sweater_shortcut':True,'saved_lock':True,'errors':errors}))
+        browser.close()
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--browser',choices=['chromium','webkit'],required=True)
+    parser.add_argument('--url')
+    parser.add_argument('--screenshots',type=Path)
+    args=parser.parse_args()
+    if args.url:
+        run(args.browser,args.url,args.screenshots)
+    else:
+        with ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(ROOT))) as server:
+            threading.Thread(target=server.serve_forever,daemon=True).start()
+            try:
+                run(args.browser,'http://127.0.0.1:'+str(server.server_port),args.screenshots)
+            finally:
+                server.shutdown()

@@ -1,0 +1,12 @@
+#wardrobe-list.denim-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;overflow:auto;min-height:0;align-content:start;padding:5px 1px 10px}
+.hewrs-ui #wardrobe-list.denim-grid button{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:6px 6px 10px;background:var(--panel);border:1px solid var(--strong);border-radius:12px}
+.denim-grid img{width:100%;height:auto;max-height:11.5dvh;object-fit:contain;border-radius:7px;background:#e8e6e2}
+.denim-grid small{color:var(--gold-light);letter-spacing:.07em;font-size:11px;margin-top:3px}
+.denim-grid strong{font-size:12px;line-height:1.25;font-weight:500}
+#fx-sheet-body[data-denim] .lb-detail-picture{height:21dvh;max-width:100%;width:100%;border-radius:12px;object-fit:contain;background:#e8e6e2}
+#fx-sheet-body [data-garment-dna^="PJ"]{display:grid;grid-template-columns:86px 1fr;gap:7px;line-height:1.36;font-size:13px}
+#fx-sheet-body [data-garment-dna^="PJ"] dt{color:var(--gold-light)}
+#fx-sheet-body [data-garment-dna^="PJ"] dd{margin:0}
+#fx-sheet-actions:has(#jeans-generate){display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#fx-sheet-actions:has(#jeans-generate) button{min-width:0;font-size:13px;padding:9px 5px}
+@media(max-width:350px){#wardrobe-list.denim-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

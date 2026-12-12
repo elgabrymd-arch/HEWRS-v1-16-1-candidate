@@ -94,8 +94,8 @@ def run(browser_name='chromium', url=None, section='all'):
              profile:HEWRSApp.connection.trouserProfiles.binding('PW003').profileId,
              unknown:HEWRSIvoryTrousers.record().binding.record,
              avatar:HEWRSApp.connection.manifest.static.avatar.sha256})''')
-            expected_ids = list(json.loads((ROOT / 'data/blazer-connection.json').read_text())['pants']) + ['PW003']
-            check('Original 24 physical IDs preserved; PW003 appended exactly once', current['ids'] == expected_ids)
+            expected_ids = list(json.loads((ROOT / 'data/blazer-connection.json').read_text())['pants']) + ['PW003'] + ['PJ00'+str(i) for i in range(1,10)]
+            check('Original 24 IDs and PW003 preserved with nine new pairs', current['ids'] == expected_ids)
             check('Distinct physical history and P08 profile', current['history'] == 'pants-PW003' and current['profile'] == 'P08')
             check('Unverified physical properties remain unknown', all(current['unknown'][key] is None
                   for key in ['brand', 'size', 'fit', 'front_construction', 'fibre_composition']))

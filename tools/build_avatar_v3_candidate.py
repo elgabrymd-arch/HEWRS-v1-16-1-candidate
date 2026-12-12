@@ -12,6 +12,7 @@ import re
 import issue22_delivery
 import ivory_trousers_delivery
 import winter_delivery
+import denim_delivery
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT='avatar-v3-review.html'
@@ -54,6 +55,7 @@ def main(write=False):
     code=base.replace(old,"need(p.avatar.sha256===(connection.avatarV3?.sha256||AVATAR),'changed avatar registration');return p;")
     code=issue22_delivery.matching(code)
     code=ivory_trousers_delivery.install(code)
+    code=denim_delivery.install(code)
     old_metadata="avatar_source_sha256:AVATAR,tie_source_sha256:"
     assert code.count(old_metadata)==1,'Avatar provenance metadata anchor absent'
     code=code.replace(old_metadata,"avatar_source_sha256:p.avatar.sha256,tie_source_sha256:")
@@ -101,6 +103,7 @@ def main(write=False):
     preview=issue22_delivery.pin_html(preview,write=write)
     preview=ivory_trousers_delivery.pin_html(preview,write=write)
     preview=winter_delivery.pin_html(preview, write=write)
+    preview=denim_delivery.pin_html(preview)
     evidence={
         'schema':'hewrs.avatar-v3-preview.v1',
         'preview_entrypoint':OUT,
@@ -127,6 +130,7 @@ def main(write=False):
         'issue22':issue22_delivery.record(),
         'ivory_trousers':ivory_trousers_delivery.record(),
         'winter': winter_delivery.record(),
+        'denim': denim_delivery.record(),
     }
     rec=json.dumps(evidence,indent=2)+'\n'
     if write:

@@ -15,6 +15,7 @@ from pathlib import Path
 import issue22_delivery
 import ivory_trousers_delivery
 import winter_delivery
+import denim_delivery
 
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE = ROOT / 'AVATAR_V3_RELEASE.json'
@@ -72,6 +73,7 @@ def record(html):
         'issue22': issue22_delivery.record(),
         'ivory_trousers': ivory_trousers_delivery.record(),
         'winter': winter_delivery.record(),
+        'denim': denim_delivery.record(),
     }
 
 

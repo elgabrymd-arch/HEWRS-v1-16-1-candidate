@@ -129,6 +129,35 @@
     P01:'Medium gray', P02:'Dark gray', P04:'Very light gray', P05:'Black',
     P06:'Navy', P07:'Stone', P08:'Ivory'
   };
+  // The jeans collection also contains drawstring and utility pants. Rank
+  // each pair by its own shade and details without assuming a fabric blend.
+  // The more casual finishes move down the list at work and at dinner.
+  const jeans = {
+    PJ001:{warm:true, note:'The dark olive jeans add an earthy tone beneath the knit.'},
+    PJ002:{warm:true, note:'The sand jeans bring a warm neutral tone to the outfit.'},
+    PJ003:{relaxed:true, note:'Wear the knit untucked over the drawstring waist.'},
+    PJ004:{note:'The ivory jeans keep the lower half light.'},
+    PJ005:{warm:true, relaxed:true, note:'The khaki utility pockets give the knit a relaxed finish.'},
+    PJ006:{warm:true, relaxed:true, note:'The diamond stitching adds texture below the knit.'},
+    PJ007:{relaxed:true, note:'The washed gray jeans add texture without a strong pattern.'},
+    PJ008:{relaxed:true, note:'Warm stitching stands out against the faded blue-gray wash.'},
+    PJ009:{note:'The charcoal jeans keep the lower half dark and understated.'}
+  };
+  // Preferred contrasts first. All nine can be selected explicitly with
+  // each knit. A blazer still has to clear its own foundation minimum.
+  const jeansOrder = {
+    SW001:['PJ004','PJ002','PJ007','PJ005','PJ006','PJ003','PJ001','PJ008','PJ009'],
+    SW002:['PJ009','PJ001','PJ008','PJ007','PJ003','PJ005','PJ006','PJ002','PJ004'],
+    SW003:['PJ009','PJ008','PJ004','PJ007','PJ001','PJ003','PJ006','PJ005','PJ002'],
+    SW004:['PJ007','PJ004','PJ009','PJ006','PJ008','PJ003','PJ002','PJ001','PJ005'],
+    SW005:['PJ009','PJ001','PJ008','PJ004','PJ002','PJ005','PJ003','PJ006','PJ007'],
+    SW006:['PJ004','PJ002','PJ008','PJ005','PJ006','PJ007','PJ001','PJ003','PJ009'],
+    SW007:['PJ001','PJ009','PJ008','PJ007','PJ003','PJ005','PJ002','PJ004','PJ006'],
+    SW008:['PJ009','PJ001','PJ007','PJ008','PJ003','PJ005','PJ002','PJ004','PJ006'],
+    SW009:['PJ009','PJ008','PJ001','PJ007','PJ005','PJ003','PJ002','PJ004','PJ006'],
+    SW010:['PJ009','PJ001','PJ007','PJ008','PJ003','PJ005','PJ002','PJ004','PJ006'],
+    SW011:['PJ001','PJ009','PJ008','PJ005','PJ003','PJ002','PJ007','PJ004','PJ006']
+  };
 
   // Read the fully connected catalogue lazily, including the append-only
   // trouser and footwear overlays. No mapping for unresolved colour profiles.
@@ -156,7 +185,8 @@
     const pants = c.trouserProfiles.boundIds.map(id => {
       const p = b.knownPant(id);
       return {id, name:p.label, historyId:p.historyId, profile:c.trouserProfiles.record(id).profile_id,
-        shade:p.record.shade, colorway:p.colorway, chino:/chino/i.test(p.record.shade)};
+        shade:p.record.shade, colorway:p.colorway, chino:/chino/i.test(p.record.shade),
+        jeans:Object.hasOwn(jeans,id)};
     });
     const profiles = new Set(pants.map(p => p.profile));
     const suits = c.suitSources.ids.filter(id => c.assemblies.supported(id) &&
@@ -246,6 +276,7 @@
       };
       return contrast[sw.id] + (shirt ? ' The white collar frames the knit. ' : ' ') + finish;
     }
+    if (pant.jeans) return jeans[pant.id].note + ' ' + finish;
     const trousers = trouserNames[pant.profile] + ' trousers';
     const foundation = {
       SW001: 'Lighter trousers give the navy crewneck a clear contrast.',
@@ -335,7 +366,9 @@
     const lock = id => id != null && !any(id);
     const suitLock = lock(q.suitId), blazerLock = lock(q.blazerId);
     const shirts = select([null,...o.shirts], q.shirtId);
-    const bottoms = select(o.pants, q.pantId ?? undefined);
+    if (!any(q.pantType) && q.pantType !== 'jeans') return [];
+    const jeansOnly = q.pantType === 'jeans';
+    const bottoms = select(o.pants, q.pantId ?? undefined).filter(p => !jeansOnly || p.jeans);
     const footwear = select(o.shoes, q.shoeId ?? undefined).filter(x => any(q.shoeType) || x.subcategory === q.shoeType);
     const anchors = new Set([q.sweaterId,q.suitId,q.blazerId,q.pantId,q.shoeId]);
     if (!q.shirtFamily) anchors.add(q.shirtId);
@@ -348,7 +381,7 @@
       if (requiredFormality === 'suit_required' && kind !== 'suit') return false;
       if (suitLock && j?.id !== q.suitId || blazerLock && j?.id !== q.blazerId) return false;
       if (!suitLock && q.blazerId === null && j) return false;
-      return kind !== 'suit' || !lock(q.pantId);
+      return kind !== 'suit' || (!lock(q.pantId) && !jeansOnly);
     });
     if (!jackets.length || !footwear.length || !shirts.length) return [];
     for (const sw of now) {
@@ -368,15 +401,19 @@
         const footwearPreference = footwearOrder(style,occasion,kind,sw);
         for (const pant of suit ? [null] : bottoms) {
           const profile = pant?.profile;
-          if (!suit && (!palette.pants.includes(profile) || (jacket && !jacket.profiles.includes(profile)))) continue;
-          const warm = brownJackets.has(blazerId) || pant?.chino || jacket?.family === 'brown' ||
+          const pair = pant?.jeans ? jeans[pant.id] : null;
+          const pantRank = suit ? 0 : pair ? jeansOrder[sw.id].indexOf(pant.id) : palette.pants.indexOf(profile);
+          if (pantRank < 0 || (blazerId && !jacket.profiles.includes(profile))) continue;
+          const casual = pant?.chino || !!(pair && (weekend || pair.relaxed));
+          const evening = ['P02','P05','P06'].includes(profile) || pant?.id === 'PJ009' || pant?.id === 'PJ001';
+          const warm = brownJackets.has(blazerId) || pant?.chino || pair?.warm || jacket?.family === 'brown' ||
             ['SW002','SW003','SW007','SW008','SW009','SW010'].includes(sw.id);
           const dark = profile === 'P05' || sw.id === 'SW004' || blazerId === 'B14' || jacket?.family === 'black';
           for (const shoe of footwear) {
             const sneaker = shoe.subcategory === 'Sneakers';
             const shoeRank = footwearPreference.indexOf(shoe.subcategory);
             if (shoeRank < 0) continue;
-            if (shoe.subcategory === 'Dress Shoes' && (!jacket || pant?.chino)) continue;
+            if (shoe.subcategory === 'Dress Shoes' && (!jacket || pant?.chino || pair)) continue;
             if (shoe.subcategory === 'Drivers' && (!weekend || jacket)) continue;
             if (suit && sneaker && !suitSneakers.has(shoe.id)) continue;
             if (shoe.family === 'brown' && dark || shoe.family === 'navy' &&
@@ -400,10 +437,11 @@
             const finish = palette.footwear?.indexOf(shoe.id) ?? 0;
             const shoePattern = (quietPairing || sw.id === 'SW007' || suit && !jacket.quiet) && motif.test(shoe.name);
             const rank = [rotation.burden, layers.indexOf(kind), Number(!!shirt !== collarFirst),
+              Number(!weekend && !!pair?.relaxed),
               Number(shoePattern), shoeRank, Number(dinner && sw.canLayerShirt),
-              Number(dinner && !suit && !['P02','P05','P06'].includes(profile)),
+              Number(dinner && !suit && !evening),
               Number(!weekend && sneaker && !suit && !dressy.has(shoe.id)),
-              Number(!!pant && weekend !== pant.chino), suit ? 0 : palette.pants.indexOf(profile),
+              Number(!!pant && weekend !== casual), pantRank,
               jacket ? order.indexOf(jacket.id) : 0, Number(shoe.family !== targetColor),
               finish < 0 ? palette.footwear.length : finish];
             candidates.push({s,rank,pant,shoe,jacket,shirt,sw,kind});
