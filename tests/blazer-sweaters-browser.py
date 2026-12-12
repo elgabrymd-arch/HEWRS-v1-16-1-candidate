@@ -200,6 +200,17 @@ def run(engine, url, screenshots):
         page.locator('#fx-sheet-actions').get_by_text('Apply',exact=True).click()
         choose('topwear', 'B11')
         check('B11-hybrid', 'B11', {'jeans','trousers'})
+        # Modern Weekend can rank all 18 eligible jeans uses first.
+        # Leave capacity for the four sweater looks and verify the cap.
+        choose('topwear', None)
+        manual('cold50Plus')
+        page.locator('#work-button').click()
+        page.locator('#occasion-select').select_option('weekend')
+        page.locator('#fx-sheet-actions').get_by_text('Apply',exact=True).click()
+        page.locator('#style-button').click()
+        page.locator('#style-select').select_option('MODERN')
+        page.locator('#fx-sheet-actions').get_by_text('Apply',exact=True).click()
+        check('weekend-modern', None, {'jeans'})
         assert page.evaluate(RECORDS) == initial
         assert not errors, errors
         print(json.dumps({'browser':engine, 'cases':cases, 'records_unchanged':True, 'errors':errors}))

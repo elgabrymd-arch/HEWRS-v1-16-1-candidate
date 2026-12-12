@@ -10,6 +10,27 @@ function visiblePosition() {
  if(visibleList()===options)return optionIndex;
  return visibleList().indexOf(currentOption);
 }
+function reserveJeans(base,capacity,avoid){
+ // A denim-heavy list can use both turns of every pair before the
+ // sweaters are considered. Keep the winner, the displayed selection
+ // and exact approvals. Trade only the last excess jeans rows for
+ // already validated alternatives, preserving their original order.
+ const denim=root.HEWRSDenimTrousers;
+ const jeans=o=>denim.has(o._hewrsConnected.canonical_selection.pantId);
+ const slots=denim.ids.reduce((n,id)=>n+root.HEWRSOptionSetPolicy.itemLimit(id),0);
+ let excess=base.filter(jeans).length+capacity-slots;
+ if(excess<=0)return base;
+ const keep=new Set(base);
+ const alternatives=options.filter(o=>!keep.has(o)&&!jeans(o));
+ for(let i=base.length-1;i>0 && excess>0 && alternatives.length;i--){
+   const row=base[i];
+   if(!jeans(row)||row===avoid||row._hewrsConnected.owner_approval)continue;
+   keep.delete(row);
+   keep.add(alternatives.shift());
+   excess--;
+ }
+ return options.filter(o=>keep.has(o));
+}
 function buildBlazerList(q,avoid=currentOption) {
  blazerList=null;
  const p=q?.prefs, top=p && ui.selectedTop(p);
@@ -34,8 +55,9 @@ function buildBlazerList(q,avoid=currentOption) {
  // Count physical garments in every retained conventional outfit. If fewer
  // sweaters fit, recompute against the extra conventional rows that return.
  while(capacity>0){
-   const base=options.slice(0,total-capacity);
+   let base=options.slice(0,total-capacity);
    if(avoid && options.includes(avoid) && !base.includes(avoid))base[base.length-1]=avoid;
+   if(!top && !cold && p.bottoms.mode==='any')base=reserveJeans(base,capacity,avoid);
    const usedIds=base.flatMap(o=>{
      const s=o._hewrsConnected.canonical_selection;
      return [s.blazerId,s.shirtId,s.shoeId,s.pantId].filter(Boolean);
