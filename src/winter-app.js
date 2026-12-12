@@ -624,15 +624,14 @@
     b.append(t,node('span','','›'));
     return b;
   }
-  const home = entry('home','Sweaters','Generate outfits with '+match.items.length+' knits', () => start());
-  const dots = node('div','wn-colors');
-  for (const c of ['#253447','#f0e4cc','#bc8151','#15161a','#a5a6a8','#505258']) {
-    const sample = node('i');
-    sample.style.backgroundColor = c;
-    dots.append(sample);
-  }
-  home.insertBefore(dots,home.lastChild);
-  $('generate-options').after(home);
+  const home = button('home','',() => start(),'fx-pref');
+  home.dataset.choice = 'any';
+  home.setAttribute('aria-haspopup','dialog');
+  const arrow = node('span','fx-arrow','›');
+  arrow.setAttribute('aria-hidden','true');
+  home.append(node('span','fx-kicker','Sweaters'),node('span','fx-pref-mode',match.items.length+' in wardrobe'),
+    node('span','fx-pref-id'),node('span','fx-pref-value','Choose a sweater'),arrow);
+  $('pref-watch').after(home);
   $('clear-log').before(entry('records','Sweater rotation','Favorites, wear and hidden looks',() => start(true)));
   const groups = $('wardrobe-groups');
   function register() {

@@ -6,6 +6,8 @@
 
 [The original V3 release handoff](release/avatar-v3/HANDOFF.md) records its November 21, 2026 publication and verification. [PR 17](https://github.com/elgabrymd-arch/HEWRS-v1-16-1-candidate/pull/17) integrated the approved V3 head, neck and arm/hand pose, the B15 collar fit and the saved-rejection readiness message. Those approved sources and the eight-shirt corrections from PR 16 remain included.
 
+The last row of Home preferences has **Sweaters** on the left and **Jeans** on the right, directly above **Generate Options**. Both open their existing pickers. Selecting an exact pair still uses the Bottoms preference.
+
 ## Sweater outfits with a selected blazer
 
 Choose a blazer on Home and tap **Generate Options**. A single list of up to 20 outfits includes compatible sweater looks alongside conventional outfits. Swipe through the cards or tap the **Sweaters** count to jump to the next one. The **Jeans** count includes jeans worn with sweaters.

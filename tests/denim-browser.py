@@ -64,7 +64,25 @@ def run(engine, url, screenshots):
         assert p.evaluate(STATE) == old
         # Start on Home, keep Bottoms automatic, and use the ordinary button.
         p.locator('#jeans-home').wait_for()
-        assert p.evaluate("!!document.querySelector('#jeans-home + #generate-options')")
+        assert p.evaluate("""()=>{
+            const grid=document.querySelector('#page-home .fx-pref-grid');
+            return grid.nextElementSibling.id==='generate-options' &&
+              !!grid.querySelector('#pref-watch + #winter-home.fx-pref + #jeans-home.fx-pref:last-child') &&
+              grid.querySelectorAll('[data-picker]').length===6;
+        }""")
+        for width, height in [(320, 640), (466, 678), (390, 844)]:
+            p.set_viewport_size({'width':width,'height':height})
+            assert p.evaluate("""()=>{
+                const box=id=>document.getElementById(id).getBoundingClientRect();
+                const [a,b,c,d,g]=['pref-bottoms','pref-watch','winter-home','jeans-home','generate-options'].map(box);
+                return c.top===d.top && c.bottom===d.bottom && c.left===a.left && d.left===b.left &&
+                  c.width===a.width && d.width===b.width && c.top>a.bottom && c.bottom<g.top &&
+                  document.getElementById('page-home').scrollWidth<=document.getElementById('page-home').clientWidth;
+            }""")
+        p.locator('#winter-home').click()
+        p.locator('#winter-dialog [data-sweater-id=SW001]').wait_for()
+        p.locator('#winter-close').click()
+        assert p.evaluate(STATE) == old
         shot('home')
         p.locator('#pref-topwear').click()
         p.locator('[data-item-id="B03"]').click()

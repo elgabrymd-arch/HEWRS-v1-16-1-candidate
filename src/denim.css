@@ -1,8 +1,5 @@
 #wardrobe-list.denim-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;overflow:auto;min-height:0;align-content:start;padding:5px 1px 10px}
-#jeans-home{margin:0 0 12px;min-height:57px;padding:8px 12px}
-#jeans-home[data-choice=item],.denim-pair:has([aria-current=true]){border-color:var(--gold-light)}
-#jeans-home .denim-preview{display:flex;gap:4px}
-#jeans-home img{width:32px;height:38px;object-fit:contain;border-radius:5px;background:#e8e6e2}
+.denim-pair:has([aria-current=true]){border-color:var(--gold-light)}
 .denim-pair{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--strong);border-radius:12px;min-width:0;padding:5px}
 .hewrs-ui #wardrobe-list.denim-grid [data-record-id]{display:flex;flex:1;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;padding:0 0 6px;background:transparent;border:none;border-radius:7px}
 .hewrs-ui .denim-pair [data-generate-jeans]{font-size:12px;min-height:38px;padding:6px 1px;border-radius:8px}

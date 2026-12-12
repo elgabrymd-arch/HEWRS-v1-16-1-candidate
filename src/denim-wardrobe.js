@@ -80,15 +80,10 @@ function updateJeansHome(){
  const id=denim.has(pants.id)?pants.id:null;
  const mixed=top?.kind==='blazer' && pants.mode==='any';
  if(mixed)$('pref-bottoms-value').textContent='Trousers + jeans';
- const note=id?id+' · '+pants.name:mixed?'Choose a pair for '+top.sourceId:'Choose from 9 pairs';
- b.querySelector('small').textContent=note;
  b.dataset.choice=id?'item':'any';
- const strip=b.querySelector('.denim-preview');
- if(strip.dataset.pair===(id||'all'))return;
- strip.dataset.pair=id||'all';
- strip.replaceChildren(...(id?[id]:['PJ002','PJ008','PJ009']).map(pair=>{
-   const img=el('img');img.src=denim.record(pair).thumbnail.src;img.alt='';return img;
- }));
+ b.querySelector('.fx-pref-mode').textContent=id?'My selection':denim.ids.length+' in wardrobe';
+ b.querySelector('.fx-pref-id').textContent=id||'';
+ b.querySelector('.fx-pref-value').textContent=id?pants.name:mixed?'Choose for '+top.sourceId:'Choose a pair';
 }
 function jeansOptionIndexes(){
  const indexes=[];
@@ -110,10 +105,12 @@ function updateJeansResults(){
 }
 function installJeansHome(){
  const b=button('',jeansList);
- b.className='wn-entry';b.id='jeans-home';
- const label=el('span');label.append(el('strong','Jeans'),el('small'));
- b.append(label,el('div',undefined,'denim-preview'),el('span','›'));
- $('generate-options').before(b);updateJeansHome();
+ b.className='fx-pref';b.id='jeans-home';
+ b.setAttribute('aria-haspopup','dialog');
+ const arrow=el('span','›','fx-arrow');arrow.setAttribute('aria-hidden','true');
+ b.append(el('span','Jeans','fx-kicker'),el('span','','fx-pref-mode'),
+   el('span','','fx-pref-id'),el('span','','fx-pref-value'),arrow);
+ $('pref-watch').after(b);updateJeansHome();
  const next=button('',async()=>{
    if(busy||$('outfit-output').hidden)return;
    const indexes=jeansOptionIndexes();
