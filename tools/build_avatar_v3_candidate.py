@@ -13,6 +13,7 @@ import issue22_delivery
 import ivory_trousers_delivery
 import winter_delivery
 import denim_delivery
+import blazer_delivery
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT='avatar-v3-review.html'
@@ -56,6 +57,7 @@ def main(write=False):
     code=issue22_delivery.matching(code)
     code=ivory_trousers_delivery.install(code)
     code=denim_delivery.install(code)
+    code=blazer_delivery.install(code)
     old_metadata="avatar_source_sha256:AVATAR,tie_source_sha256:"
     assert code.count(old_metadata)==1,'Avatar provenance metadata anchor absent'
     code=code.replace(old_metadata,"avatar_source_sha256:p.avatar.sha256,tie_source_sha256:")

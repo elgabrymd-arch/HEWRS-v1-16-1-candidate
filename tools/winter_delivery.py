@@ -3,6 +3,7 @@ import base64
 from hashlib import sha256
 from pathlib import Path
 import struct
+import blazer_delivery
 
 ROOT = Path(__file__).resolve().parents[1]
 STYLE = 'src/winter.css'
@@ -67,7 +68,7 @@ def record(root=ROOT):
     if (root / CUFF_SCRIPT).read_text() != cuff_source(root):
         raise ValueError('Rebuild the winter wrist fitter from the current V3 source.')
     files = {}
-    for name in (STYLE, *SCRIPTS):
+    for name in (STYLE, *SCRIPTS, *blazer_delivery.SOURCES):
         files[name] = sha256((root / name).read_bytes()).hexdigest()
     for group, suffix in ((LAYERS, ''), (THUMBNAILS, '-thumb')):
         for code, expected in group.items():
@@ -120,6 +121,10 @@ def pin_html(html, write=False):
 
 def verify(root, release, preview):
     required = record(root)
+    runtime = (root / release['runtime']).read_bytes()
+    for name in blazer_delivery.SOURCES:
+        if runtime.count((root / name).read_bytes()) != 1:
+            raise ValueError('V3 blazer module mismatch for '+name)
     if required != release.get('winter') or required != preview.get('winter'):
         raise ValueError('Winter release bindings differ')
     for page in ('index.html', 'app.html', 'avatar-v3-review.html'):

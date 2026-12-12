@@ -367,7 +367,18 @@
     for (let i=0; i<a.rank.length; i++) if (a.rank[i] !== b.rank[i]) return a.rank[i]-b.rank[i];
     return 0;
   }
-  function generate(q = {}) {
+  // A Home blazer selection mixes knitwear into the ordinary results. The
+  // explicit Sweaters and Jeans screens keep their own layering choices.
+  const excludedBlazers = new Set(['B01','B06','B08','B10']);
+  function generateForBlazer(q = {}) {
+    if (!/^B\d{2}$/.test(q.blazerId) || excludedBlazers.has(q.blazerId)) return [];
+    const cold = q.below50 === true;
+    if (!cold && !any(q.pantType) && q.pantType !== 'jeans') return [];
+    return build({...q, pantType:cold ? q.pantType : 'jeans',
+      limit:q.limit ?? (cold ? 6 : 4)}, true);
+  }
+  function generate(q = {}) { return build(q, false); }
+  function build(q, blazerFirst) {
     const occasion = String(q.occasion || 'work').toLowerCase();
     const style = String(q.style || 'AUTO').toUpperCase();
     const requiredFormality = q.requiredFormality ?? q.formality ?? 'any';
@@ -384,9 +395,11 @@
     const lock = id => id != null && !any(id);
     const suitLock = lock(q.suitId), blazerLock = lock(q.blazerId);
     const shirts = select([null,...o.shirts], q.shirtId);
-    if (!any(q.pantType) && q.pantType !== 'jeans') return [];
+    const trousersOnly = blazerFirst && q.pantType === 'trousers';
+    if (!any(q.pantType) && q.pantType !== 'jeans' && !trousersOnly) return [];
     const jeansOnly = q.pantType === 'jeans';
-    const bottoms = select(o.pants, q.pantId ?? undefined).filter(p => !jeansOnly || p.jeans);
+    const bottoms = select(o.pants, q.pantId ?? undefined).filter(p =>
+      (!jeansOnly || p.jeans) && (!trousersOnly || !p.jeans));
     const footwear = select(o.shoes, q.shoeId ?? undefined).filter(x => any(q.shoeType) || x.subcategory === q.shoeType);
     const anchors = new Set([q.sweaterId,q.suitId,q.blazerId,q.pantId,q.shoeId]);
     if (!q.shirtFamily) anchors.add(q.shirtId);
@@ -487,7 +500,26 @@
       out.push(s);
       return true;
     }
-    if (single) {
+    if (blazerFirst) {
+      // Count the other displayed options against the same physical item
+      // caps. Exact selections are exempt, whereas colour families are not.
+      for (const id of q.usedIds || []) used.set(id,count(id)+1);
+      // Alternate denim and regular trousers in the cold. Within each pool,
+      // prefer a new knit before repeating one. An empty pool (including an
+      // exact trouser lock) leaves all remaining slots for the other pool.
+      const denim = candidates.filter(x => x.pant.jeans);
+      const trousers = candidates.filter(x => !x.pant.jeans);
+      function take(rows) {
+        for (let pass=0; pass<(single ? 1 : policy.itemLimit('SW001')); pass++) {
+          for (const x of rows) if ((single || count(x.sw.id) === pass) && add(x)) return true;
+        }
+        return false;
+      }
+      while (out.length < limit) {
+        const [first,second] = out.length % 2 ? [trousers,denim] : [denim,trousers];
+        if (!take(first) && !take(second)) break;
+      }
+    } else if (single) {
       const groups = new Map();
       for (const x of candidates) {
         if (!groups.has(x.kind)) groups.set(x.kind,[]);
@@ -527,5 +559,6 @@
   const isValid = s => Boolean(resolveSelection(s));
 
   root.HEWRSWinterMatching = Object.freeze({revision:'hewrs.winter.v2', items, get,
-    get options() { return options(); }, key, jacketOptions, completeBase, generate, resolveSelection, isValid});
+    get options() { return options(); }, key, jacketOptions, completeBase, generate, generateForBlazer,
+    resolveSelection, isValid});
 })(globalThis);

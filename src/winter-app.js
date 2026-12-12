@@ -66,6 +66,7 @@
       localStorage.setItem(ID, text);
       if (localStorage.getItem(ID) !== text) throw Error('Could not verify the saved change.');
     });
+    if (dialog.open) app.refreshBlazerRecords?.();
   }
 
   const dialog = node('dialog', 'hewrs-ui');
@@ -654,6 +655,41 @@
     if (sweaterLink()) start(false,location.hash === '#sweaters-new');
   }
   root.addEventListener('hashchange',linkedWardrobe);
-  root.HEWRSWinter = Object.freeze({openJeans});
+  // Reuse the winter ledger and the same exclusion logic in the Home list.
+  function blazerMatches(filter) {
+    const snapshot = app.ownerFeedback.refresh(), history = app.store.readForGeneration();
+    const {d} = read(), allow = allowedBy(snapshot,d);
+    const candidates = new Set();
+    const pick = (limit,usedIds) => {
+      const rows = match.generateForBlazer({...filter,limit,usedIds,allow,history:[...history.events,...d.wear]});
+      for (const s of rows) candidates.add(s.key);
+      return rows;
+    };
+    function allowed(s) {
+      if(!candidates.has(s.key) || s.key!==match.key(s))return false;
+      const latest=read().d;
+      return allowedBy(app.ownerFeedback.refresh(),latest)(s);
+    }
+    return {pick,allowed};
+  }
+
+  async function changeBlazerKnit(kind,s,date,verify) {
+    await change(d => {
+      verify();
+      if (kind==='hide') {
+        if (!d.hidden.some(h=>h.key===s.key)) d.hidden.push(s);
+      } else if (kind==='wear') {
+        if (d.wear.some(h=>h.localDate===date && s.key===h.selection.key)) throw Error('Already logged for this date.');
+        d.wear.push({confirmed:true,localDate:date,selection:s,controlledRepetition:!!s.controlledRepetition});
+      } else if (kind==='save') {
+        if (d.favorites.some(f=>f.key===s.key)) d.favorites=d.favorites.filter(f=>f.key!==s.key);
+        else d.favorites.push(s);
+      } else throw Error('Unknown sweater action.');
+    });
+  }
+  const saved = s => read().d.favorites.some(f=>f.key===s.key);
+  root.HEWRSWinter = Object.freeze({openJeans,blazerMatches,changeBlazerKnit,saved});
+  app.exposeKnitState?.(app);
+  root.addEventListener('storage',e=>{if (e.key===ID) app.refreshBlazerRecords?.();});
   linkedWardrobe();
 })(globalThis);

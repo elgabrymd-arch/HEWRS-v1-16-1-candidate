@@ -101,3 +101,19 @@
 .wn-limit {font-size:12px; line-height:1.45; color:var(--secondary); margin:0 0 10px}
 #winter-dialog select:disabled {opacity:.85; color:var(--secondary)}
 .wn-item[data-item-id^="S"]:not([data-item-id^="SW"]) img {object-fit:cover; object-position:50% 28%}
+
+/* The ordinary outfit card keeps its controls and swipe target on knit looks. */
+.hewrs-ui #blazer-knit-next{color:var(--gold-light);border:1px solid var(--strong);font-size:12px;min-height:38px;padding:4px 9px;border-radius:10px;white-space:nowrap}
+#page-outfits:has(#outfit-output[hidden]) #blazer-knit-next,
+#outfit-output:not([data-knit]) #blazer-knit-display,
+#outfit-output[data-knit] :is(#avatar,#score-button,#details-button,#representation,#record-wear,#reject-outfit){display:none!important}
+#blazer-knit-actions:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.hewrs-ui #blazer-knit-actions button{font-size:13px;padding:7px 3px;min-height:40px}
+#blazer-knit-note{margin:0 0 5px;line-height:1.4}
+@media(max-width:520px){
+ .fx-outfit-heading:has(#blazer-knit-next:not([hidden])){flex-wrap:wrap;gap:5px}
+ .fx-outfit-heading:has(#blazer-knit-next:not([hidden])) h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+ #outfit-output[data-knit] .lb-card-header{margin-bottom:9px}
+ #outfit-output[data-knit] .lb-card-controls{margin-top:7px}
+ .fx-outfit-heading:has(#blazer-knit-next:not([hidden])) #open-results{margin-left:auto}
+}

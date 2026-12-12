@@ -92,7 +92,7 @@ function updateJeansHome(){
 }
 function jeansOptionIndexes(){
  const indexes=[];
- for(const [i,o] of options.entries()){
+ for(const [i,o] of visibleList().entries()){
    const s=o._hewrsConnected?.canonical_selection;
    if(s?.blazerId && root.HEWRSDenimTrousers.has(s.pantId))indexes.push(i);
  }
@@ -102,7 +102,7 @@ function updateJeansResults(){
  const b=$('jeans-next');
  if(!b)return;
  const indexes=jeansOptionIndexes();
- b.hidden=!indexes.length||indexes.length===options.length||optionIndex<0||!current;
+ b.hidden=!indexes.length||indexes.length===visibleList().length||optionIndex<0||!current;
  if(b.hidden)return;
  b.textContent='Jeans · '+indexes.length;
  b.setAttribute('aria-label','Next jeans outfit · '+indexes.length+' in this list');
@@ -118,8 +118,8 @@ function installJeansHome(){
    if(busy||$('outfit-output').hidden)return;
    const indexes=jeansOptionIndexes();
    if(!indexes.length)return;
-   const i=indexes.find(n=>n>optionIndex)??indexes[0];
-   try{await selectOption(i);}catch(e){status(e.message,true);}
+   const i=indexes.find(n=>n>visiblePosition())??indexes[0];
+   try{await chooseShown(i);}catch(e){status(e.message,true);}
  });
  next.id='jeans-next';next.hidden=true;
  $('open-results').before(next);updateJeansResults();

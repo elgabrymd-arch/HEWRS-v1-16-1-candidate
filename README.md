@@ -6,6 +6,26 @@
 
 [The original V3 release handoff](release/avatar-v3/HANDOFF.md) records its November 21, 2026 publication and verification. [PR 17](https://github.com/elgabrymd-arch/HEWRS-v1-16-1-candidate/pull/17) integrated the approved V3 head, neck and arm/hand pose, the B15 collar fit and the saved-rejection readiness message. Those approved sources and the eight-shirt corrections from PR 16 remain included.
 
+## Sweater outfits with a selected blazer
+
+Choose a blazer on Home and tap **Generate Options**. A single list of up to 20 outfits includes compatible sweater looks alongside conventional outfits. Swipe through the cards or tap the **Sweaters** count to jump to the next one. The **Jeans** count includes jeans worn with sweaters.
+
+| Feels-like temperature | Eligible automatic sweater combinations |
+|---|---|
+| Below 50°F | Jeans or separate trousers, up to six looks with both types represented where available |
+| 50°F and above or unknown | Jeans only, up to four looks |
+
+B01, B06, B08 and B10 keep their normal blazer results without automatic sweater additions. The dedicated Sweaters picker retains its own layering rules. The app uses the current feels-like reading, the forecast feels-like high for a future date, or the manual weather choice. Older manual 40–54°F entries remain unchanged and count as unknown for this cutoff.
+
+Exact selections, applicable exclusions, wardrobe compatibility and history can reduce the number of matches. Shared shoes, shirts and bottoms count toward their existing unlocked limits across the whole list. Knits remain tie-free and watch-free. Save, hide and confirm sweater wear through the same records used by **Sweaters → My looks**.
+
+```bash
+node tests/blazer-weather.cjs
+node tests/blazer-knits.cjs
+python3 tests/blazer-sweaters-browser.py --browser chromium
+python3 tests/blazer-sweaters-browser.py --browser webkit
+```
+
 ## Jeans
 
 [Open Jeans](https://elgabrymd-arch.github.io/HEWRS-v1-16-1-candidate/#jeans) above **Generate Options** on Home or in Wardrobe. Only the nine pairs in the December 11 photographs are active in Jeans. Tap **Generate** under a pair to create outfits with that pair and your current Home filters. Tap the photo for details, **With a sweater** or **Use exact item**. Generating directly uses a temporary selection. **Use exact item** saves the pair in Home → Bottoms.
