@@ -122,7 +122,22 @@
     if (sweaterLink() && openedHash === location.hash) history.replaceState(null,'',location.pathname+location.search);
   });
 
-  function start(history = false, recent = false, pair = null) {
+  const workRules = 'No shirt · No tie · No sneakers';
+  const workShoes = ['Dress Shoes','Loafers'];
+  let previousFilters;
+  function workLooks() {
+    // This preset is temporary. Keep compatible layers and shoes from
+    // the current picker, including changes made since opening Home.
+    previousFilters = {query,locks};
+    query = {...query,occasion:'work',workSweaters:true,shirtId:null};
+    delete query.shirtFamily;
+    if (query.shoeId && !match.options.shoes.some(s => s.id === query.shoeId &&
+        workShoes.includes(s.subcategory))) delete query.shoeId;
+    if (!workShoes.includes(query.shoeType)) delete query.shoeType;
+    locks = locks.filter(role => !['tie','shirt','watch'].includes(role.kind));
+    return looks();
+  }
+  function start(history = false, recent = false, pair = null, workSweaters = false) {
     openedHash = location.hash;
     recentOnly = recent;
     const {context:ctx, preferences:p} = app.state();
@@ -139,24 +154,24 @@
         query.suitId = top.sourceId;
         // Home retains a dormant separate-trouser preference while a suit is selected.
         delete query.pantId;
-      } else locks.push('an unavailable jacket');
+      } else locks.push({kind:'jacket',label:'an unavailable jacket'});
     }
     if (p.shirt.mode === 'family') {
       if (app.ui.filter('shirt',{color:p.shirt.id}).some(r => r.id === 'DS001')) {
         query.shirtId = 'DS001';
         query.shirtFamily = p.shirt.id;
       }
-      else locks.push('a ' + p.shirt.id + ' shirt');
+      else locks.push({kind:'shirt',label:'a ' + p.shirt.id + ' shirt'});
     }
-    if (['item','family'].includes(p.tie.mode)) locks.push('a tie');
-    if (p.watch.mode === 'item') locks.push('a watch');
+    if (['item','family'].includes(p.tie.mode)) locks.push({kind:'tie',label:'a tie'});
+    if (p.watch.mode === 'item') locks.push({kind:'watch',label:'a watch'});
     if (!dialog.open) dialog.showModal();
     if (pair) {
       // This Wardrobe selection is local to the dialog. Keep compatible
       // Home selections and wait for a tap before skipping any conflicts.
       query.pantId = pair.id;
       if (query.suitId) {
-        locks.push('a full suit ('+query.suitId+')');
+        locks.push({kind:'jacket',label:'a full suit ('+query.suitId+')'});
         delete query.suitId;
       }
       const request = {occasion:query.occasion, style:query.style, pantId:pair.id, limit:1};
@@ -165,13 +180,14 @@
         const value = query[key];
         if (match.generate({...request,[key]:value}).length) request[key] = value;
         else {
-          locks.push(role+' ('+value+')');
+          locks.push({kind:role,label:role+' ('+value+')'});
           delete query[key];
           if (key === 'shirtId') delete query.shirtFamily;
         }
       }
       return looks().catch(complain);
     }
+    if (workSweaters) return workLooks();
     if (history) records(); else grid();
   }
 
@@ -220,7 +236,20 @@
       catalogue.append(b);
     }
     content.append(context, tabs);
-    if (locks.length || ['shirtId','suitId','blazerId','jacketType','pantId','pantType','shoeId','shoeType'].some(k => k in query)) {
+    if (query.occasion === 'work') {
+      if (query.workSweaters) {
+        const row = node('div','wn-line wn-work');
+        row.append(node('span','',workRules),button('exit-work','Turn off',() => {
+          ({query,locks} = previousFilters);
+          grid();
+        },'wn-text'));
+        content.append(row);
+      } else {
+        content.append(entry('work-grid','Work sweaters',workRules,workLooks));
+      }
+    }
+    if (locks.length || (!query.workSweaters && 'shirtId' in query) ||
+        ['suitId','blazerId','jacketType','pantId','pantType','shoeId','shoeType'].some(k => k in query)) {
       const row = node('div','wn-line');
       row.append(node('span','wn-note','Garment filters are active.'),button('clear-grid','Clear filters', () => {
         clearLocks();
@@ -257,6 +286,7 @@
   }
   function clearLocks() {
     for (const k of ['blazerId','suitId','jacketType','shirtId','shirtFamily','pantId','pantType','shoeId','shoeType']) delete query[k];
+    if (query.workSweaters) query.shirtId = null;
     locks = [];
   }
   function controls() {
@@ -273,7 +303,8 @@
     });
     const shirtRows = selected && !match.get(selected).canLayerShirt ? [] : o.shirts;
     const shirtChoice = query.shirtFamily ? 'family' : query.shirtId;
-    const footwear = ['Dress Shoes','Loafers','Sneakers','Drivers'].flatMap(type =>
+    const shoeTypes = query.workSweaters ? workShoes : [...workShoes,'Sneakers','Drivers'];
+    const footwear = shoeTypes.flatMap(type =>
       [category(type,'Any '+type.toLowerCase()), ...o.shoes.filter(x => x.subcategory === type)]);
     const bottoms = [category('jeans','Any jeans or casual pants'), ...o.pants.filter(x => x.jeans),
       ...o.pants.filter(x => !x.jeans)];
@@ -283,6 +314,11 @@
         shirtChoice,'No visible shirt'),
       field('pantId','Trousers & jeans',bottoms,query.pantType || query.pantId),
       field('shoeId','Footwear',footwear,query.shoeType || query.shoeId));
+    if (query.workSweaters) {
+      fields.querySelector('#winter-occasion').disabled = true;
+      fields.querySelector('#winter-shirtId').disabled = true;
+      fields.querySelector('#winter-shoeId').options[0].text = 'Dress shoes or loafers';
+    }
     const jacket = fields.querySelector('#winter-blazerId'), pants = fields.querySelector('#winter-pantId');
     function syncTrousers() {
       pants.disabled = suitRequired || jacket.value === 'suit' || /^S\d{2}$/.test(jacket.value);
@@ -326,8 +362,10 @@
     },'fx-primary');
     // Keep the action in reach even when the filter panel is collapsed or scrolled.
     if (!savedOnly) generationBar.append(generate);
-    const note = standAlone ? 'This knit is styled on its own.' :
+    let note = standAlone ? 'This knit is styled on its own.' :
       'A full suit includes its matching trousers. Drivers are for weekends without a jacket.';
+    if (!query.workSweaters && query.occasion === 'work' && ['AUTO','HYBRID'].includes(query.style))
+      note += ' Up to four Work outfits can include sneakers.';
     form.append(node('summary','',places[query.occasion]+' · '+labels[query.style]+'  /  Layers & filters'), fields,
       node('p','wn-note',note+' No tie or watch. Home preferences stay unchanged.'),reset);
     return form;
@@ -405,7 +443,7 @@
   let baseToken, token, storageRaw;
   async function looks(id, favorite, explicit = false) {
     const jeans = match.options.pants.find(p => p.jeans && p.id === query.pantId);
-    const title = id || (recentOnly ? 'Latest five' : jeans ? 'Knits' : 'All sweaters');
+    const title = id || (recentOnly ? 'Latest five' : query.workSweaters ? 'Work sweaters' : jeans ? 'Knits' : 'All sweaters');
     page('looks',favorite ? 'Saved look' : jeans ? jeans.id+' · '+title : title);
     selected = id;
     savedOnly = !!favorite;
@@ -416,6 +454,7 @@
     const dnaBox = node('div');
     dnaBox.id = 'winter-dna';
     if (id) dnaBox.append(dna(match.get(id)));
+    if (query.workSweaters && !favorite) content.append(node('div','wn-work',workRules));
     content.append(filters,dnaBox);
     const needsSuit = query.requiredFormality === 'suit_required' && (jeans || (id && !match.get(id).canLayerBlazer));
     if (!favorite && (needsSuit || !['any','open_collar_allowed','suit_required'].includes(query.requiredFormality))) {
@@ -432,7 +471,7 @@
     }
     if (!favorite && locks.length) {
       filters.open = true;
-      announce('Home specifies '+locks.join(' and ')+'. Clear conflicts to skip these selections for sweaters only. Home stays unchanged.',true);
+      announce('Home specifies '+locks.map(role=>role.label).join(' and ')+'. Clear conflicts to skip these selections for sweaters only. Home stays unchanged.',true);
       return;
     }
     announce('Checking wardrobe and rotation…');
@@ -632,6 +671,18 @@
   home.append(node('span','fx-kicker','Sweaters'),node('span','fx-pref-mode',match.items.length+' in wardrobe'),
     node('span','fx-pref-id'),node('span','fx-pref-value','Choose a sweater'),arrow);
   $('pref-watch').after(home);
+  const work = entry('work','Work sweaters',workRules,() => start(false,false,null,true));
+  work.setAttribute('aria-haspopup','dialog');
+  const generate = $('generate-options');
+  generate.after(work);
+  function syncWork() {
+    work.hidden = $('work-label').textContent !== places.work;
+    work.disabled = generate.disabled;
+  }
+  const homeChanges = new MutationObserver(syncWork);
+  homeChanges.observe($('work-label'),{childList:true});
+  homeChanges.observe(generate,{attributes:true,attributeFilter:['disabled']});
+  syncWork();
   $('clear-log').before(entry('records','Sweater rotation','Favorites, wear and hidden looks',() => start(true)));
   const groups = $('wardrobe-groups');
   function register() {

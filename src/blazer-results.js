@@ -108,12 +108,23 @@ function commitRefill(next,kept){
  }
  options=next;
 }
+// Only the visible rows count toward the shared sneaker cap. A knit may
+// displace an ordinary sneaker outfit or use a free slot of its own.
+function visibleBlazerReport(report,rows,q) {
+ const result={...report,options:rows,returned_options:rows.length};
+ if(report.option_policy?.sneaker_max!=null){
+   const ids=rows.map(row=>row._hewrsConnected.canonical_selection.shoeId);
+   const budget=root.HEWRSOptionSetPolicy.sneakerBudget(q.context.occasion,q.executiveStyle,ids);
+   result.option_policy={...report.option_policy,sneaker_options:budget.used};
+ }
+ return result;
+}
 function publicBlazerState(state){
  const rows=visibleList();
  if(rows===options || !state.report)return state;
  const position=visiblePosition();
  const shown={...state,optionIndex:position,optionCount:rows.length,
-  report:{...state.report,options:copy(rows),returned_options:rows.length}};
+  report:visibleBlazerReport(state.report,copy(rows),lastRequest)};
  if(activeKnit && position>=0)Object.assign(shown,{selection:copy(activeKnit),origin:'engine',score:null});
  return shown;
 }

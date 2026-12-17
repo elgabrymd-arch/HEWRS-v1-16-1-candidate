@@ -6,7 +6,8 @@ from ivory_trousers_delivery import read
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = 'src/blazer-results.js'
 STYLE = 'src/blazer-style.js'
-SOURCES = (MODULE, blazer_weather_delivery.MODULE, STYLE)
+SNEAKERS = 'src/work-sneakers.js'
+SOURCES = (MODULE, blazer_weather_delivery.MODULE, STYLE, SNEAKERS)
 
 
 def install(code):
@@ -21,6 +22,19 @@ def install(code):
         *((shoe+".subcategory==='Sneakers'?'sneaker':'other'",
            'globalThis.HEWRSEnsembleCompletion.footwearStyle('+shoe+')')
           for shoe in ('items.shoes','shoes','shoe','x')),
+        # Carry the explicit No Tie choice through feasibility, scoring,
+        # approvals, verification, and reference-library assessment. Keep
+        # defaults and No Tie separate even on the same cached shirt row.
+        ('q.executiveStyle,q.dressMode,q.context.requiredFormality,q.sneakerStance',
+         'q.executiveStyle,q.dressMode,q.context.requiredFormality,q.prefs.tie.mode,q.sneakerStance'),
+        ('r,{shoeStyle,controlled:true,evidence:', 'r,{styleRequest:q,shoeStyle,controlled:true,evidence:'),
+        ('const evidence=(shoe,watch)=>({shoeStyle:', 'const evidence=(shoe,q)=>({styleRequest:q,shoeStyle:'),
+        ('evidence(shoe,watch)', 'evidence(shoe,q)'),
+        ('evidence(sh.item,null)', 'evidence(sh.item,q)'),
+        ('evidence(shoe,null)', 'evidence(shoe,q)'),
+        ('effective,{shoeStyle:', 'effective,{styleRequest:q,shoeStyle:'),
+        ('compatibility:copy(raw),environment:env,style,',
+         "compatibility:copy(style.classification_revision==='hewrs.work.classic-open-collar.v1'?{...raw,style}:raw),environment:env,style,"),
         ("connection.catalogue.shoes.find(x=>x.id===current.shoeId)?.subcategory==='Sneakers'?'sneaker':'other'",
          'globalThis.HEWRSEnsembleCompletion.footwearStyle(connection.catalogue.shoes.find(x=>x.id===current.shoeId))'),
         (jeans, read(ROOT, MODULE).decode()+'\n'+jeans),
@@ -33,18 +47,31 @@ def install(code):
           recordTieSuggestions(q,regular,exposureId,'generation');
           if(regular.length===shown.length)return r;
           $('outfit-summary').textContent=shown.length+' options · '+(shown.length-regular.length)+' sweater looks · '+weatherSummary(q.environment);
-          return {...r,options:shown,returned_options:shown.length};"""),
+          return visibleBlazerReport(r,shown,q);"""),
         # A rejected conventional look frees one slot. Retained sweaters
         # reserve shared physical items without creating fake shirt outfits.
         ('function create(q){const p=prefs(q),exempt=new Set(exactLocks(q)),counts=new Map(),seen=new Set(),clothing=new Set();',
-         '''function create(q,reserved=[]){const p=prefs(q),exempt=new Set(exactLocks(q)),counts=new Map(),seen=new Set(),clothing=new Set();
+         read(ROOT, SNEAKERS).decode()+'''
+function createItemPolicy(q,reserved=[]){const p=prefs(q),exempt=new Set(exactLocks(q)),counts=new Map(),seen=new Set(),clothing=new Set();
  for(const ids of reserved)for(const id of ids)counts.set(id,(counts.get(id)||0)+1);'''),
+        ('{create,inspect,exactLocks,clothingKey,fullKey,limitLegacy,target:TARGET,itemLimit}',
+         '{create,inspect,exactLocks,clothingKey,fullKey,limitLegacy,target:TARGET,itemLimit,sneakerBudget,hybridOpenCollars}'),
+        ('function noTieCap(q){return ', 'function noTieCap(q){return root.HEWRSOptionSetPolicy?.hybridOpenCollars(q)||'),
+        ('diagnostics.source_capacity_bounds={...sourceCapacity,',
+         'if(capacity.upperBound)sourceCapacity.footwear=capacity.upperBound(rawCandidates,features);\n  diagnostics.source_capacity_bounds={...sourceCapacity,'),
+        ('function canConsider(e){const ti=',
+         'function canConsider(e){if(capacity.possible&&!capacity.possible(e,features))return false;const ti='),
+        ('for(const rows of mixBottoms?mixBottoms(selected,allCandidates,candidates):[candidates]){',
+         '''const groups=mixBottoms?mixBottoms(selected,allCandidates,candidates):[candidates];
+   for(const rows of capacity.pools?capacity.pools(groups,selected,features):groups){'''),
         ('function* steps(q,catalogue,history,retainedOptions=null,replaceFor=null,replaceParts=null){',
          'function* steps(q,catalogue,history,retainedOptions=null,replaceFor=null,replaceParts=null,reserved=[]){'),
         ('retained=[],capacity=root.HEWRSOptionSetPolicy.create(q);',
          'retained=[],capacity=root.HEWRSOptionSetPolicy.create(q,reserved);'),
         ('const refillLimit=replacing?Math.min(q.limit,retainedRows.length+1):q.limit;',
-         'const slots=q.limit-reserved.length,refillLimit=replacing?Math.min(slots,retainedRows.length+1):slots;'),
+         'const slots=Math.min(q.limit-reserved.length,capacity.lockedSlots??q.limit),refillLimit=replacing?Math.min(slots,retainedRows.length+1):slots;'),
+        ("options.length<q.limit?'Found '+options.length+' distinct outfits within source eligibility,",
+         "capacity.lockedSlots!=null&&options.length===capacity.lockedSlots?'Work limits Automatic and Hybrid to four outfits with sneakers.':options.length<q.limit?'Found '+options.length+' distinct outfits within source eligibility,"),
         ('it=steps(v.q,cat,v.h,v.retainedOptions,v.replaceFor,v.replaceParts);',
          'it=steps(v.q,cat,v.h,v.retainedOptions,v.replaceFor,v.replaceParts,copy(opts.reservedKnits||[]));'),
         ('const previous=options,priorIndex=optionIndex;',

@@ -8,6 +8,22 @@
 
 The last row of Home preferences has **Sweaters** on the left and **Jeans** on the right, directly above **Generate Options**. Both open their existing pickers. Selecting an exact pair still uses the Bottoms preference.
 
+## Work outfits
+
+- **Classic with No Tie** accepts an open collar with classic tailoring and dress shoes or loafers. Select **Work → Classic** and set **Tie → No Tie**. The normal Classic tie setting is unchanged.
+- **Hybrid and Automatic** allow at most four outfits with sneakers per Work list, including sweater looks and replacements. If you choose an exact pair of sneakers, the list stops at four. With the tie on Engine, Hybrid favors tied looks after two open collars and can use more open collars to fill the list. An exact tie, a tie family or a tie requirement remains binding.
+- **Work sweaters** below **Generate Options** immediately generates sweater outfits with no shirt, tie or sneakers. Compatible jackets, bottoms, loafers and dress shoes remain selected. This shortcut overrides a shirt, tie or sneaker selection only for the sweater session. **Tie required** still blocks sweater outfits. Use **‹ Sweaters** to pick a particular knit with the same rules, or close to return to your unchanged Home preferences.
+
+The Work constraints are applied locally. The four-sneaker limit counts outfits even if the same pair appears more than once. Modern, Dinner and Weekend keep their existing footwear rules.
+
+```bash
+node tests/work-classic.cjs
+node tests/work-sneakers.cjs
+node tests/work-sweaters.cjs
+python3 tests/work-options-browser.py --browser chromium
+python3 tests/work-options-browser.py --browser webkit
+```
+
 ## Sweaters in Random and selected blazer outfits
 
 Leave **Suit / Blazer** on **Engine** and tap **Generate Options**. Random results now include sweaters worn alone and under eligible blazers. Selecting a blazer keeps that jacket in every look. The first recommendation stays in place. Swipe through up to 20 outfits or tap **Sweaters** or **Jeans** to jump to the next match. The jeans count includes sweaters with and without a blazer.

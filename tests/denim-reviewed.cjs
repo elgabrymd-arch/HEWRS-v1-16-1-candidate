@@ -64,6 +64,8 @@ async function main() {
   run(dir+'reviewed-selector.js'); active.installedModule(dir+'reviewed-selector.js');
   run(dir+'native-reviewed-bridge.js');
   run('hewrs-stage93-ranking-v2.js');
+  const retainedRanking = g.HEWRSPersonalizedRanking;
+  active.installedModule('hewrs-stage93-ranking-v2.js?v=f9192bb1e036');
   run('hewrs-batch10-discovery-16eeb4d0b24f21a9.js');
   const core = g.HEWRSRebuildCore.create(catalogue);
   const bridge = g.HEWRSNativeReviewedBridge.create(connection,catalogue,reviews,rules);
@@ -77,6 +79,29 @@ async function main() {
   forged.entries.find(e=>e.issue22_history).review.reason = 'modified';
   A.throws(()=>g.HEWRSReviewedSelector.create(catalogue,realm(forged),rules),/Unverified historical review/);
   const feedback = g.HEWRSOutfitFeedback.create({storage});
+  // Removing this non-sneaker look frees PG003 for a fifth sneaker outfit.
+  // Keep all qualifying reviews and reapply the cap only to recommendations.
+  const local = g.HEWRSOutfitFeedback.create({storage:memoryStorage()});
+  local.refresh();
+  local.hide(bridge.nativeSelection('O91'),{scope:'clothing',context:'all'});
+  const opts = {catalogue,bridge,feedback:local};
+  const priorRank = retainedRanking.create(opts), ranker = g.HEWRSPersonalizedRanking.create(opts);
+  const work = realm({style:'AUTO',occasion:'work',anchors:{tie:null}});
+  const sneakers = new Set(connection.catalogue.shoes.filter(s=>s.subcategory==='Sneakers').map(s=>s.id));
+  const count = r => r.selected.filter(e=>sneakers.has(e.outfit.shoe)).length;
+  const previousList = priorRank.rank(work), currentList = ranker.rank(work);
+  A.equal(count(previousList),5);
+  A.equal(count(currentList),4);
+  A.ok(currentList.omitted_from_list.some(e=>e.reason==='WORK_SNEAKER_CAP' && e.still_qualified));
+  A.equal(currentList.selected.length+currentList.omitted_from_list.length,currentList.all_qualified.length);
+  A.ok(currentList.selected.every(e=>e.id!=='O91'));
+  for (const key of ['visual','numeric','all_qualified','personal','excluded'])
+    A.deepEqual(currentList[key],previousList[key]);
+  A.deepEqual(ranker.rank(work,null,{allOutcomes:true}),priorRank.rank(work,null,{allOutcomes:true}));
+  for (const [occasion,style] of [['work','HYBRID'],['work','CLASSIC'],['work','MODERN'],['dinner','AUTO'],['weekend','HYBRID']]) {
+    const q=realm({...work,occasion,style});
+    A.deepEqual(ranker.rank(q),priorRank.rank(q));
+  }
   const discovery = g.HEWRSWardrobeDiscovery.create({catalogue,semanticIndex:index,bridge,feedback,ownerConstraints:rules});
   const currentExchange = exchange(data);
   const checked = await currentExchange.verify(bundle);

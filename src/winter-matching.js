@@ -385,6 +385,10 @@
     const occasion = String(q.occasion || 'work').toLowerCase();
     const style = String(q.style || 'AUTO').toUpperCase();
     const requiredFormality = q.requiredFormality ?? q.formality ?? 'any';
+    // The explicit Work shortcut must stay shirtless and sneaker-free even
+    // after a filter change, a hidden outfit or a fresh pass through ranking.
+    const workSweaters = q.workSweaters === true;
+    if (workSweaters && (occasion !== 'work' || q.shirtFamily || (q.shirtId && !any(q.shirtId)))) return [];
     if (q.shirtFamily && (q.shirtFamily !== 'white' || q.shirtId !== 'DS001')) return [];
     if (!occasions.includes(occasion) || !styles.includes(style) ||
         !['any','open_collar_allowed','suit_required'].includes(requiredFormality) ||
@@ -397,13 +401,14 @@
     const now = select(items, q.sweaterId ?? undefined);
     const lock = id => id != null && !any(id);
     const suitLock = lock(q.suitId), blazerLock = lock(q.blazerId);
-    const shirts = select([null,...o.shirts], q.shirtId);
+    const shirts = workSweaters ? [null] : select([null,...o.shirts], q.shirtId);
     const trousersOnly = home && q.pantType === 'trousers';
     if (!any(q.pantType) && q.pantType !== 'jeans' && !trousersOnly) return [];
     const jeansOnly = q.pantType === 'jeans';
     const bottoms = select(o.pants, q.pantId ?? undefined).filter(p =>
       (!jeansOnly || p.jeans) && (!trousersOnly || !p.jeans));
-    const footwear = select(o.shoes, q.shoeId ?? undefined).filter(x => any(q.shoeType) || x.subcategory === q.shoeType);
+    const footwear = select(o.shoes, q.shoeId ?? undefined).filter(x =>
+      (!workSweaters || x.subcategory !== 'Sneakers') && (any(q.shoeType) || x.subcategory === q.shoeType));
     const anchors = new Set([q.sweaterId,q.suitId,q.blazerId,q.pantId,q.shoeId]);
     if (!q.shirtFamily) anchors.add(q.shirtId);
     const weekend = occasion === 'weekend', dinner = occasion === 'dinner';
@@ -492,12 +497,16 @@
     const used = new Map(), clothing = new Set(), layers = new Map(), out = [];
     const count = id => used.get(id) || 0;
     const single = lock(q.sweaterId);
+    // The same Work cap applies across the conventional and sweater rows.
+    const sneakers = policy.sneakerBudget(occasion,style,home ? q.usedIds : []);
     function add({s,pant,shoe,jacket,shirt,sw,kind}) {
+      if (!sneakers.canUse(shoe.id)) return false;
       const ids = [sw.id, s.suitId, s.pantId, s.blazerId, s.shirtId, s.shoeId].filter(Boolean);
       if (ids.some(id => !anchors.has(id) && count(id) >= policy.itemLimit(id))) return false;
       const look = [sw.id,s.suitId || s.blazerId,pant?.colorway,s.shirtId].join('|');
       if (clothing.has(look)) return false;
       clothing.add(look);
+      sneakers.count(shoe.id);
       layers.set(sw.id,kind);
       for (const id of ids) used.set(id, count(id)+1);
       s.reason = explain(sw,pant,shirt,shoe,jacket);

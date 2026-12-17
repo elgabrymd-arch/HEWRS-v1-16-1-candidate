@@ -135,6 +135,57 @@ function tieGuard(outfit,request={}) {
   return root.HEWRSIssue22Matching.tieRuleCheck(outfit,{context:request});
 }
 function excluded(outfit,rule){return {outfit:copy(outfit),hard_constraints:{status:'excluded',reasons:rule.reasons.map(r=>r.id)},reviewable:false,recommendable:false,selection_score:null};}
+// The reviewed lists have a separate, fixed ranking. When a fifth sneaker
+// slips through, replay only list selection so later eligible rows can fill
+// the gap without disturbing the review history or owner preference order.
+function limitReviewed(out) {
+  if (!out.list_policy || out.all_outcomes_diagnostic) return out;
+  const q = out.request, policy = out.list_policy;
+  const budget = () => root.HEWRSOptionSetPolicy.sneakerBudget(q.occasion,q.style);
+  const initial = budget();
+  if (initial.limit === null) return out;
+  for (const e of out.selected) initial.count(e.outfit.shoe);
+  if (initial.used <= initial.limit) return out;
+  const shoes = budget(), selected = [], omitted = [], seen = new Set(), counts = new Map();
+  const exempt = new Set(policy.exact_anchor_exemptions);
+  const solo = q.mode === 'shirt_only' || q.anchors.topwear === null;
+  let noTie = 0, shirtOnly = 0;
+  for (const row of out.all_qualified) {
+    const o = row.outfit, clothing = root.HEWRSRebuildCore.clothingKey(o);
+    const ids = Object.values(o).filter(Boolean);
+    let reason;
+    if (selected.length >= policy.target) reason = 'OPTION_LIST_LIMIT';
+    else if (seen.has(clothing)) reason = 'DUPLICATE_CLOTHING_CONFIGURATION';
+    else if (!shoes.canUse(o.shoe)) reason = 'WORK_SNEAKER_CAP';
+    else if (!o.tie && policy.no_tie_cap !== null && noTie >= policy.no_tie_cap) reason = 'NO_TIE_OPTION_CAP';
+    else if (!o.topwear && !solo && shirtOnly >= 2) reason = 'SHIRT_ONLY_OPTION_CAP';
+    else for (const id of ids) {
+      const max = id === o.tie ? policy.max_unanchored_tie : policy.max_other_unanchored;
+      if (!exempt.has(id) && (counts.get(id) || 0) >= max) { reason = 'ITEM_CAP:'+id; break; }
+    }
+    if (reason) {
+      omitted.push({...(row.id ? {id:row.id} : {}),key:root.HEWRSRebuildCore.outfitKey(o),reason,still_qualified:true});
+      continue;
+    }
+    selected.push(row);
+    shoes.count(o.shoe);
+    seen.add(clothing);
+    if (!o.tie) noTie++;
+    if (!o.topwear) shirtOnly++;
+    for (const id of ids) counts.set(id,(counts.get(id) || 0)+1);
+  }
+  return {...out,selected:copy(selected),omitted_from_list:omitted};
+}
+function installRanking() {
+  const before = root.HEWRSPersonalizedRanking;
+  if (before.denim_trousers_revision === REV) return;
+  function create(options) {
+    const ranker = before.create(options);
+    if (!current(options.catalogue)) return ranker;
+    return Object.freeze({...ranker,rank:(...args)=>limitReviewed(ranker.rank(...args))});
+  }
+  root.HEWRSPersonalizedRanking = Object.freeze({...before,create,denim_trousers_revision:REV});
+}
 function installCore(){
  prior.installCore();const before=root.HEWRSRebuildCore;
  if(before.denim_trousers_revision===REV)return;
@@ -145,7 +196,7 @@ function installCore(){
   function* enumerateFull(q={}){for(const o of base.enumerateFull(q))if(tieGuard(o,q).allowed)yield o;}
   function selectReviewed(entries,q={},owner={}){
    const allowed=entries.filter(e=>tieGuard(e.outfit,q).allowed),out=base.selectReviewed(allowed,q,owner);
-   out.not_qualified.push(...entries.filter(e=>!tieGuard(e.outfit,q).allowed).map(e=>assess(e.outfit,q,e.review,owner)));return out;
+   out.not_qualified.push(...entries.filter(e=>!tieGuard(e.outfit,q).allowed).map(e=>assess(e.outfit,q,e.review,owner)));return limitReviewed(out);
   }
   return Object.freeze({...base,assess,enumerateClothing,enumerateFull,selectReviewed});
  }
@@ -206,6 +257,7 @@ function installAssessment(){
 }
 function installedModule(url){
  prior.installedModule(url);const path=url.split('?',1)[0];
+ if(path==='hewrs-stage93-ranking-v2.js')installRanking();
  if(path.endsWith('/rebuild-core.js'))installCore();
  if(path.endsWith('/reviewed-selector.js'))installSelector();
  if(path.endsWith('/image-assessment.js'))installAssessment();
