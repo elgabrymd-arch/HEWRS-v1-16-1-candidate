@@ -34,10 +34,10 @@ function check(filters, count) {
 
 for (const style of ['CLASSIC','HYBRID','AUTO','MODERN']) {
   const first = check({style},20);
-  assert.equal(new Set(first.slice(0,11).map(s=>s.sweaterId)).size,11);
+  assert.equal(new Set(first.slice(0,20).map(s=>s.sweaterId)).size,20);
   const hidden = new Set(first.map(s=>s.key));
   assert.ok(check({style,allow:s=>!hidden.has(s.key)},20).every(s=>!hidden.has(s.key)));
-  check({style,requiredFormality:'suit_required'},18);
+  check({style,requiredFormality:'suit_required'},20);
   for (const {id:sweaterId} of match.items) check({style,sweaterId});
   check({style,blazerId:'B11',shoeId:'shoe-11'});
   check({style,shoeType:'Sneakers'},0);
@@ -46,5 +46,16 @@ for (const conflict of [{occasion:'dinner'},{occasion:'weekend'},{shirtId:'DS001
   {shirtFamily:'white'},{tieId:'T022'},{requiredFormality:'tie_required'},
   {shoeId:'shoe-41'},{shoeType:'Drivers'}]) check(conflict,0);
 assert.ok(match.generate({occasion:'work',style:'MODERN',shirtId:'DS001',shoeId:'shoe-41'}).length);
+assert.equal(match.items.length,23);
+assert.equal(match.get('SW006').brand,'Theory');
+assert.equal(match.get('SW017').color,'Light baby blue');
+const below = f => g.HEWRSWeather.below50({source:'live',feelsF:f});
+for(const {id:sweaterId} of match.items.slice(11)){
+  const home = (f,params={})=>match.generateForHome({sweaterId,below50:below(f),...params});
+  const warm = home(50), cold = home(49.9,{pantType:'trousers'});
+  assert.ok(warm.length && warm.every(s=>s.pantId.startsWith('PJ')));
+  assert.ok(cold.length && cold.every(s=>!s.pantId.startsWith('PJ')));
+  for(const blazerId of ['B01','B06','B08','B10']) assert.equal(home(49,{blazerId}).length,0);
+}
 assert.equal(storage.length,0);
-console.log(JSON.stringify({passed:true,checks}));
+console.log(JSON.stringify({passed:true,checks,weatherSweaters:12}));

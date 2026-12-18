@@ -30,7 +30,7 @@
   }
   const labels = {AUTO:'Automatic', CLASSIC:'Classic', HYBRID:'Hybrid', MODERN:'Modern'};
   const places = root.HEWRSStyleOccasions.labels;
-  const latest = new Set(['SW007','SW008','SW009','SW010','SW011']);
+  const latest = new Set(match.items.slice(11).map(x=>x.id));
   const collectionDetails = {SW003:'folded neck', SW009:'check patch', SW010:'raised monogram'};
   let recentOnly = false, openedHash = '';
   const sweaterLink = () => ['#sweaters','#sweaters-new'].includes(location.hash);
@@ -206,7 +206,7 @@
     const tabs = node('div','wn-tabs');
     tabs.setAttribute('role','group');
     tabs.setAttribute('aria-label','Sweater collection');
-    for (const [id,label,newer] of [['catalogue','All '+match.items.length,false],['latest','Latest five',true]]) {
+    for (const [id,label,newer] of [['catalogue','All '+match.items.length,false],['latest','Latest 12',true]]) {
       const tab = button(id,label,() => {
         if (recentOnly === newer) return;
         recentOnly = newer;
@@ -259,12 +259,12 @@
     }
     const style = button('all','', () => looks(), 'wn-full');
     const group = node('div','wn-stack');
-    for (const id of (recentOnly ? ['SW010','SW011','SW007'] : ['SW001','SW003','SW008'])) {
+    for (const id of (recentOnly ? ['SW017','SW018','SW019'] : ['SW001','SW003','SW008'])) {
       group.append(picture(thumb(id)));
     }
     const action = node('span','','Generate Outfits');
-    const max = recentOnly ? latest.size * root.HEWRSOptionSetPolicy.itemLimit('SW007') : root.HEWRSOptionSetPolicy.target;
-    action.append(node('small','',(recentOnly ? 'Latest five' : 'All '+match.items.length)+' · Up to '+max+' outfits'));
+    const max = recentOnly ? Math.min(root.HEWRSOptionSetPolicy.target, latest.size * root.HEWRSOptionSetPolicy.itemLimit('SW012')) : root.HEWRSOptionSetPolicy.target;
+    action.append(node('small','',(recentOnly ? 'Latest 12' : 'All '+match.items.length)+' · Up to '+max+' outfits'));
     style.append(group,action,node('span','wn-go','›'));
     content.append(style,catalogue);
   }
@@ -377,7 +377,7 @@
     const color = item.color + (['SW009','SW010'].includes(item.id) ? ' (photo estimate)' : '');
     const layers = !item.canLayerBlazer ? 'On its own, without a jacket or visible shirt' :
       item.canLayerShirt ? 'Solo, blazer or full suit. Optional white shirt.' : 'Solo, blazer or full suit. No visible shirt collar.';
-    for (const [key,value] of [['Brand',item.dna.brandNote || item.brand || 'Unconfirmed'],['Color',color],['Neckline',item.neckline],
+    for (const [key,value] of [['Brand',item.id >= 'SW012' && item.brand ? item.brand + ' · ' + item.dna.brandNote : item.dna.brandNote || item.brand || 'Unconfirmed'],['Color',color],['Neckline',item.neckline],
       ['Pattern',item.dna.pattern],['Knit',item.dna.surface],['Material',item.material ? item.material+' · percentage unknown' : 'Unconfirmed'],
       ['Layers',layers],['Styling',item.dna.styling]]) {
       if (!value) continue;
@@ -443,7 +443,7 @@
   let baseToken, token, storageRaw;
   async function looks(id, favorite, explicit = false) {
     const jeans = match.options.pants.find(p => p.jeans && p.id === query.pantId);
-    const title = id || (recentOnly ? 'Latest five' : query.workSweaters ? 'Work sweaters' : jeans ? 'Knits' : 'All sweaters');
+    const title = id || (recentOnly ? 'Latest 12' : query.workSweaters ? 'Work sweaters' : jeans ? 'Knits' : 'All sweaters');
     page('looks',favorite ? 'Saved look' : jeans ? jeans.id+' · '+title : title);
     selected = id;
     savedOnly = !!favorite;

@@ -22,9 +22,9 @@
       name: [brand, color + ' ' + neckline.toLowerCase()].filter(Boolean).join(' · '),
       revision: ['SW002','SW009','SW010'].includes(id) ? 2 : 1, layerSha256: hash,
       fitApproved: ['SW001','SW002','SW003','SW004','SW006'].includes(id),
-      canLayerShirt: ['SW001','SW002','SW005','SW009','SW010','SW011'].includes(id),
-      canLayerBlazer: !['SW007','SW008'].includes(id),
-      canLayerSuit: !['SW007','SW008'].includes(id),
+      canLayerShirt: ['SW001','SW002','SW005','SW009','SW010','SW011','SW014','SW015','SW016','SW017','SW019','SW020','SW021','SW023'].includes(id),
+      canLayerBlazer: !['SW007','SW008','SW012','SW013','SW022'].includes(id),
+      canLayerSuit: !['SW007','SW008','SW012','SW013','SW022'].includes(id),
       dna: {color, neckline, pattern, surface, sleeves: 'Long', material,
         brandNote: details.brandNote || null, styling: details.styling || null,
         compositionPercent: null, calibratedColor: false}
@@ -72,7 +72,19 @@
         pattern:'Heather',
         brandNote:'Lucky Brand neck label',
         styling:'Wear the V-neck over a white shirt with navy trousers, or alone with gray sneakers.'
-      })
+      }),
+    knit('SW012', "Lacoste", "Black", "Quarter-zip", "Green crocodile, dark zip and twin welt pockets", "1e995287da0117248a630ffdd3962860511852b800222b4a3b790422e921752a", null, {"pattern": "Solid", "brandNote": "Identified from the visible label or logo. Color estimated from photograph.", "styling": "Wear the sporty pocket knit on its own over lighter trousers or denim."}),
+    knit('SW013', "Louis Vuitton", "Black", "Quarter-zip", "Raised Damier squares and LV zip pull", "41c9b50146da7c04aae154484e4c8bdd29e825fa731b440f5553d854776e788a", null, {"pattern": "Tonal checkerboard", "brandNote": "Identified from the visible label or logo. Color estimated from photograph.", "styling": "Leave the heavy check visible with plain trousers and simple shoes."}),
+    knit('SW014', "BOSS", "Charcoal", "Crewneck", "Fine knit, tonal chest embroidery", "54847b7d592b637591ecd0f9fb55ca5939c44d167b66a6aef7f202651f1ccc5b", null, {"pattern": "Solid", "brandNote": "Identified from the visible label or logo. Color estimated from photograph.", "styling": "Light stone or pale gray gives the charcoal a clean contrast."}),
+    knit('SW015', "BOSS", "Medium gray", "Shallow V-neck", "Light embroidered BOSS chest mark", "38bf8694a65ad71ee403779a15370e0e09d17464a894f980a8e64ef81593056d", null, {"pattern": "Heather", "brandNote": "Identified from the visible label or logo. Color estimated from photograph.", "styling": "Deep navy or black grounds the gray V-neck."}),
+    knit('SW016', "Massimo Dutti", "Deep navy", "Quarter-zip", "Smooth knit with rectangular metal pull", "5090896e4c6f66a27ef2e0d8d9101f29bc830a8d9abb3cd059debf263ed90c17", null, {"pattern": "Solid", "brandNote": "Identified from the visible label or logo. Color estimated from photograph.", "styling": "Keep separation between navy and the trousers with gray or stone."}),
+    knit('SW017', "Brunello Cucinelli", "Light baby blue", "Quarter-zip", "Ribbed stand collar and silver-tone pull", "5a21fb0cbbbbfc28aa653ed99c431d982320fbd8cce08bf105bf689047e8eb0c", null, {"pattern": "Fine knit", "brandNote": "Brand and light baby blue confirmed by owner.", "styling": "Dark, plain tailoring frames the pale blue collar."}),
+    knit('SW018', "Gucci", "Black", "Crewneck", "Small raised checks and white GUCCI at the right hem in front view", "eb7d0f9c3112f4cd3bccd444a123eabd66353eb9996f0e2e5d5132d48796e609", null, {"pattern": "Tonal basket check", "brandNote": "Identified from the visible label or logo. Color estimated from photograph.", "styling": "Keep the surrounding cloth quiet so the small checks stand out."}),
+    knit('SW019', null, "Burgundy", "Shallow V-neck", "Fine knit with a narrow ribbed V", "15b88c5bb2747552b45ff274bb3b8ee5dd65543b62faa31e06c64a624b26f9a1", null, {"pattern": "Solid", "brandNote": "Brand unclear. Label appears to indicate cashmere.", "styling": "Pair the wine tone with neutral gray or dark navy."}),
+    knit('SW020', "Massimo Dutti", "Chocolate brown", "Quarter-zip", "Fine knit with metal tab zip", "50431a3d319496bb1fe151d0691915589d59b7b17efde46c3a1ecc3eff9b6e17", null, {"pattern": "Solid", "brandNote": "Identified from the visible label or logo. Color estimated from photograph.", "styling": "Stone and ivory lift the chocolate knit."}),
+    knit('SW021', "BOSS", "Taupe brown", "Shallow V-neck", "Dark chest embroidery and woven side tab", "707cc0592d38e3337cf7dbb39059cd09bec470f8e7c73c0b390b2e01d6452082", null, {"pattern": "Heather", "brandNote": "Identified from the visible label or logo. Color estimated from photograph.", "styling": "Navy or charcoal sharpens the soft brown tone."}),
+    knit('SW022', "Moncler", "Gray marl", "Crewneck", "Marl knit with black flap pocket and sleeve badge", "f7605a7acc6f62a146bad2295f17b56f5cbe72215b78a528757b3fb6b1012cfd", null, {"pattern": "Marl", "brandNote": "Identified from the visible label or logo. Color estimated from photograph.", "styling": "Keep the sleeve pocket exposed and the trousers plain."}),
+    knit('SW023', "Louis Vuitton", "Charcoal gray", "Crewneck", "Light LV and flower motifs at both cuffs", "95b4846b608e00193ffbbb1291cdb1de694551aa003bccd5446bb73533c6ce53", null, {"pattern": "Monogram cuffs", "brandNote": "Identified from the visible label or logo. Color estimated from photograph.", "styling": "Plain trousers leave the pale cuff motifs as the only accent."})
   ]);
   const get = id => items.find(x => x.id === id);
   // Keep every historical separates key byte-identical. A suit is one physical
@@ -86,6 +98,18 @@
   // remain distinct even when two items share pixels. Linen stays out of this
   // winter edit, and near-matching jacket/trouser shades are avoided below.
   const palettes = {
+    SW012: {pants:['P01', 'P04', 'P07', 'P08', 'P02'], jackets:[]},
+    SW013: {pants:['P04', 'P01', 'P08', 'P07', 'P02'], jackets:[]},
+    SW014: {pants:['P04', 'P08', 'P07', 'P06', 'P01'], jackets:['B15', 'B12', 'B11', 'B02', 'B04', 'B05', 'B07']},
+    SW015: {pants:['P06', 'P02', 'P05', 'P08', 'P07'], jackets:['B02', 'B04', 'B11', 'B12', 'B14', 'B09', 'B03']},
+    SW016: {pants:['P01', 'P04', 'P07', 'P08', 'P02'], jackets:['B07', 'B15', 'B12', 'B11', 'B05', 'B09', 'B03']},
+    SW017: {pants:['P06', 'P02', 'P05', 'P01', 'P07'], jackets:['B04', 'B02', 'B09', 'B11', 'B12', 'B05', 'B14']},
+    SW018: {pants:['P01', 'P04', 'P08', 'P07', 'P02'], jackets:['B07', 'B15', 'B12', 'B11', 'B09']},
+    SW019: {pants:['P02', 'P06', 'P01', 'P08', 'P07'], jackets:['B02', 'B04', 'B09', 'B07', 'B14', 'B11', 'B03']},
+    SW020: {pants:['P08', 'P07', 'P06', 'P04', 'P01'], jackets:['B02', 'B04', 'B07', 'B15', 'B09', 'B03']},
+    SW021: {pants:['P06', 'P02', 'P08', 'P04', 'P07'], jackets:['B02', 'B04', 'B09', 'B07', 'B14', 'B03']},
+    SW022: {pants:['P06', 'P05', 'P08', 'P07', 'P02'], jackets:[]},
+    SW023: {pants:['P08', 'P04', 'P07', 'P06', 'P01'], jackets:['B15', 'B12', 'B11', 'B02', 'B04', 'B05', 'B07']},
     SW001: {pants:['P01','P04','P07','P08'], jackets:['B15','B12','B07','B05','B09','B11','B03','B08']},
     SW002: {pants:['P06','P02','P05','P01'], jackets:['B04','B02','B12','B09','B11','B05','B03','B07','B14']},
     SW003: {pants:['P02','P06','P08','P01','P05'], jackets:['B02','B09','B04','B12','B11','B05','B14','B03']},
@@ -109,6 +133,18 @@
   // with lighter cloth. High necks can balance stronger checks and stripes.
   // Keep the zipped collars and raised motifs on quiet tailoring.
   const suitOrder = freeze({
+    SW012: [],
+    SW013: [],
+    SW014: ['S10','S07','S11','S03','S14','S02','S04','S01','S05','S09','S12','S16','S17','S15'],
+    SW015: ['S13','S01','S06','S14','S17','S04','S02','S07','S15','S08','S09','S18'],
+    SW016: ['S10','S11','S03','S04','S07','S06','S02','S14','S05','S01','S08','S16'],
+    SW017: ['S13','S06','S01','S14','S04','S07','S02','S10','S11'],
+    SW018: ['S01','S14','S04','S13','S07','S06'],
+    SW019: ['S13','S01','S06','S14','S17','S04','S02','S07','S15','S08','S09','S18'],
+    SW020: ['S13','S06','S01','S14','S04','S07','S02','S10','S11'],
+    SW021: ['S13','S17','S06','S14','S01','S04','S12','S09','S15','S05','S08','S02','S16','S18'],
+    SW022: [],
+    SW023: ['S10','S07','S11','S03','S14','S02','S04','S01','S05','S09','S12','S16','S17','S15'],
     SW001: ['S10','S11','S03','S04','S07','S06','S02','S14','S05','S01','S08','S16'],
     SW002: ['S13','S06','S01','S14','S04','S07','S02','S10','S11'],
     SW003: ['S13','S17','S06','S14','S01','S04','S12','S09','S15','S05','S08','S02','S16','S18'],
@@ -146,6 +182,18 @@
   // Preferred contrasts first. All nine can be selected explicitly with
   // each knit. A blazer still has to clear its own foundation minimum.
   const jeansOrder = {
+    SW012: ['PJ007','PJ004','PJ009','PJ006','PJ008','PJ003','PJ002','PJ001','PJ005'],
+    SW013: ['PJ004','PJ002','PJ008','PJ005','PJ006','PJ007','PJ001','PJ003','PJ009'],
+    SW014: ['PJ004','PJ002','PJ008','PJ005','PJ006','PJ007','PJ001','PJ003','PJ009'],
+    SW015: ['PJ001','PJ009','PJ008','PJ005','PJ003','PJ002','PJ007','PJ004','PJ006'],
+    SW016: ['PJ004','PJ002','PJ007','PJ005','PJ006','PJ003','PJ001','PJ008','PJ009'],
+    SW017: ['PJ009','PJ001','PJ008','PJ007','PJ003','PJ005','PJ006','PJ002','PJ004'],
+    SW018: ['PJ009','PJ001','PJ007','PJ008','PJ003','PJ005','PJ002','PJ004','PJ006'],
+    SW019: ['PJ001','PJ009','PJ008','PJ005','PJ003','PJ002','PJ007','PJ004','PJ006'],
+    SW020: ['PJ009','PJ001','PJ008','PJ007','PJ003','PJ005','PJ006','PJ002','PJ004'],
+    SW021: ['PJ009','PJ008','PJ004','PJ007','PJ001','PJ003','PJ006','PJ005','PJ002'],
+    SW022: ['PJ009','PJ001','PJ008','PJ004','PJ002','PJ005','PJ003','PJ006','PJ007'],
+    SW023: ['PJ004','PJ002','PJ008','PJ005','PJ006','PJ007','PJ001','PJ003','PJ009'],
     SW001:['PJ004','PJ002','PJ007','PJ005','PJ006','PJ003','PJ001','PJ008','PJ009'],
     SW002:['PJ009','PJ001','PJ008','PJ007','PJ003','PJ005','PJ006','PJ002','PJ004'],
     SW003:['PJ009','PJ008','PJ004','PJ007','PJ001','PJ003','PJ006','PJ005','PJ002'],
@@ -289,7 +337,7 @@
         SW010:'Subtle tailoring keeps the tonal monogram visible between the lapels.',
         SW011:'The shallow V follows the line of the lapels.'
       };
-      return contrast[sw.id] + (shirt ? ' The white collar frames the knit. ' : ' ') + finish;
+      return (contrast[sw.id] || sw.dna.styling) + (shirt ? ' The white collar frames the knit. ' : ' ') + finish;
     }
     if (pant.apricot && /navy|slate blue|charcoal|black/i.test(sw.color)) {
       return 'The dark knit contrasts with the light orange undertone of the apricot tan jeans. ' + finish;
@@ -321,7 +369,7 @@
     };
     const layering = shirt ? 'The white collar frames the neckline.' :
       brownJackets.has(jacket?.id) ? 'The brown jacket adds warmth.' : finish;
-    return foundation[sw.id] + ' ' + layering;
+    return (foundation[sw.id] || sw.dna.styling) + ' ' + layering;
   }
 
   // The knit itself is a deliberate no-tie choice. A crewneck is not a
@@ -426,7 +474,7 @@
     if (!jackets.length || !footwear.length || !shirts.length) return [];
     for (const sw of now) {
       const palette = palettes[sw.id], layers = layerOrder(sw,occasion,style);
-      const quietPairing = sw.id === 'SW009' || sw.id === 'SW010';
+      const quietPairing = ['SW009','SW010','SW018','SW023'].includes(sw.id);
       const collarFirst = sw.canLayerShirt && style === 'CLASSIC' && occasion === 'work';
       for (const jacket of jackets) for (const shirt of shirts) {
         const kind = jacket?.kind || 'solo', suit = kind === 'suit';
@@ -447,7 +495,7 @@
           const casual = pant?.chino || !!(pair && (weekend || pair.relaxed));
           const evening = ['P02','P05','P06'].includes(profile) || pant?.id === 'PJ009' || pant?.id === 'PJ001';
           const warm = brownJackets.has(blazerId) || pant?.chino || pair?.warm || jacket?.family === 'brown' ||
-            ['SW002','SW003','SW007','SW008','SW009','SW010'].includes(sw.id);
+            ['SW002','SW003','SW007','SW008','SW009','SW010','SW019','SW020','SW021'].includes(sw.id);
           const dark = profile === 'P05' || sw.id === 'SW004' || blazerId === 'B14' || jacket?.family === 'black';
           for (const shoe of footwear) {
             const sneaker = shoe.subcategory === 'Sneakers';
@@ -557,6 +605,13 @@
         }
       }
     } else {
+      // A full first rotation now exceeds a page. Keep a range of layers
+      // even when the first-ranked choice for most knits is a suit.
+      if (limit >= 3 && now.length > policy.target) {
+        for (const kind of new Set(candidates.map(x=>x.kind))) {
+          candidates.some(x=>x.kind===kind && !count(x.sw.id) && add(x));
+        }
+      }
       for (let pass=0; pass<policy.itemLimit('SW001'); pass++) {
         for (const repeat of pass ? [false,true] : [false]) {
           for (const x of candidates) {

@@ -103,7 +103,7 @@ def run(url, browser, screenshots):
             click('#winter-next')
         avatar.wait_for()
         assert count.inner_text() == '1 of 20'
-        assert len({row[0] for row in seen}) == 11
+        assert len({row[0] for row in seen}) == 20
         click('#winter-filters summary')
         assert page.is_disabled('#winter-occasion') and page.is_disabled('#winter-shirtId')
         assert page.input_value('#winter-shirtId') == 'none'
