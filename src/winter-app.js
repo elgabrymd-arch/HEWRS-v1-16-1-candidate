@@ -738,7 +738,10 @@
     });
   }
   const saved = s => read().d.favorites.some(f=>f.key===s.key);
-  root.HEWRSWinter = Object.freeze({openJeans,blazerMatches,changeBlazerKnit,saved});
+  function allowedKnit(s) {
+    return match.isValid(s) && s.key === match.key(s) && allowedBy(app.ownerFeedback.refresh(),read().d)(s);
+  }
+  root.HEWRSWinter = Object.freeze({openJeans,blazerMatches,changeBlazerKnit,saved,allowedKnit});
   app.exposeKnitState?.(app);
   root.addEventListener('storage',e=>{if (e.key===ID) app.refreshBlazerRecords?.();});
   linkedWardrobe();
