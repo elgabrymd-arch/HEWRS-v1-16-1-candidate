@@ -36,6 +36,30 @@
       'b976890e8f5423610dd728709a5de50ff57dfe708961b62fa240ea77ce0ed603'),
     SW011: sweater('SW011', '37b88e9c5f4eedd44166e8705314d4246c95e6457bf70e040664acf8391ded13',
       '568239771057c1c4937cd33f5bcef42e5c0a0ccacff05a85a2027de12236c37e'),
+    SW012: sweater('SW012', '1e995287da0117248a630ffdd3962860511852b800222b4a3b790422e921752a',
+      '057d784f16459baeb6706f62890002caa0b0ca3a14af76894671af07baf21df9'),
+    SW013: sweater('SW013', '41c9b50146da7c04aae154484e4c8bdd29e825fa731b440f5553d854776e788a',
+      '5386f15fcfba6045b869421966317c0cb2d65b521f1f9493ab17396a67d20aab'),
+    SW014: sweater('SW014', '54847b7d592b637591ecd0f9fb55ca5939c44d167b66a6aef7f202651f1ccc5b',
+      'd635e329c23404e78b5cf97460d0cba2f5c78f61c858b6d70381e45cf8ed64c1'),
+    SW015: sweater('SW015', '38bf8694a65ad71ee403779a15370e0e09d17464a894f980a8e64ef81593056d',
+      'ed3420d82846bf0b6d320bb05f3971d0577c7fcf0a11b25d8dcf1336937f416d'),
+    SW016: sweater('SW016', '5090896e4c6f66a27ef2e0d8d9101f29bc830a8d9abb3cd059debf263ed90c17',
+      'e538d88496860868bb61113e97ab30dd689d5b55806d5ed569da9a4a81d72216'),
+    SW017: sweater('SW017', '5a21fb0cbbbbfc28aa653ed99c431d982320fbd8cce08bf105bf689047e8eb0c',
+      'f210343d60e76e0b5709c24b261f52f2b7f96ba8367a02a384df00f0a9727e71'),
+    SW018: sweater('SW018', 'eb7d0f9c3112f4cd3bccd444a123eabd66353eb9996f0e2e5d5132d48796e609',
+      '2cd561f6ecae3da835580012d30e71ef72cd691f8c3026b5b8290996656a9e4b'),
+    SW019: sweater('SW019', '15b88c5bb2747552b45ff274bb3b8ee5dd65543b62faa31e06c64a624b26f9a1',
+      'bcce943ca161371533017f069c343c6d6958140a4a6a2008eca884ed1dcaecbb'),
+    SW020: sweater('SW020', '50431a3d319496bb1fe151d0691915589d59b7b17efde46c3a1ecc3eff9b6e17',
+      'd677301dbcd27e52557a65e1d6d63800077ac1441675d16c5a7a554e46352783'),
+    SW021: sweater('SW021', '707cc0592d38e3337cf7dbb39059cd09bec470f8e7c73c0b390b2e01d6452082',
+      '3cb4fe9e5417f81f773ecc50a0366ef56417e0239159f5e40f66858270cfee1f'),
+    SW022: sweater('SW022', 'f7605a7acc6f62a146bad2295f17b56f5cbe72215b78a528757b3fb6b1012cfd',
+      'baa4e584e94eb0c9ed11def5a123d520ad7bfb8c2dda3b8f6abe5f4a88126773'),
+    SW023: sweater('SW023', '95b4846b608e00193ffbbb1291cdb1de694551aa003bccd5446bb73533c6ce53',
+      '80f207276f88a4ed993d535465ded751698c7b4648ef2754f2a9f184a9efee0a'),
   });
 
   // Only the open white DS001 collar is visible. Its vertical fit is
@@ -83,9 +107,9 @@
   function supports(id, blazerId = null, shirtId = null, suitId = null) {
     return typeof id === 'string' && Object.hasOwn(layers, id) &&
       (suitId === null || (blazerId === null && typeof suitId === 'string' && /^S(?:0[1-9]|1[0-8])$/.test(suitId)
-        && !['SW007','SW008'].includes(id))) &&
-      (blazerId === null || (typeof blazerId === 'string' && !['SW007','SW008'].includes(id) && Object.hasOwn(wrist, blazerId))) &&
-      (shirtId === null || (shirtId === shirt.id && ['SW001','SW002','SW005','SW009','SW010','SW011'].includes(id)));
+        && !['SW007','SW008','SW012','SW013','SW022'].includes(id))) &&
+      (blazerId === null || (typeof blazerId === 'string' && !['SW007','SW008','SW012','SW013','SW022'].includes(id) && Object.hasOwn(wrist, blazerId))) &&
+      (shirtId === null || (shirtId === shirt.id && ['SW001','SW002','SW005','SW009','SW010','SW011','SW014','SW015','SW016','SW017','SW019','SW020','SW021','SW023'].includes(id)));
   }
 
   // Use the same registered pair, display materials and neckline mask as
@@ -259,10 +283,10 @@
       ctx.lineTo(543,630); ctx.lineTo(452,630); ctx.lineTo(373,488);
       ctx.closePath(); ctx.clip();
       // Tuck the open shirt into the knit, keeping its shoulders and cuffs concealed.
-      if (['SW009','SW010','SW011'].includes(s.sweaterId)) {
+      if (['SW009','SW010','SW011','SW014','SW015','SW019','SW021','SW023'].includes(s.sweaterId)) {
         // The shallow neckline needs a narrower spread so both collar
         // edges are visible and the tips stay tucked inside the band.
-        ctx.drawImage(shirtImage,387,376,225,s.sweaterId==='SW011'?151:141);
+        ctx.drawImage(shirtImage,387,376,225,['SW011','SW015','SW019','SW021'].includes(s.sweaterId)?151:141);
       } else {
         ctx.drawImage(shirtImage,358,380,280,207);
         ctx.drawImage(shirtImage,0,247,280,13,358,587,280,46);
@@ -395,7 +419,7 @@
           ctx.drawImage(pants,0,0);
           knitLayer(ctx, knit, shirtImage, s);
           if (jacket) drawJacket(ctx, jacket, p.mask, s.blazerId, alpha, p.widenShoulder);
-          pose(ctx, !jacket && ['SW009','SW010'].includes(s.sweaterId), s.suitId === 'S06');
+          pose(ctx, !jacket && ['SW009','SW010','SW014','SW018','SW022','SW023'].includes(s.sweaterId), s.suitId === 'S06');
           if (patch) {
             ctx.drawImage(patch,0,0,240,246,20,1180,240,246);
             ctx.drawImage(patch,240,0,240,246,736,1180,240,246);

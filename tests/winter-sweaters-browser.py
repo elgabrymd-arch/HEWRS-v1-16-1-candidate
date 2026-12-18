@@ -15,10 +15,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from winter_delivery import LAYERS, THUMBNAILS
 
-ROSTER = [f'SW{n:03d}' for n in range(1, 12)]
+ROSTER = [f'SW{n:03d}' for n in range(1, 24)]
 CORRECTED_BRANDS = {'SW009': 'Burberry', 'SW010': 'Louis Vuitton'}
-SHIRT_COMPATIBLE = ['SW001', 'SW002', 'SW005', 'SW009', 'SW010', 'SW011']
-STANDALONE = ['SW007', 'SW008']
+SHIRT_COMPATIBLE = ['SW001', 'SW002', 'SW005', 'SW009', 'SW010', 'SW011','SW014','SW015','SW016','SW017','SW019','SW020','SW021','SW023']
+STANDALONE = ['SW007', 'SW008','SW012','SW013','SW022']
 JEANS = [f'PJ{n:03d}' for n in range(1, 10)]
 JACKETS = [f'B{n:02d}' for n in range(1, 16) if n not in (1, 6, 10)]
 SUITS = [f'S{n:02d}' for n in range(1, 19)]
@@ -168,7 +168,7 @@ MATCHING = """([shirts,standalone,suits,blazers,jeans]) => {
   const coverage = [];
   for (const occasion of occasions) for (const style of styles) {
     const all = audit({occasion,style});
-    if (all.length!==20 || new Set(all.slice(0,items.length).map(s=>s.sweaterId)).size!==items.length)
+    if (all.length!==20 || new Set(all.slice(0,items.length).map(s=>s.sweaterId)).size!==Math.min(20,items.length))
       throw Error('Incomplete first rotation or list '+occasion+' '+style+' '+all.length);
     if (!all.some(s=>s.blazerId) || (occasion!=='weekend' && !all.some(s=>s.suitId)))
       throw Error('Missing tailoring '+occasion+' '+style);
@@ -177,7 +177,7 @@ MATCHING = """([shirts,standalone,suits,blazers,jeans]) => {
         (style==='HYBRID' && occasion==='work' && (!sneakers || sneakers===all.length)))
       throw Error('Footwear profile '+occasion+' '+style);
     const tailored = audit({occasion,style,requiredFormality:'suit_required'});
-    if (tailored.length!==18) throw Error('Expected two turns for each of the nine eligible sweaters');
+    if (tailored.length!==20) throw Error('Expected a full tailored rotation');
     const casual = audit({occasion,style,pantType:'jeans'});
     if (casual.length!==jeans.length*2 || new Set(casual.map(s=>s.pantId)).size!==jeans.length)
       throw Error('Missing jeans, or category treated as an exact lock '+occasion+' '+style);
@@ -248,7 +248,7 @@ MATCHING = """([shirts,standalone,suits,blazers,jeans]) => {
                    {style:'CLASSIC',shoeId:'shoe-41'},{shoeId:'shoe-20',occasion:'work'},
                    {shoeId:'shoe-20',occasion:'weekend',blazerId:'B04'},{sweaterId:'SW008',shoeId:'shoe-1'},
                    {blazerId:'B11',shoeId:'shoe-1'},{sweaterId:'SW006',shirtId:'DS001'},
-                   {sweaterId:'SW012'},{sweaterId:'SW011',shirtId:'DS049'}])
+                   {sweaterId:'SW024'},{sweaterId:'SW011',shirtId:'DS049'}])
     if (generate(q).length) throw Error('Relaxed request '+JSON.stringify(q));
   return {coverage,suits:suits.length,blazers:blazers.length,trousers:options.pants.length,footwear:registeredShoes.length};
 }"""
@@ -355,15 +355,15 @@ MATRIX = """async states=>{
      }
      cases.push([sweaterId,blazerId||suitId,shirtId,neckGap,chestGap]);
    }
-   check(bare.size===11,'Repeated standalone sweater render');
-   for (const [suit,knits] of underSuit) check(knits.size===9,'Repeated sweater render '+suit);
+   check(bare.size===23,'Repeated standalone sweater render');
+   for (const [suit,knits] of underSuit) check(knits.size===18,'Repeated sweater render '+suit);
    const seq=await Promise.all([renderer.render({...baseline,sweaterId:'SW005'}),renderer.render({...baseline,sweaterId:'SW011'})]);
    check(seq[0].cancelled&&seq[1].status==='ready'&&renderer.last().sweaterId==='SW011','Race lost');
    for(const invalid of [{shirtId:'DS014'},{shirtId:'DS001',sweaterId:'SW003'},{blazerId:'B06'},{blazerId:'B11',shoeId:'shoe-1'},
        {sweaterId:'SW007',shirtId:'DS001'},{sweaterId:'SW008',blazerId:'B02'},
        {suitId:'S01'},{suitId:'S01',blazerId:'B02',pantId:null},{suitId:'S19',pantId:null},
        {sweaterId:'SW007',suitId:'S05',pantId:null},{sweaterId:'SW008',suitId:'S10',pantId:null},
-       {sweaterId:'SW012'},{state:'T001'},{pantId:'P00'}, {shoeId:'shoe-404'}]){
+       {sweaterId:'SW024'},{state:'T001'},{pantId:'P00'}, {shoeId:'shoe-404'}]){
      let rejected=false;try{await renderer.render({...baseline,...invalid});}catch(error){rejected=true;}
      check(rejected && renderer.last().sweaterId==='SW011'&&frame.canvas.dataset.status==='error-retained','Failed invalid '+JSON.stringify(invalid));
    }
@@ -643,7 +643,7 @@ def exercise(page, url, matrix):
     print(json.dumps(page.evaluate(MATCHING, [SHIRT_COMPATIBLE, STANDALONE, SUITS, JACKETS, JEANS])), flush=True)
     if matrix:
         report = page.evaluate(MATRIX, CASES + SUIT_CASES)
-        assert len(CASES) == 197 and len(SUIT_CASES) == 270
+        assert len(CASES) == 421 and len(SUIT_CASES) == 576
         assert report['total'] == len(CASES) + len(SUIT_CASES) and not report['problems'], report
         assert report['hands'] > 29000 and report['face'] > 73000, report
         print(json.dumps(report), flush=True)
@@ -664,7 +664,7 @@ def exercise(page, url, matrix):
     page.evaluate("HEWRSApp.showPage('home')")
     page.locator('#winter-home').click()
     dialog.wait_for(state='visible')
-    expect(page.locator('#winter-all')).to_contain_text('11')
+    expect(page.locator('#winter-all')).to_contain_text('23')
     torsos, faces = set(), set()
     for sweater in LAYERS:
         dialog.locator(f'button[data-sweater-id="{sweater}"]').click()
@@ -728,23 +728,24 @@ def exercise(page, url, matrix):
     # favorite. Its no-shirt state must survive a later DS001 rejection.
     load('app.html#sweaters-new')
     dialog.wait_for(state='visible')
-    grid(ROSTER[6:])
+    grid(ROSTER[11:])
     page.locator('#winter-catalogue').click()
     grid(ROSTER)
     page.locator('#winter-latest').click()
-    grid(ROSTER[6:])
+    grid(ROSTER[11:])
     page.locator('#winter-all').click()
     group = dialog.locator('canvas#winter-avatar[data-sweater-id]')
     visible = set()
-    for pos in range(1, 6):
+    for pos in range(1, 13):
         if pos > 1:
             page.locator('#winter-next').click()
         group.wait_for(state='visible')
         expect(dialog.locator('.wn-result strong').first).to_have_text(re.compile(f'^{pos} of '))
         visible.add(group.get_attribute('data-sweater-id'))
-    assert visible == set(ROSTER[6:]), visible
+    assert visible == set(ROSTER[11:]), visible
     page.locator('#winter-back').click()
-    grid(ROSTER[6:])
+    grid(ROSTER[11:])
+    page.locator('#winter-catalogue').click()
     dialog.locator('button[data-sweater-id="SW011"]').click()
     new_look = dialog.locator('canvas#winter-avatar[data-sweater-id="SW011"]')
     new_look.wait_for(state='visible')

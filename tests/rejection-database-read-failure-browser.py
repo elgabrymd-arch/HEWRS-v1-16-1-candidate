@@ -268,9 +268,15 @@ def main():
             page.wait_for_function('''()=>{const s=HEWRSApp.state();return !s.busy && s.page==='outfits' && Array.isArray(s.report?.options);}''', timeout=360000)
             generated = page.evaluate('''()=>{
                 const a=HEWRSApp,s=a.state();
-                return {count:s.optionCount,valid:a.connection.controller.verifyOptionSet(s.report.options,s.request),
-                    allowed:s.report.options.every(o=>a.ownerFeedback.allowed(o._hewrsConnected.canonical_selection,s.request.context)),
-                    ids:s.report.options.map(o=>o._hewrsConnected.id),avatar:document.getElementById('avatar').dataset.status,
+                // The visible Home list mixes two different canonical schemas.
+                const normal=s.report.options.filter(o=>!o.knit), knits=s.report.options.filter(o=>o.knit);
+                const selection=o=>o._hewrsConnected.canonical_selection;
+                return {count:s.optionCount,valid:s.report.options.length===s.optionCount && normal.length>0 &&
+                    a.connection.controller.verifyOptionSet(normal,s.request) &&
+                    knits.every(o=>HEWRSWinterMatching.isValid(selection(o)) && selection(o).state==='NO_TIE'),
+                    allowed:normal.every(o=>a.ownerFeedback.allowed(selection(o),s.request.context)) &&
+                        knits.every(o=>HEWRSWinter.allowedKnit(selection(o))),
+                    ids:s.report.options.map(o=>o.knit?selection(o).key:o._hewrsConnected.id),avatar:document.getElementById('avatar').dataset.status,
                     active:a.ownerFeedback.snapshot().active.length};
             }''')
             observations['real_generation_after_recovery'] = generated
