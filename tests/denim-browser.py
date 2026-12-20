@@ -80,8 +80,32 @@ def run(engine, url, screenshots):
                   document.getElementById('page-home').scrollWidth<=document.getElementById('page-home').clientWidth;
             }""")
         p.locator('#winter-home').click()
-        p.locator('#winter-dialog [data-sweater-id=SW001]').wait_for()
-        p.locator('#winter-close').click()
+        p.locator('#picker-list [data-item-id=SW001]').wait_for()
+        assert p.locator('#picker-list button').first.get_attribute('data-item-id')=='SWEATER_ONLY'
+        p.locator('#fx-sheet-actions').get_by_role('button',name='Cancel').click()
+        p.locator('#pref-shoes').click()
+        images=p.locator('#picker-list img')
+        assert images.count()==len(p.evaluate("HEWRSApp.ui.rows.shoes"))
+        assert images.evaluate_all('(xs)=>Promise.all(xs.map(async x=>{await x.decode();return x.naturalWidth>0})).then(xs=>xs.every(Boolean))')
+        p.locator('#fx-sheet-actions').get_by_role('button',name='Cancel').click()
+        for control,first in [('pref-topwear','NO_JACKET'),('winter-home','SWEATER_ONLY'),('jeans-home','JEANS_ONLY')]:
+            p.locator('#'+control).click()
+            row=p.locator('#picker-list button').first
+            assert row.get_attribute('data-item-id')==first
+            row.click()
+            p.locator('#picker-apply').click()
+        p.locator('#generate-options').click()
+        p.locator('#outfit-output[data-knit]').wait_for()
+        p.wait_for_function('()=>!HEWRSApp.state().busy')
+        looks=p.evaluate('HEWRSApp.state().report.options.map(x=>x._hewrsConnected.canonical_selection)')
+        assert len(looks)==18 and set(x['pantId'] for x in looks)==set(ids)
+        assert all(x['sweaterId'] and not x['suitId'] and not x['blazerId'] for x in looks)
+        for direction,target in [('prev',17),('next',0)]:
+            p.locator('#'+direction+'-option').click()
+            p.wait_for_function('i=>!HEWRSApp.state().busy&&HEWRSApp.state().optionIndex===i',arg=target)
+        p.locator('[data-page=home]').click()
+        p.locator('#reset-preferences').click()
+        p.get_by_role('button',name='Confirm reset').click()
         assert p.evaluate(STATE) == old
         shot('home')
         p.locator('#pref-topwear').click()
@@ -108,7 +132,7 @@ def run(engine, url, screenshots):
         shot('mixed-jeans')
         assert p.evaluate(STATE)==locked
         p.locator('[data-page=home]').click()
-        p.locator('#jeans-home').click()
+        p.evaluate("location.hash='jeans'")
         p.locator('[data-generate-jeans=PJ008]').click()
         p.wait_for_function("()=>HEWRSApp.state().page==='outfits' && !HEWRSApp.state().busy")
         assert p.evaluate("HEWRSApp.state().report.options.every(o=>o._hewrsConnected.canonical_selection.pantId==='PJ008' && o._hewrsConnected.canonical_selection.blazerId==='B03')")
@@ -135,8 +159,8 @@ def run(engine, url, screenshots):
         assert p.evaluate(STATE) == old
         p.evaluate("HEWRSApp.showPage('home')")
         p.locator('#jeans-home').click()
-        p.locator('[data-record-id=PJ002]').click()
-        p.get_by_role('button',name='Use exact item',exact=True).click()
+        p.locator('[data-item-id=PJ002]').click()
+        p.locator('#picker-apply').click()
         p.reload(wait_until='domcontentloaded')
         p.wait_for_function('()=>globalThis.HEWRS_READY && HEWRSApp.rejection')
         assert p.evaluate('HEWRSApp.ui.snapshot().bottoms') == {'mode':'item','id':'PJ002'}
@@ -149,7 +173,7 @@ def run(engine, url, screenshots):
         assert p.evaluate('HEWRSApp.renderer.last().pantId')=='PJ002'
         shot('apricot-outfit')
         p.locator('[data-page=home]').click()
-        p.locator('#jeans-home').click()
+        p.evaluate("location.hash='jeans'")
         p.locator('[data-record-id=PJ002]').click()
         p.locator('#jeans-sweater').click()
         p.locator('#winter-avatar[data-pant-id="PJ002"][data-sweater-id]').wait_for()
