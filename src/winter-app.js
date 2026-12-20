@@ -146,6 +146,7 @@
     for (const [cat,key] of [['shoes','shoeId'],['bottoms','pantId'],['shirt','shirtId']]) {
       if (p[cat].mode === 'item') query[key] = p[cat].id;
     }
+    if (p.bottoms.mode === 'family') query.pantType = 'jeans';
     if (p.topwear.mode === 'item') {
       const top = app.ui.selectedTop(p);
       if (top?.kind === 'blazer') query.blazerId = top.sourceId;
@@ -663,7 +664,7 @@
     b.append(t,node('span','','›'));
     return b;
   }
-  const home = button('home','',() => start(),'fx-pref');
+  const home = button('home','',() => app.openSweaterPicker(),'fx-pref');
   home.dataset.choice = 'any';
   home.setAttribute('aria-haspopup','dialog');
   const arrow = node('span','fx-arrow','›');
@@ -711,7 +712,7 @@
     const {d} = read(), allow = allowedBy(snapshot,d);
     const candidates = new Set();
     const pick = (limit,usedIds) => {
-      const rows = match.generateForHome({...filter,limit,usedIds,allow,history:[...history.events,...d.wear]});
+      const rows = (filter.explicitKnit ? match.generate : match.generateForHome)({...filter,limit,usedIds,allow,history:[...history.events,...d.wear]});
       for (const s of rows) candidates.add(s.key);
       return rows;
     };
