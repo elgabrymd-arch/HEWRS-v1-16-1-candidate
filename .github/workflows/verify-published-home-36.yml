@@ -1,0 +1,36 @@
+name: Verify published Home filters
+on:
+  push:
+    branches: ['verify/published-home-filters-36']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    container: mcr.microsoft.com/playwright/python:v1.56.0-noble
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tests
+            data
+            AVATAR_V3_RELEASE.json
+      - run: |
+          python - <<'PY'
+          import hashlib, json, time, urllib.request
+          from pathlib import Path
+          base='https://elgabrymd-arch.github.io/HEWRS-v1-16-1-candidate/'
+          expected=json.loads(Path('AVATAR_V3_RELEASE.json').read_text())
+          for path,digest in [*expected['entrypoints'].items(),(expected['runtime'],expected['runtime_sha256']),('src/winter-app.js',expected['winter']['files']['src/winter-app.js'])]:
+              for n in range(12):
+                  raw=urllib.request.urlopen(base+path+'?v='+digest[:16],timeout=45).read()
+                  actual=hashlib.sha256(raw).hexdigest()
+                  print(path,actual,flush=True)
+                  if actual==digest:break
+                  time.sleep(15)
+              assert actual==digest, path
+          PY
+      - run: pip install playwright==1.56.0
+      - run: python tests/ivory-trousers-browser.py --url 'https://elgabrymd-arch.github.io/HEWRS-v1-16-1-candidate/' --browser chromium
