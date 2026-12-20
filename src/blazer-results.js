@@ -51,7 +51,7 @@ function buildBlazerList(q,avoid=currentOption) {
  const total=Math.min(root.HEWRSOptionSetPolicy.target,q.limit||20);
  let capacity=Math.min(total-1,cold?6:4);
  if(capacity<1)return;
- const match=winter().blazerMatches(filter);
+ if(p.bottoms.mode==='family')filter.pantType='jeans';const match=winter().blazerMatches(filter);
  // Count physical garments in every retained conventional outfit. If fewer
  // sweaters fit, recompute against the extra conventional rows that return.
  while(capacity>0){
@@ -141,7 +141,7 @@ function knitCard(s,index,total){
   ...(s.blazerId?[item('Blazer',s.blazerId,name('blazers',s.blazerId),photo)]:[]),
   item('Sweater',sw.id,sw.name,{src:thumb.url+'?v='+thumb.sha256.slice(0,16),sha256:thumb.sha256}),
   ...(s.shirtId?[item('Shirt',s.shirtId,name('shirts',s.shirtId),(root.HEWRS_NON_SUIT_CARD_THUMBNAILS?.[s.shirtId]||thumbs.shirts[s.shirtId])?.no_tie)]:[]),
-  item('Trousers',s.pantId,name('pants',s.pantId),pair?.thumbnail||thumbs.pants[s.pantId]),
+  s.suitId?item('Suit',s.suitId,name('suits',s.suitId),{src:api.options.suits.find(x=>x.id===s.suitId)?.photo}):item('Trousers',s.pantId,name('pants',s.pantId),pair?.thumbnail||thumbs.pants[s.pantId]),
   item('Shoes',s.shoeId,name('shoes',s.shoeId),shoe?.thumbnail||thumbs.shoes[s.shoeId])
  ];
  return {schema:'hewrs.blazer-knit.v1',selection:copy(s),key:s.key,title:'Option '+String(index+1).padStart(2,'0'),
@@ -261,7 +261,7 @@ async function changeKnit(kind,s){
    status('Sweater wear recorded for '+date+'.');
  }else{
    const pos=visiblePosition();
-   clearKnit();tryBlazerList(lastRequest);displayCurrent();
+   clearKnit();if(blazerList?.only)return generateHomeSweaters();tryBlazerList(lastRequest);displayCurrent();
    await chooseShown(Math.max(0,Math.min(pos,visibleList().length-1)));
    status('Look hidden. Restore it in Sweaters › My looks.');
  }

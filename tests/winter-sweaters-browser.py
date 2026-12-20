@@ -415,7 +415,7 @@ def exercise(page, url, matrix):
         expect(dialog.locator('#winter-apply')).to_have_count(0)
 
     def check_generate_control():
-        page.locator('#winter-home').click()
+        page.evaluate("location.hash='sweaters'")
         dialog.locator('button[data-sweater-id="SW001"] .wn-generate-label').click()
         avatar = dialog.locator('canvas#winter-avatar[data-sweater-id="SW001"]')
         expect(avatar).to_be_visible(timeout=60000)
@@ -457,7 +457,7 @@ def exercise(page, url, matrix):
           ui.set('shirt',{mode:'item',id:'DS001'});
           return ui.snapshot();
         }""")
-        page.locator('#winter-home').click()
+        page.evaluate("location.hash='sweaters'")
         dialog.locator('button[data-sweater-id="SW001"]').click()
         expect(dialog.locator('#winter-avatar')).to_have_count(0)
         expect(dialog.locator('#winter-status')).to_contain_text('a tie')
@@ -477,7 +477,7 @@ def exercise(page, url, matrix):
           HEWRSApp.ui.set('bottoms',{mode:'item',id:'PJ009'});
           return HEWRSApp.ui.snapshot();
         }""")
-        page.locator('#winter-home').click()
+        page.evaluate("location.hash='sweaters'")
         dialog.locator('button[data-sweater-id="SW008"]').click()
         avatar = dialog.locator('canvas#winter-avatar[data-sweater-id="SW008"]')
         expect(avatar).to_have_attribute('data-pant-id', 'PJ009')
@@ -547,7 +547,7 @@ def exercise(page, url, matrix):
         for requirement, sweater in [('tie_required', 'SW001'), ('suit_required', 'SW007')]:
             page.locator('#formality-select').select_option(requirement)
             page.locator('#fx-sheet-actions').get_by_role('button', name='Apply', exact=True).click()
-            page.locator('#winter-home').click()
+            page.evaluate("location.hash='sweaters'")
             dialog.locator(f'button[data-sweater-id="{sweater}"]').click()
             expect(dialog.locator('#winter-avatar')).to_have_count(0)
             dialog.locator('#winter-formality').click()
@@ -562,7 +562,7 @@ def exercise(page, url, matrix):
           requiredFormality:'suit_required',shoeId:'shoe-1',shirtId:null})[0]""")
         assert look and look['suitId'] and not look.get('pantId'), look
         sweater, suit = look['sweaterId'], look['suitId']
-        page.locator('#winter-home').click()
+        page.evaluate("location.hash='sweaters'")
         dialog.locator(f'button[data-sweater-id="{sweater}"]').click()
         canvas = dialog.locator('canvas#winter-avatar[data-sweater-id]')
         canvas.wait_for(state='visible')
@@ -604,7 +604,7 @@ def exercise(page, url, matrix):
           ui.set('shirt',{mode:'item',id:'DS001'});
           return ui.snapshot();
         }""")
-        page.locator('#winter-home').click()
+        page.evaluate("location.hash='sweaters'")
         dialog.locator('button[data-sweater-id="SW009"]').click()
         avatar = dialog.locator('canvas#winter-avatar[data-sweater-id="SW009"]')
         expect(avatar).to_have_attribute('data-suit-id', 'S13')
@@ -618,14 +618,14 @@ def exercise(page, url, matrix):
             {scope:'topwear_shirt',context:'all'});
           await ownerFeedback.sync();
         }""")
-        page.locator('#winter-home').click()
+        page.evaluate("location.hash='sweaters'")
         dialog.locator('button[data-sweater-id="SW009"]').click()
         expect(page.locator('#winter-status')).to_contain_text('No matching outfit')
         expect(avatar).not_to_be_visible()
         page.locator('#winter-close').click()
         # A different suit with the same shirt must remain available.
         page.evaluate("HEWRSApp.ui.set('topwear',{mode:'item',id:HEWRSApp.connection.aliases.get('S14')})")
-        page.locator('#winter-home').click()
+        page.evaluate("location.hash='sweaters'")
         dialog.locator('button[data-sweater-id="SW009"]').click()
         expect(avatar).to_have_attribute('data-suit-id', 'S14')
         expect(avatar).to_have_attribute('data-shirt-id', 'DS001')
@@ -662,7 +662,7 @@ def exercise(page, url, matrix):
     grid(ROSTER)
     page.locator('#winter-close').click()
     page.evaluate("HEWRSApp.showPage('home')")
-    page.locator('#winter-home').click()
+    page.evaluate("location.hash='sweaters'")
     dialog.wait_for(state='visible')
     expect(page.locator('#winter-all')).to_contain_text('23')
     torsos, faces = set(), set()
@@ -766,7 +766,7 @@ def exercise(page, url, matrix):
     load('app.html')
     page.locator('#winter-home').wait_for(state='visible')
     assert page.evaluate(PROTECTED) == saved, 'Saved records changed between app entrypoints'
-    page.locator('#winter-home').click()
+    page.evaluate("location.hash='sweaters'")
     page.locator('#winter-saved').click()
     dialog.get_by_role('button', name='Restore', exact=True).click()
     expect(dialog).to_contain_text('Favorites · 2')
@@ -782,7 +782,7 @@ def exercise(page, url, matrix):
       await app.ownerFeedback.hide(shirt, {scope:'shirt',context:'all'});
       await app.ownerFeedback.sync();
     }""")
-    page.locator('#winter-home').click()
+    page.evaluate("location.hash='sweaters'")
     page.locator('#winter-saved').click()
     open_favorite('SW001')
     expect(page.locator('#winter-status')).to_have_text(re.compile('unavailable|reject', re.I))
@@ -809,7 +809,7 @@ def exercise(page, url, matrix):
       return localStorage.getItem(id);
     }""")
     for sweater, outfit in [('SW009', 'B04 · PG002 · shoe-11'), ('SW010', 'B13 · PT001 · shoe-13')]:
-        page.locator('#winter-home').click()
+        page.evaluate("location.hash='sweaters'")
         page.locator('#winter-saved').click()
         open_favorite(sweater)
         expect(dialog.locator('#winter-avatar')).to_have_attribute('aria-label', f'{sweater} · {outfit}')

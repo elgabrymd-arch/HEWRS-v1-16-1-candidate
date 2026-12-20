@@ -73,6 +73,7 @@ function jeansActions(row,body,actions) {
  body.append(note);
 }
 function updateJeansHome(){
+ updateSweaterHome();
  const b=$('jeans-home');
  if(!b)return;
  const pants=ui.label('bottoms'),top=ui.selectedTop();
@@ -80,6 +81,7 @@ function updateJeansHome(){
  const id=denim.has(pants.id)?pants.id:null;
  const mixed=top?.kind==='blazer' && pants.mode==='any';
  if(mixed)$('pref-bottoms-value').textContent='Trousers + jeans';
+ if(pants.mode==='family'){b.dataset.choice='family';b.querySelector('.fx-pref-mode').textContent='Category preference';b.querySelector('.fx-pref-id').textContent='';b.querySelector('.fx-pref-value').textContent='Jeans Only';return;}
  b.dataset.choice=id?'item':'any';
  b.querySelector('.fx-pref-mode').textContent=id?'My selection':denim.ids.length+' in wardrobe';
  b.querySelector('.fx-pref-id').textContent=id||'';
@@ -104,7 +106,7 @@ function updateJeansResults(){
  b.disabled=busy;
 }
 function installJeansHome(){
- const b=button('',jeansList);
+ const b=button('',()=>openPicker('bottoms',true));
  b.className='fx-pref';b.id='jeans-home';
  b.setAttribute('aria-haspopup','dialog');
  const arrow=el('span','›','fx-arrow');arrow.setAttribute('aria-hidden','true');
@@ -127,4 +129,86 @@ function installJeansHome(){
  }
  root.addEventListener('hashchange',linked);
  linked();
+}
+
+let sweaterChoice='';
+function addPickerPhoto(n,cat,id){
+ const d=cat==='shoes'?(root.HEWRS_FINAL_SHOE_BINDINGS?.entries.find(x=>x.id===id)?.thumbnail||root.HEWRS_OPTION_CARD_THUMBNAILS.shoes[id]):
+  cat==='bottoms'&&root.HEWRSDenimTrousers.has(id)?root.HEWRSDenimTrousers.record(id).thumbnail:
+  cat==='sweater'?root.HEWRSWinterRenderer.layers[id]?.thumbnail:null;
+ if(!d)return;
+ const img=el('img');img.alt='';img.dataset.sourceId=id;
+ img.width=72;img.height=76;img.style.objectFit='contain';
+ img.onerror=()=>img.replaceWith(el('small','Image unavailable'));
+ img.src=d.src||d.url;n.append(img);
+}
+function updateSweaterHome(){
+ const b=$('winter-home');if(!b)return;
+ const sw=sweaterChoice&&sweaterChoice!=='only'?root.HEWRSWinterMatching.get(sweaterChoice):null;
+ b.dataset.choice=sw?'item':sweaterChoice?'family':'any';
+ b.querySelector('.fx-pref-mode').textContent=sw?'My selection':sweaterChoice?'Category preference':'Engine';
+ b.querySelector('.fx-pref-id').textContent=sw?.id||'';
+ b.querySelector('.fx-pref-value').textContent=sw?.name||(sweaterChoice?'Sweater Only':'HEWRS chooses');
+}
+function openSweaterPicker(){
+ const {body,actions}=openSheet('Sweaters',{list:true});
+ let draft=sweaterChoice;
+ const seg=el('div',undefined,'fx-segment'),engine=button('Engine Choice',()=>choose('')),mine=button('My Selection',()=>choose(draft||null));
+ engine.id='picker-engine';mine.id='picker-mine';seg.append(engine,mine);
+ const search=el('input',undefined,'fx-search'),list=el('div',undefined,'fx-picker-list');
+ search.id='picker-search';search.type='search';search.placeholder='Search name or ID';list.id='picker-list';
+ const apply=button('Apply',()=>{
+  dismissSheet(false);
+  if(sweaterChoice!==draft){sweaterChoice=draft;persistHomePreferences();invalidateRecommendations('Sweater selection changed. Generate again.');}
+  updateHome();
+ },true);
+ apply.id='picker-apply';actions.append(button('Cancel',()=>dismissSheet()),apply);
+ function choose(id){
+  draft=id;apply.disabled=draft===null;
+  engine.setAttribute('aria-pressed',String(id===''));mine.setAttribute('aria-pressed',String(id!==''));
+  for(const b of list.children)b.setAttribute('aria-pressed',String(b.dataset.itemId===(id==='only'?'SWEATER_ONLY':id)));
+ }
+ function draw(){
+  list.replaceChildren();
+  const q=search.value.trim().toLowerCase();
+  for(const sw of [{id:'only',name:'Sweater Only'},...root.HEWRSWinterMatching.items]){
+   if(sw.id!=='only'&&!(sw.id+' '+sw.name).toLowerCase().includes(q))continue;
+   const b=button('',()=>choose(sw.id));b.className='fx-choice';
+   b.dataset.itemId=sw.id==='only'?'SWEATER_ONLY':sw.id;
+   if(sw.id!=='only'){addPickerPhoto(b,'sweater',sw.id);b.append(el('span',sw.id,'fx-choice-id'));}
+   b.append(el('span',sw.name,'fx-choice-name'));list.append(b);
+  }
+  choose(draft);
+ }
+ search.oninput=draw;body.append(seg,search,list);draw();root.HEWRSSheetLayout.focusSearch(search);
+}
+async function generateHomeSweaters(){
+ const p=ui.snapshot(),top=ui.selectedTop();
+ need(!['item','family'].includes(p.tie.mode)&&ctx.formality!=='tie_required','Choose No Tie or Engine for sweater outfits.');
+ need(p.watch.mode!=='item','Sweaters require Engine or No Watch.');
+ const filter={explicitKnit:true,occasion:ctx.occasion,style:ctx.style,localDate:ctx.localDate,requiredFormality:ctx.formality};
+ if(sweaterChoice&&sweaterChoice!=='only')filter.sweaterId=sweaterChoice;
+ if(top?.kind==='shirt-only')filter.jacketType='solo';
+ if(top?.kind==='blazer')filter.blazerId=top.sourceId;
+ if(top?.kind==='suit')filter.suitId=top.sourceId;
+ if(p.bottoms.mode==='family')filter.pantType='jeans';
+ if(p.bottoms.mode==='item'&&!filter.suitId)filter.pantId=p.bottoms.id;
+ if(p.shirt.mode==='item')filter.shirtId=p.shirt.id;
+ if(p.shirt.mode==='family'){
+  need(ui.filter('shirt',{color:p.shirt.id}).some(r=>r.id==='DS001'),'No compatible sweater shirt in that family.');
+  filter.shirtId='DS001';filter.shirtFamily='white';
+ }
+ if(p.shoes.mode==='item')filter.shoeId=p.shoes.id;
+ const env=weather.request(ctx.localDate);
+ if(env.source!=='not_assessed')filter.environment=env;
+ clearKnit();current=null;currentOption=null;producing=null;options=[];optionIndex=-1;blazerList=null;
+ optionHistoryToken=store.readForGeneration().token;optionPreferenceToken=syncLearningFor(currentContext()).token;
+ const match=winter().blazerMatches(filter),picks=match.pick(root.HEWRSOptionSetPolicy.target,[]);
+ report={status:picks.length?'ok':'no_match',options:[]};lastRequest=null;
+ if(!picks.length){presentEmpty('No compatible sweater outfits. Check the selected layers, formality and rotation.');showPage('outfits');return;}
+ const rows=picks.map(s=>({knit:true,_hewrsConnected:{canonical_selection:s}}));
+ blazerList={base:options,rows,match,only:true};
+ $('outfit-summary').textContent=rows.length+' sweater outfits';
+ const frame=await presentKnit(picks[0]);
+ if(!frame?.cancelled)showPage('outfits');
 }
