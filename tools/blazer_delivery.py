@@ -134,4 +134,40 @@ function createItemPolicy(q,reserved=[]){const p=prefs(q),exempt=new Set(exactLo
         if code.count(old) != 1:
             raise ValueError('Expected one blazer installation point for ' + old[:80])
         code = code.replace(old, new)
+    # Extend the assembled V3 pickers after the combined results module is present.
+    home_changes = (
+        ("if(choice.mode==='family')assert(FAMILIES", "if(choice.mode==='family')assert(cat==='bottoms'&&choice.id==='jeans'||FAMILIES"),
+        ("need(['shirt','tie'].includes(k)&&typeof v.id", "need((k==='bottoms'&&v.id==='jeans'||['shirt','tie'].includes(k))&&typeof v.id"),
+        ("if(s.pantId&&q.prefs.bottoms.mode==='item')", "if(q.prefs.bottoms.mode==='family')need(root.HEWRSDenimTrousers.has(s.pantId),'Jeans required');if(s.pantId&&q.prefs.bottoms.mode==='item')"),
+        ("if(p.bottoms.mode==='item')need(s.pantId===p.bottoms.id", "if(p.bottoms.mode==='family')need(root.HEWRSDenimTrousers.has(s.pantId),'Jeans required');if(p.bottoms.mode==='item')need(s.pantId===p.bottoms.id"),
+        ('if(!ps.length)continue;for(const row of group.rows)', "if(q.prefs.bottoms.mode==='family')ps=ps.filter(id=>root.HEWRSDenimTrousers.has(id));if(!ps.length)continue;for(const row of group.rows)"),
+        ('function openPicker(cat){', 'function openPicker(cat,denimOnly=false){'),
+        ('openSheet(names[cat],{cancel:()=>ui.cancel()', "openSheet(denimOnly?'Jeans':names[cat],{cancel:()=>ui.cancel()"),
+        ("if(cat==='tie')addChoice", "if(cat==='topwear')addChoice({mode:'item',id:'ui:shirt-only'},'No Suit or Blazer','NO_JACKET','Shirt or sweater with separate trousers');\n  if(cat==='bottoms')addChoice({mode:'family',id:'jeans'},'Jeans Only','JEANS_ONLY','Vary eligible pairs');\n  if(cat==='tie')addChoice"),
+        ('const found=ui.filter(cat,filter);', "const found=ui.filter(cat,filter).filter(r=>r.kind!=='shirt-only'&&(!denimOnly||root.HEWRSDenimTrousers.has(r.id)));"),
+        ("if(id){n.dataset.itemId=id;n.append(el('span',id,'fx-choice-id'));}", "if(id){n.dataset.itemId=id;addPickerPhoto(n,cat,id);n.append(el('span',id,'fx-choice-id'));}"),
+        ("if(chosen?.mode==='item'&&!ui.filter", "if(chosen?.mode==='item'&&chosen.id!=='ui:shirt-only'&&!ui.filter"),
+        ("chosen?.mode==='family'&&filter.color", "chosen?.mode==='family'&&cat!=='bottoms'&&filter.color"),
+        ("label:'Shirt + separate trousers'", "label:'No Suit or Blazer'"),
+        ("if(choice.mode==='family')return {name:choice.id.charAt", "if(cat==='bottoms'&&choice.mode==='family')return {name:'Jeans Only',id:null,mode:'family'};if(choice.mode==='family')return {name:choice.id.charAt"),
+        ('ui.reset();persistHomePreferences();', "sweaterChoice='';ui.reset();persistHomePreferences();"),
+        ('Clear all six Home preferences?', 'Clear all Home preferences?'),
+        ('All six preferences are unlocked.', 'All preferences are unlocked.'),
+        ("ui.lockCount()+' selected'", "(ui.lockCount()+Number(!!sweaterChoice))+' selected'"),
+        ('const tentative=ui.operation(mode,', "const home=ui.snapshot(),jacket=ui.selectedTop();\n if(home.bottoms.mode==='family'&&(ui.included()||ctx.formality==='suit_required'))throw Error('Jeans Only needs separate trousers. Clear the suit requirement.');\n if(sweaterChoice || (jacket?.kind==='shirt-only'&&!(mode==='anchor'&&home.shirt.mode==='item'&&home.bottoms.mode==='item'&&home.shoes.mode==='item'&&home.watch.mode!=='any'&&['item','none'].includes(home.tie.mode))))return await generateHomeSweaters();\n const tentative=ui.operation(mode,"),
+        ('const match=winter().blazerMatches(filter);', "if(p.bottoms.mode==='family')filter.pantType='jeans';const match=winter().blazerMatches(filter);"),
+        ('clearKnit();tryBlazerList(lastRequest);displayCurrent();', 'clearKnit();if(blazerList?.only)return generateHomeSweaters();tryBlazerList(lastRequest);displayCurrent();'),
+        ("item('Trousers',s.pantId,name('pants',s.pantId),pair?.thumbnail||thumbs.pants[s.pantId]),", "s.suitId?item('Suit',s.suitId,name('suits',s.suitId),{src:api.options.suits.find(x=>x.id===s.suitId)?.photo}):item('Trousers',s.pantId,name('pants',s.pantId),pair?.thumbnail||thumbs.pants[s.pantId]),"),
+        ('Object.freeze({exposeKnitState,refreshBlazerRecords,', 'Object.freeze({openSweaterPicker,exposeKnitState,refreshBlazerRecords,'),
+        ("if(feedbackReadError||!current){$('outfit-output')", "if(!feedbackReadError&&blazerList?.only&&activeKnit&&currentKnitAllowed(activeKnit)){\n  $('outfit-empty').hidden=true;$('outfit-empty-actions').hidden=true;$('outfit-output').hidden=false;return true;\n }\n if(feedbackReadError||!current){$('outfit-output')"),
+        ("if(!options.length)body.append(el('p',report?.reason", "if(!visibleList().length)body.append(el('p',report?.reason"),
+        ('ui.replace(record.preferences);', "ui.replace(record.preferences);sweaterChoice=record.sweater==='only'||/^SW0(0[1-9]|1[0-9]|2[0-3])$/.test(record.sweater)?record.sweater:'';"),
+        ('source_lock:root.HEWRS_INPUT_SHA256,preferences:ui.snapshot()};', 'source_lock:root.HEWRS_INPUT_SHA256,preferences:ui.snapshot(),...(sweaterChoice?{sweater:sweaterChoice}:{})};'),
+        ("const before=JSON.stringify(ui.snapshot());sweaterChoice='';", "const before=sweaterChoice||JSON.stringify(ui.snapshot());sweaterChoice='';"),
+        ("if(cat==='bottoms'&&ui.included())return;", "if(cat==='bottoms'&&ui.included()){status('Choose No Suit or Blazer, a blazer or Engine before selecting jeans.',true);return;}"),
+    )
+    for old, new in home_changes:
+        if code.count(old) != 1:
+            raise ValueError('Expected one Home installation point for ' + old[:80])
+        code = code.replace(old, new)
     return code
