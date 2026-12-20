@@ -134,7 +134,7 @@ def run(url, browser, screenshots):
         pick('shoes', 'shoe-41')
         pick('watch', 'watch-AP09')
         saved = page.evaluate('HEWRSApp.ui.snapshot()')
-        click('#winter-home')
+        page.evaluate("location.hash='sweaters'")
         click('#winter-work-grid')
         avatar.wait_for()
         assert not page.locator('.wn-item[data-item-id^="DS"],.wn-item[data-item-id="shoe-41"]').count()
