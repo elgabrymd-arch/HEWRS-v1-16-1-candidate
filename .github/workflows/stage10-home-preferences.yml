@@ -75,7 +75,16 @@ jobs:
           source = Path('src/outfit-refill-application.js').read_text()
           begin = source.index('// Home category choices have their own versioned, source-locked storage.')
           end = source.index('function resolveUrl(d)', begin)
-          assert source[begin:end].strip().encode() in bundle, 'Active candidate Home preferences source missing'
+          # Verify both V3 sweater preference extensions and every unchanged legacy byte.
+          block = source[begin:end].strip()
+          extensions = (
+              ('ui.replace(record.preferences);', "ui.replace(record.preferences);sweaterChoice=record.sweater==='only'||/^SW0(0[1-9]|1[0-9]|2[0-3])$/.test(record.sweater)?record.sweater:'';"),
+              ('source_lock:root.HEWRS_INPUT_SHA256,preferences:ui.snapshot()};', 'source_lock:root.HEWRS_INPUT_SHA256,preferences:ui.snapshot(),...(sweaterChoice?{sweater:sweaterChoice}:{})};'),
+          )
+          for original, extended in extensions:
+              assert block.count(original) == 1, original
+              block = block.replace(original, extended)
+          assert bundle.count(block.encode()) == 1, 'Active V3 Home preferences source mismatch'
           assert b'hewrs:home-preferences:v1:' in bundle
           print(f"PASS: frozen Standard runtime and {len(accepted['integration_resources'])} integration resource hashes preserved")
           print('PASS: active candidate runtime has matching SRI and Home preferences source')
